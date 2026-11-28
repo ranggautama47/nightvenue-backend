@@ -50,8 +50,18 @@ final class LlmHttpSupport {
             Map<String, String> headers,
             String jsonBody,
             LlmProperties properties) {
+        return post(client, uri, headers, jsonBody, properties, properties.getTimeoutMs());
+    }
+
+    static Exchange post(
+            HttpClient client,
+            URI uri,
+            Map<String, String> headers,
+            String jsonBody,
+            LlmProperties properties,
+            int attemptTimeoutMs) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
-                .timeout(Duration.ofMillis(properties.getTimeoutMs()))
+                .timeout(Duration.ofMillis(Math.max(1, attemptTimeoutMs)))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8));
@@ -64,7 +74,7 @@ final class LlmHttpSupport {
                 request,
                 responseInfo -> new BoundedBodySubscriber(properties.getMaxResponseBytes()));
         try {
-            HttpResponse<byte[]> response = future.get(properties.getTimeoutMs(), TimeUnit.MILLISECONDS);
+            HttpResponse<byte[]> response = future.get(Math.max(1, attemptTimeoutMs), TimeUnit.MILLISECONDS);
             return new Exchange(response.statusCode(), response.body());
         } catch (TimeoutException e) {
             future.cancel(true);

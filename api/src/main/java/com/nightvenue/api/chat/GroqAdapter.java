@@ -1,7 +1,6 @@
 package com.nightvenue.api.chat;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -9,6 +8,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -26,11 +26,10 @@ public final class GroqAdapter implements LlmProvider {
     private final HttpClient httpClient;
 
     @Autowired
-    public GroqAdapter(
-            LlmProperties props,
-            LlmBulkhead bulkhead,
-            @Value("${nightvenue.chat.llm.groq.model:openai/gpt-oss-20b}") String model) {
-        this(props, bulkhead, model, DEFAULT_BASE_URL);
+    public GroqAdapter(LlmProperties props, LlmBulkhead bulkhead) {
+        this(props, bulkhead,
+                firstModelOrThrow(Objects.requireNonNull(props, "props must not be null").getGroqModels()),
+                DEFAULT_BASE_URL);
     }
 
     GroqAdapter(LlmProperties props, LlmBulkhead bulkhead, String model, String baseUrl) {
@@ -45,6 +44,13 @@ public final class GroqAdapter implements LlmProvider {
         this.httpClient = LlmHttpSupport.newClient(props);
     }
 
+    private static String firstModelOrThrow(List<String> models) {
+        if (models == null || models.isEmpty()) {
+            throw new IllegalStateException("Groq model list must not be empty");
+        }
+        return models.get(0);
+    }
+
     @Override
     public LlmProviderType type() {
         return LlmProviderType.GROQ;
@@ -52,31 +58,46 @@ public final class GroqAdapter implements LlmProvider {
 
     @Override
     public LlmResponse generate(LlmCredentials credentials, LlmRequest request) throws LlmProviderException {
+        return generate(credentials, request, model);
+    }
+
+    public LlmResponse generate(LlmCredentials credentials, LlmRequest request, String perCallModel)
+            throws LlmProviderException {
+        return generate(credentials, request, perCallModel, props.getTimeoutMs());
+    }
+
+    public LlmResponse generate(LlmCredentials credentials, LlmRequest request, String perCallModel,
+                                int attemptTimeoutMs) throws LlmProviderException {
         Objects.requireNonNull(credentials, "credentials must not be null");
         Objects.requireNonNull(request, "request must not be null");
+        Objects.requireNonNull(perCallModel, "perCallModel must not be null");
+        if (!MODEL_PATTERN.matcher(perCallModel).matches()) {
+            throw new IllegalArgumentException("Invalid Groq model identifier");
+        }
         if (credentials.provider() != LlmProviderType.GROQ) {
             throw new IllegalArgumentException("Credentials do not belong to this provider");
         }
 
         try (LlmBulkhead.Permit permit = bulkhead.acquire(LlmProviderType.GROQ)) {
             long started = System.nanoTime();
-            String requestBody = buildRequestBody(request);
+            String requestBody = buildRequestBody(request, perCallModel);
             LlmHttpSupport.Exchange exchange = LlmHttpSupport.post(
                     httpClient,
                     endpoint,
                     Map.of("Authorization", "Bearer " + credentials.apiKey()),
                     requestBody,
-                    props);
+                    props,
+                    attemptTimeoutMs);
 
             checkStatus(exchange.status());
             return parseSuccess(exchange.body(), started);
         }
     }
 
-    private String buildRequestBody(LlmRequest request) {
+    private String buildRequestBody(LlmRequest request, String perCallModel) {
         var mapper = LlmHttpSupport.mapper();
         ObjectNode root = mapper.createObjectNode();
-        root.put("model", model);
+        root.put("model", perCallModel);
 
         ArrayNode messages = root.putArray("messages");
         ObjectNode systemMessage = messages.addObject();

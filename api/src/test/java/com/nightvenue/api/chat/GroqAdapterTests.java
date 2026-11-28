@@ -1,6 +1,8 @@
 package com.nightvenue.api.chat;
 
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
@@ -88,6 +90,35 @@ class GroqAdapterTests {
             assertFalse(recorded.body().contains(SENTINEL));
             assertFalse(recorded.path().contains(SENTINEL));
         }
+    }
+
+    @Test
+    void perCallModelWireFormatUsesJsonFieldsAndNeverLeaksKey() throws Exception {
+        try (LlmProviderStub stub = new LlmProviderStub()) {
+            LlmProperties props = new LlmProperties();
+            GroqAdapter adapter = new GroqAdapter(props, new LlmBulkhead(props), "openai/gpt-oss-20b", stub.baseUrl());
+            stub.respond(200, """
+                    {"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}
+                    """);
+
+            adapter.generate(CREDS, REQUEST, "openai/gpt-oss-120b");
+
+            LlmProviderStub.RecordedRequest recorded = stub.lastRequest();
+            assertEquals("Bearer " + SENTINEL, recorded.header("authorization"));
+            JsonNode json = JsonMapper.builder().build().readTree(recorded.body());
+            assertEquals("openai/gpt-oss-120b", json.get("model").stringValue());
+            assertEquals(256, json.get("max_completion_tokens").intValue());
+            assertFalse(json.get("stream").booleanValue());
+            assertFalse(json.toString().contains(SENTINEL));
+        }
+    }
+
+    @Test
+    void publicConstructorRejectsEmptyModelList() {
+        LlmProperties props = new LlmProperties();
+        props.setGroqModels(java.util.List.of());
+        assertThrows(IllegalStateException.class,
+                () -> new GroqAdapter(props, new LlmBulkhead(props)));
     }
 
     @Test

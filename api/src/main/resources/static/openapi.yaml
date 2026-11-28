@@ -91,6 +91,29 @@ paths:
   /chat:
     post:
       summary: Ask a venue-scoped hybrid chat question
+      description: |
+        Anonymous venue-scoped Q&A endpoint. Optional BYOK headers (`X-AI-Provider`
+        and `X-AI-Key`) may be supplied together to enable LLM generation when the
+        classifier routes to `ADVANCED_AI_REQUIRED` for an eligible intent.
+        Any upstream LLM failure degrades safely to HTTP 200 with route
+        `ADVANCED_AI_REQUIRED` and a generic safe message.
+      parameters:
+        - in: header
+          name: X-AI-Provider
+          required: false
+          description: Optional BYOK AI provider (must be paired with X-AI-Key).
+          schema:
+            type: string
+            enum: [gemini, groq]
+        - in: header
+          name: X-AI-Key
+          required: false
+          description: Optional per-request BYOK API key (must be paired with X-AI-Provider; never stored, logged, or returned).
+          schema:
+            type: string
+            format: password
+            minLength: 1
+            maxLength: 512
       requestBody:
         required: true
         content:
@@ -98,14 +121,15 @@ paths:
             schema: { $ref: "#/components/schemas/ChatRequest" }
       responses:
         "200":
-          description: Chat answer
+          description: Chat answer (any LLM failure returns HTTP 200 with route ADVANCED_AI_REQUIRED and a generic safe message)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ChatResponse" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "422":
-          description: Validation failed (invalid venueId or message)
+          description: Validation failed (invalid venueId, invalid message, or invalid/partial BYOK headers)
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
@@ -1099,8 +1123,8 @@ components:
         answer: { type: string }
         route:
           type: string
-          enum: [LOCAL, FALLBACK, REFUSED, ADVANCED_AI_REQUIRED]
-          description: Routing outcome; LLM is reserved for a later phase and is never returned now.
+          enum: [LOCAL, FALLBACK, LLM, REFUSED, ADVANCED_AI_REQUIRED]
+          description: Routing outcome; LLM is returned when optional BYOK headers are supplied on an eligible route and generation succeeds.
         intent: { type: [string, "null"] }
         confidence: { type: [number, "null"] }
         modelVersion: { type: [string, "null"] }

@@ -1,7 +1,6 @@
 package com.nightvenue.api.chat;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -10,6 +9,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -19,6 +19,8 @@ import java.util.regex.Pattern;
 public final class GeminiAdapter implements LlmProvider {
 
     private static final String DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com";
+    private static final String HYDROGEN_MODEL = "gemini-4-hydrogen";
+    private static final String HYDROGEN_THINKING_LEVEL = "MEDIUM";
     private static final Pattern MODEL_PATTERN = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$");
     private static final Set<String> BLOCKED_FINISH_REASONS = Set.of(
             "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY"
@@ -26,15 +28,15 @@ public final class GeminiAdapter implements LlmProvider {
 
     private final LlmProperties props;
     private final LlmBulkhead bulkhead;
-    private final URI endpoint;
+    private final String baseUrl;
+    private final String model;
     private final HttpClient httpClient;
 
     @Autowired
-    public GeminiAdapter(
-            LlmProperties props,
-            LlmBulkhead bulkhead,
-            @Value("${nightvenue.chat.llm.gemini.model:gemini-4-hydrogen}") String model) {
-        this(props, bulkhead, model, DEFAULT_BASE_URL);
+    public GeminiAdapter(LlmProperties props, LlmBulkhead bulkhead) {
+        this(props, bulkhead,
+                firstModelOrThrow(Objects.requireNonNull(props, "props must not be null").getGeminiModels()),
+                DEFAULT_BASE_URL);
     }
 
     GeminiAdapter(LlmProperties props, LlmBulkhead bulkhead, String model, String baseUrl) {
@@ -44,8 +46,16 @@ public final class GeminiAdapter implements LlmProvider {
             throw new IllegalArgumentException("Invalid Gemini model identifier");
         }
         Objects.requireNonNull(baseUrl, "baseUrl must not be null");
-        this.endpoint = URI.create(baseUrl + "/v1beta/models/" + model + ":generateContent");
+        this.baseUrl = baseUrl;
+        this.model = model;
         this.httpClient = LlmHttpSupport.newClient(props);
+    }
+
+    private static String firstModelOrThrow(List<String> models) {
+        if (models == null || models.isEmpty()) {
+            throw new IllegalStateException("Gemini model list must not be empty");
+        }
+        return models.get(0);
     }
 
     @Override
@@ -55,28 +65,44 @@ public final class GeminiAdapter implements LlmProvider {
 
     @Override
     public LlmResponse generate(LlmCredentials credentials, LlmRequest request) throws LlmProviderException {
+        return generate(credentials, request, model);
+    }
+
+    public LlmResponse generate(LlmCredentials credentials, LlmRequest request, String perCallModel)
+            throws LlmProviderException {
+        return generate(credentials, request, perCallModel, props.getTimeoutMs());
+    }
+
+    public LlmResponse generate(LlmCredentials credentials, LlmRequest request, String perCallModel,
+                                int attemptTimeoutMs) throws LlmProviderException {
         Objects.requireNonNull(credentials, "credentials must not be null");
         Objects.requireNonNull(request, "request must not be null");
+        Objects.requireNonNull(perCallModel, "perCallModel must not be null");
+        if (!MODEL_PATTERN.matcher(perCallModel).matches()) {
+            throw new IllegalArgumentException("Invalid Gemini model identifier");
+        }
         if (credentials.provider() != LlmProviderType.GEMINI) {
             throw new IllegalArgumentException("Credentials do not belong to this provider");
         }
 
         try (LlmBulkhead.Permit permit = bulkhead.acquire(LlmProviderType.GEMINI)) {
             long started = System.nanoTime();
-            String requestBody = buildRequestBody(request);
+            String requestBody = buildRequestBody(request, perCallModel);
+            URI perCallEndpoint = URI.create(baseUrl + "/v1beta/models/" + perCallModel + ":generateContent");
             LlmHttpSupport.Exchange exchange = LlmHttpSupport.post(
                     httpClient,
-                    endpoint,
+                    perCallEndpoint,
                     Map.of("x-goog-api-key", credentials.apiKey()),
                     requestBody,
-                    props);
+                    props,
+                    attemptTimeoutMs);
 
             checkStatus(exchange);
             return parseSuccess(exchange.body(), started);
         }
     }
 
-    private String buildRequestBody(LlmRequest request) {
+    private String buildRequestBody(LlmRequest request, String perCallModel) {
         var mapper = LlmHttpSupport.mapper();
         ObjectNode root = mapper.createObjectNode();
 
@@ -92,6 +118,10 @@ public final class GeminiAdapter implements LlmProvider {
 
         ObjectNode generationConfig = root.putObject("generationConfig");
         generationConfig.put("maxOutputTokens", request.maxOutputTokens());
+        if (HYDROGEN_MODEL.equals(perCallModel)) {
+            generationConfig.putObject("thinkingConfig")
+                    .put("thinkingLevel", HYDROGEN_THINKING_LEVEL);
+        }
 
         return mapper.writeValueAsString(root);
     }

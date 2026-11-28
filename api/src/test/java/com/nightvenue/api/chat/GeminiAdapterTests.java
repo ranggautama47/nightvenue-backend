@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,6 +21,48 @@ class GeminiAdapterTests {
             "What cocktails do you recommend?",
             256
     );
+
+    @Test
+    void hydrogenAndFlashModelsSendApprovedThinkingConfigShape() throws Exception {
+        try (LlmProviderStub stub = new LlmProviderStub()) {
+            LlmProperties props = new LlmProperties();
+            GeminiAdapter adapter = new GeminiAdapter(props, new LlmBulkhead(props),
+                    "gemini-4-hydrogen", stub.baseUrl());
+
+            for (String model : java.util.List.of(
+                    "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite")) {
+                stub.respond(200, "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"text\":\"ok\"}]}}]}");
+                adapter.generate(CREDS, REQUEST, model);
+                JsonNode json = JsonMapper.builder().build().readTree(stub.lastRequest().body());
+                JsonNode thinking = json.at("/generationConfig/thinkingConfig");
+                if ("gemini-4-hydrogen".equals(model)) {
+                    assertEquals("MEDIUM", thinking.get("thinkingLevel").stringValue());
+                    assertTrue(json.at("/generationConfig/temperature").isMissingNode());
+                    assertTrue(json.at("/generationConfig/topP").isMissingNode());
+                    assertTrue(json.at("/generationConfig/topK").isMissingNode());
+                } else {
+                    assertTrue(thinking.isMissingNode());
+                }
+                assertFalse(json.toString().contains("thinkingBudget"));
+                assertFalse(json.toString().contains("MINIMAL"));
+                assertEquals(256, json.at("/generationConfig/maxOutputTokens").intValue());
+                assertEquals(REQUEST.systemInstruction(),
+                        json.at("/systemInstruction/parts/0/text").stringValue());
+                String userTurn = json.at("/contents/0/parts/0/text").stringValue();
+                assertTrue(userTurn.contains(REQUEST.venueContext()));
+                assertTrue(userTurn.contains(REQUEST.userMessage()));
+                assertFalse(json.toString().contains(SENTINEL));
+            }
+        }
+    }
+
+    @Test
+    void publicConstructorRejectsEmptyModelList() {
+        LlmProperties props = new LlmProperties();
+        props.setGeminiModels(java.util.List.of());
+        assertThrows(IllegalStateException.class,
+                () -> new GeminiAdapter(props, new LlmBulkhead(props)));
+    }
 
     @Test
     void successParsesPartsThoughtsAndUsageVariants() throws Exception {
@@ -104,6 +148,15 @@ class GeminiAdapterTests {
             assertEquals("application/json", recorded.header("content-type"));
             assertTrue(recorded.body().contains("Be helpful and concise."));
             assertTrue(recorded.body().contains("256"));
+            JsonNode json = JsonMapper.builder().build().readTree(recorded.body());
+            assertEquals("MEDIUM", json.at("/generationConfig/thinkingConfig/thinkingLevel").stringValue());
+            assertEquals(256, json.at("/generationConfig/maxOutputTokens").intValue());
+            assertTrue(json.at("/systemInstruction/parts/0/text").stringValue()
+                    .contains("Be helpful"));
+            assertTrue(json.at("/contents/0/parts/0/text").stringValue()
+                    .contains("Moon Harbor"));
+            assertFalse(json.toString().contains("thinkingBudget"));
+            assertFalse(json.toString().contains("MINIMAL"));
             assertFalse(recorded.body().contains(SENTINEL));
             assertFalse(recorded.path().contains(SENTINEL));
         }
