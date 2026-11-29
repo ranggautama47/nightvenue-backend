@@ -40,7 +40,7 @@ The per-request key is used only for that request. It is never stored, logged, r
 
 Models are server configuration only; chat callers cannot select a model. Default Gemini model order: `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`. Default Groq model order: `openai/gpt-oss-20b`, `openai/gpt-oss-120b`. `qwen/qwen3.8-27b` is opt-in through `nightvenue.chat.llm.groq-models` / `NIGHTVENUE_CHAT_LLM_GROQ_MODELS` only and is not a default.
 
-Fallback stays within the selected provider only. It advances to a distinct configured model for `PROVIDER_UNAVAILABLE`, `MALFORMED_RESPONSE`, or `PROVIDER_RATE_LIMITED`. `KEY_REJECTED`, `TIMEOUT`, `BULKHEAD_FULL`, `BLOCKED_OUTPUT`, `EMPTY_OUTPUT`, and `TRUNCATED_OUTPUT` stop immediately. There are at most three attempts, no same-model retry, and a total request deadline of 15000 ms. It never falls back to the other provider.
+Fallback stays within the selected provider only. It advances to a distinct configured model for `PROVIDER_UNAVAILABLE`, `MALFORMED_RESPONSE`, `PROVIDER_RATE_LIMITED`, or a per-attempt `TIMEOUT` while the total deadline still has time. `KEY_REJECTED`, `BULKHEAD_FULL`, `BLOCKED_OUTPUT`, `EMPTY_OUTPUT`, and `TRUNCATED_OUTPUT` stop immediately. There are at most three attempts, no same-model retry, and a total request deadline of 15000 ms. It never falls back to the other provider.
 
 Any LLM failure returns HTTP 200 with route `ADVANCED_AI_REQUIRED` and a generic safe message. Provider details are not returned.
 
