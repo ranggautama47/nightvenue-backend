@@ -1,6 +1,51 @@
-# NightVenue Backend
+<!-- ===== HEADER ===== -->
+<p align="center">
+  <a href="https://github.com/ranggautama47/nightvenue-backend">
+    <img
+      src="assets/icon.jpeg"
+      alt="NightVenue logo"
+      width="180"
+    >
+  </a>
+</p>
 
-Backend for **NightVenue**, a fictional nightlife venue operations platform (POS, inventory, payments, bottle keeping, cashier shifts, hybrid chat). Built as an engineering portfolio project. Not affiliated with any real brand.
+<h1 align="center">NightVenue Backend</h1>
+
+<p align="center">
+  <strong>Fictional nightlife venue operations platform</strong><br>
+  POS · Inventory · Payments · Bottle keeping · Cashier shifts · Hybrid chat
+</p>
+
+<p align="center">
+  <a href="https://github.com/ranggautama47/nightvenue-backend/actions/workflows/ci-api.yml">
+    <img alt="ci-api"
+      src="https://img.shields.io/github/actions/workflow/status/ranggautama47/nightvenue-backend/ci-api.yml?label=ci-api">
+  </a>
+  <a href="https://github.com/ranggautama47/nightvenue-backend/actions/workflows/ci-ml.yml">
+    <img alt="ci-ml"
+      src="https://img.shields.io/github/actions/workflow/status/ranggautama47/nightvenue-backend/ci-ml.yml?label=ci-ml">
+  </a>
+  <a href="https://github.com/ranggautama47/nightvenue-backend/actions/workflows/docker.yml">
+    <img alt="docker"
+      src="https://img.shields.io/github/actions/workflow/status/ranggautama47/nightvenue-backend/docker.yml?label=docker">
+  </a>
+  <a href="https://github.com/ranggautama47/nightvenue-backend/actions/workflows/secret-scan.yml">
+    <img alt="secret-scan"
+      src="https://img.shields.io/github/actions/workflow/status/ranggautama47/nightvenue-backend/secret-scan.yml?label=secret-scan">
+  </a>
+  <img alt="Java" src="https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-17.4-4169E1?logo=postgresql&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/license-TBD-lightgrey">
+</p>
+
+<p align="center">
+  <em>Built as an engineering portfolio project. Not affiliated with any real brand.</em>
+</p>
+
+<!-- ===== END HEADER ===== -->
+
+---
 
 ## Status
 
@@ -10,7 +55,7 @@ Backend for **NightVenue**, a fictional nightlife venue operations platform (POS
 | Phase 2 database, business date, demo seed | Implemented |
 | Business features (orders, payments, inventory, ...) | Order open/add items, whole-order VOID, per-item SERVE implemented; payments implemented — M3-A payment core + GET Payment, M3-B Xendit Create, M4-A authenticated webhook + Status API verification + settlement, M4-B opt-in reconciliation (all implemented and tested locally); BR-05 minimum-spend guard is implemented for CASH, CARD_EDC, and QRIS and locally tested. Xendit provider validation remains pending. |
 | Performance and ML metrics | Validation-set results for the chat classifier are documented under `ml-service/reports/`; they are not a blind test. No production or independent heldout metrics exist yet, and no headline numbers are published here. |
-| Phase 10 — Hybrid chat classifier (ML service) | In progress: the Model K classifier and its internal FastAPI endpoint (`ml-service`) and the Spring chat API (`POST /api/v1/chat`) with the ADR-011 routing policy are implemented on feature branches and are awaiting PM acceptance. Optional BYOK LLM implementation is in progress and has not been accepted. Independent heldout acceptance is pending. See [`ml-service/README.md`](ml-service/README.md). |
+| Phase 10 — Hybrid chat | Phase 10.1–10.3 accepted; Phase 10.3 merged into `main` through PR #17. Phase 10.4 BYOK Gemini/Groq implementation is pushed to `feature/phase10-4-byok-llm`; Draft PR pending. Groq GPT-OSS 20B passed live adapter smoke testing. Gemini live adapter compatibility remains unverified following upstream HTTP 503 responses and timeouts. Independent heldout evaluation remains pending (Phase 10.6). See [`ml-service/README.md`](ml-service/README.md). |
 | Hosting | Not decided (ADR-019 is *Proposed*) |
 
 ## Stack
@@ -28,7 +73,7 @@ Spring Boot (Java), FastAPI (Python), PostgreSQL, Redis, Docker Compose, GitHub 
 
 ## Inventory forecasting
 
-NightVenue forecasts ingredient demand from the inventory ledger through `POST /api/v1/forecasts`, available to ADMIN and MANAGER. The response shows the selected method and both regression and baseline backtest MAEs; each successful request adds a row to `stock_forecasts`. The ML service stays on the internal Docker network. Series gaps become zero and negative daily net values are clamped; later voids remain dated on the void day, and the evaluation uses synthetic data rather than production accuracy. The internal chat intent classifier endpoint (FR-ML-01) is implemented in `ml-service`; FR-ML-02 has validation-set evaluation results only, and the independent heldout evaluation remains pending (Phase 10.6). The Spring chat API (FR-CHAT-01..12) is implemented on a feature branch and is awaiting PM acceptance. Real-provider smoke verification is pending. See [`ml-service/README.md`](ml-service/README.md) for classifier details, model build, Docker packaging and CI gates.
+NightVenue forecasts ingredient demand from the inventory ledger through `POST /api/v1/forecasts`, available to ADMIN and MANAGER. The response shows the selected method and both regression and baseline backtest MAEs; each successful request adds a row to `stock_forecasts`. The ML service stays on the internal Docker network. Series gaps become zero and negative daily net values are clamped; later voids remain dated on the void day, and the evaluation uses synthetic data rather than production accuracy. The internal chat intent classifier endpoint (FR-ML-01) is implemented in `ml-service`; FR-ML-02 has validation-set evaluation results only, and the independent heldout evaluation remains pending (Phase 10.6). The Spring chat API (FR-CHAT-01..12) was merged into `main` through PR #17. Optional BYOK Gemini/Groq support is implemented on the `feature/phase10-4-byok-llm` branch. Groq GPT-OSS 20B passed live adapter smoke testing; Gemini live adapter compatibility remains unverified after upstream HTTP 503 responses and timeouts. See [`ml-service/README.md`](ml-service/README.md) for classifier details, model build, Docker packaging and CI gates.
 
 ## Optional BYOK LLM chat
 
@@ -142,7 +187,7 @@ Design documents live in [`docs/`](docs/README.md) and are the single source of 
 - BR-05 minimum spend is enforced for CASH, CARD_EDC, and QRIS through `PaymentService.checkMinimumSpend` and is covered by local integration tests. This does not indicate Xendit provider validation; sandbox validation remains pending. The guard rejects an exhausting payment below the order's minimum-spend snapshot before the provider call.
 - Chat classifier metrics come from a validation set that was also used for model comparison and threshold selection; they are not a blind test.
 - An independent heldout evaluation is a mandatory Phase 10.6 acceptance gate and does not exist yet.
-- The Spring chat API (`POST /api/v1/chat`) includes a BYOK LLM implementation on a feature branch and is awaiting PM acceptance. Real-provider smoke verification is pending. The classifier endpoint is internal to `ml-service`.
+- Gemini live-provider compatibility through the NightVenue adapter remains unverified. Attempts using `gemini-4-hydrogen` received upstream HTTP 503 responses and timeouts. A direct Google API request returned HTTP 200, but successful response parsing through the NightVenue GeminiAdapter has not yet been demonstrated. Groq `openai/gpt-oss-20b` passed live adapter smoke testing. The classifier endpoint remains internal to `ml-service`.
 - Model binaries are built inside the Docker image and are not committed to Git.
 - One documented near-duplicate exception exists between training and validation data (see ADR-024).
 

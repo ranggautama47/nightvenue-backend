@@ -249,18 +249,20 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 | 10.2 Round C | Endpoint internal `POST /ml/chat/classify` di ml-service | ACCEPTED (PM) | `ce0598c` |
 | 10.2 Round D | Packaging Docker dan gerbang CI; CI run #5 hijau | ACCEPTED (PM) | `3e1f2a5`, `f27f056` |
 | 10.3 | Spring chat API, integrasi classifier, implementasi routing policy ADR-011, kontrak OpenAPI, threshold milik Spring | ACCEPTED — merged ke `main` lewat PR #17 | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), `9e36db3` (E), `403d722` (docs); merge `6814c01` |
-| 10.4 | BYOK Gemini/Groq | IN PROGRESS (lokal) — Round A sampai D diterima PM; Round E berjalan, menunggu PM | `70ec4a7` (B), `374059a` (C), `c45de12` (D) |
+| 10.4 | BYOK Gemini/Groq | IN PROGRESS — branch pushed; Draft PR pending. Round A–D accepted; Round E accepted with conditions | `70ec4a7` (B), `374059a` (C), `c45de12` (D), `fca24d8` (E security/tests), `5f75e9f` (E timeout fallback) |
 | 10.5 | Telemetry | NOT STARTED | - |
 | 10.6 | Integrasi, security, acceptance, dan independent heldout | NOT STARTED | - |
 | 10.7 | Regresi akhir dan review README akhir | NOT STARTED | - |
 
 **Status 10.4 (BYOK Gemini/Groq)**
 
-- Round A sampai D diterima PM (B `70ec4a7`; C `374059a` dengan syarat; D `c45de12` dengan syarat). Round E (audit keamanan/privasi, tes validator/konteks granular, smoke test provider nyata oleh owner, regresi penuh, konsistensi dokumen) berjalan dan belum diterima PM. Belum ada push dan belum ada PR.
-- Verifikasi provider nyata belum selesai; hasilnya tidak dicatat di dokumen ini.
-- Di luar cakupan 10.4: analitik biaya (10.5), heldout independen (10.6), regresi final, README akhir, dan deploy (10.7).
-- Keterbatasan diketahui: jika validator menolak jawaban yang sudah ditagih provider, token tersimpan NULL; ditangani di 10.5.
-
+- Round A–D diterima PM (B `70ec4a7`; C `374059a` dengan syarat; D `c45de12` dengan syarat). Round E diterima PM dengan kondisi. Branch `feature/phase10-4-byok-llm` sudah di-push ke origin; Draft PR belum dibuat.
+- Keamanan dan privasi BYOK, granular validator/context tests, same-provider fallback, dan integrasi chat telah diimplementasikan.
+- Regresi penuh owner-run setelah perubahan timeout fallback: 1.008 tests, 0 failures, 0 errors, 7 skipped; BUILD SUCCESS. Enam skip merupakan opt-in LLM smoke tests dan satu skip merupakan Xendit smoke test.
+- Groq `openai/gpt-oss-20b` berhasil melalui live adapter smoke test. Gemini melalui NightVenue GeminiAdapter belum berhasil diverifikasi live karena respons upstream HTTP 503 dan timeout. Direct Google API request pernah berhasil HTTP 200, tetapi bukan bukti keberhasilan adapter.
+- Surefire melaporkan forked JVM shutdown timeout setelah BUILD SUCCESS. Thread dump menunjukkan JVM menunggu shutdown hooks Spring ketika test contexts ditutup. Penyebab pasti keterlambatan shutdown belum teridentifikasi; gejala telah tercatat sejak M5.
+- Keterbatasan diketahui: jika output validator menolak jawaban yang sudah ditagih provider, token tersimpan NULL; penyempurnaan telemetry ditangani di Phase 10.5.
+- Di luar cakupan 10.4: analitik biaya (10.5), independent heldout (10.6), regresi final dan release hardening (10.7).
 > [!IMPORTANT] Sub-fase 10.1 hanya fondasi database/skema chat; itu bukan Spring chat API, routing, atau integrasi (10.3). Endpoint classifier ada di ml-service (10.2 Round C). Sejak PR #17 (merge `6814c01`) di `main`, Spring sudah memanggil classifier lewat `POST /api/v1/chat`.
 
 **Status 10.3 (Round E)**
