@@ -1,0 +1,13 @@
+package com.nightvenue.api.chat;
+
+public enum LlmFailureKind {
+    KEY_REJECTED,
+    PROVIDER_RATE_LIMITED,
+    PROVIDER_UNAVAILABLE,
+    TIMEOUT,
+    BULKHEAD_FULL,
+    MALFORMED_RESPONSE,
+    EMPTY_OUTPUT,
+    BLOCKED_OUTPUT,
+    TRUNCATED_OUTPUT
+}

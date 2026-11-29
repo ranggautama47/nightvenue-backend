@@ -32,6 +32,18 @@ nightvenue:
     # PENDING PM: canonical theta (ADR-024). Value from the Python 3.12.9 Model K build.
     confidence-threshold: ${CHAT_CONFIDENCE_THRESHOLD:0.2663504950761663}
     rate-limit-per-min: ${CHAT_RATE_LIMIT_PER_MIN:10}
+    llm:
+      connect-timeout-ms: ${NIGHTVENUE_CHAT_LLM_CONNECT_TIMEOUT_MS:3000}
+      timeout-ms: ${NIGHTVENUE_CHAT_LLM_TIMEOUT_MS:10000}
+      total-deadline-ms: ${NIGHTVENUE_CHAT_LLM_TOTAL_DEADLINE_MS:15000}
+      max-concurrency-global: ${NIGHTVENUE_CHAT_LLM_MAX_CONCURRENT_GLOBAL:16}
+      max-concurrency-per-provider: ${NIGHTVENUE_CHAT_LLM_MAX_CONCURRENT_PER_PROVIDER:8}
+      max-output-tokens: ${NIGHTVENUE_CHAT_LLM_MAX_OUTPUT_TOKENS:2048}
+      max-output-code-points: ${NIGHTVENUE_CHAT_LLM_MAX_OUTPUT_CODE_POINTS:1500}
+      max-context-code-points: ${NIGHTVENUE_CHAT_LLM_MAX_CONTEXT_CODE_POINTS:4000}
+      max-response-bytes: ${NIGHTVENUE_CHAT_LLM_MAX_RESPONSE_BYTES:65536}
+      gemini-models: ${NIGHTVENUE_CHAT_LLM_GEMINI_MODELS:gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash-lite}
+      groq-models: ${NIGHTVENUE_CHAT_LLM_GROQ_MODELS:openai/gpt-oss-20b,openai/gpt-oss-120b}
   shift:
     cutoff:
       enabled: ${NIGHTVENUE_SHIFT_CUTOFF_ENABLED:false}

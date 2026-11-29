@@ -24,7 +24,7 @@ Setiap fase: satu atau lebih PR; penulis ≠ reviewer; test hijau; output test d
 | 10 | Hybrid chat | 2 | Kritis (privasi key) | IN PROGRESS |
 | 11 | Bukti, hardening, README | — | PM + Owner | NOT STARTED |
 
-Status di atas merujuk checklist tiap fase; status Fase 8 dan Fase 9 mengikuti baris tabel dan tidak diubah oleh pembaruan ini. Fase 10 berstatus IN PROGRESS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM, sedangkan sub-fase 10.3 sampai 10.7 belum dimulai. Fase 11: NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
+Status di atas merujuk checklist tiap fase; status Fase 8 dan Fase 9 mengikuti baris tabel dan tidak diubah oleh pembaruan ini. Fase 10 berstatus IN PROGRESS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM, sub-fase 10.3 diterima PM dan sudah merged ke `main` lewat PR #17 (merge commit `6814c01`), sub-fase 10.4 sedang berjalan di branch lokal, sedangkan sub-fase 10.5 sampai 10.7 belum dimulai. Fase 11: NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
 
 Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase 6–8; M4 = Fase 9–11.
 
@@ -248,18 +248,27 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 | 10.2 Round B2 | Model K, evaluator, dan laporan validasi B2 resmi | CLOSED (PM) | `6f37e80`, `1a555f9` |
 | 10.2 Round C | Endpoint internal `POST /ml/chat/classify` di ml-service | ACCEPTED (PM) | `ce0598c` |
 | 10.2 Round D | Packaging Docker dan gerbang CI; CI run #5 hijau | ACCEPTED (PM) | `3e1f2a5`, `f27f056` |
-| 10.3 | Spring chat API, integrasi classifier, implementasi routing policy ADR-011, kontrak OpenAPI, threshold milik Spring | IMPLEMENTED LOKAL — menunggu PM | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), komit Round E terpisah; belum di-push |
-| 10.4 | BYOK Gemini/Groq | NOT STARTED | - |
+| 10.3 | Spring chat API, integrasi classifier, implementasi routing policy ADR-011, kontrak OpenAPI, threshold milik Spring | ACCEPTED — merged ke `main` lewat PR #17 | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), `9e36db3` (E), `403d722` (docs); merge `6814c01` |
+| 10.4 | BYOK Gemini/Groq | IN PROGRESS — branch pushed; Draft PR pending. Round A–D accepted; Round E accepted with conditions | `70ec4a7` (B), `374059a` (C), `c45de12` (D), `fca24d8` (E security/tests), `5f75e9f` (E timeout fallback) |
 | 10.5 | Telemetry | NOT STARTED | - |
 | 10.6 | Integrasi, security, acceptance, dan independent heldout | NOT STARTED | - |
 | 10.7 | Regresi akhir dan review README akhir | NOT STARTED | - |
 
-> [!IMPORTANT] Sub-fase 10.1 hanya fondasi database/skema chat; itu bukan Spring chat API, routing, atau integrasi (10.3). Endpoint classifier ada di ml-service (10.2 Round C). Pada branch `feature/phase10-3-chat-api` (lokal, belum di-push, belum diterima PM) Spring sudah memanggil classifier lewat `POST /api/v1/chat`.
+**Status 10.4 (BYOK Gemini/Groq)**
+
+- Round A–D diterima PM (B `70ec4a7`; C `374059a` dengan syarat; D `c45de12` dengan syarat). Round E diterima PM dengan kondisi. Branch `feature/phase10-4-byok-llm` sudah di-push ke origin; Draft PR belum dibuat.
+- Keamanan dan privasi BYOK, granular validator/context tests, same-provider fallback, dan integrasi chat telah diimplementasikan.
+- Regresi penuh owner-run setelah perubahan timeout fallback: 1.008 tests, 0 failures, 0 errors, 7 skipped; BUILD SUCCESS. Enam skip merupakan opt-in LLM smoke tests dan satu skip merupakan Xendit smoke test.
+- Groq `openai/gpt-oss-20b` berhasil melalui live adapter smoke test. Gemini melalui NightVenue GeminiAdapter belum berhasil diverifikasi live karena respons upstream HTTP 503 dan timeout. Direct Google API request pernah berhasil HTTP 200, tetapi bukan bukti keberhasilan adapter.
+- Surefire melaporkan forked JVM shutdown timeout setelah BUILD SUCCESS. Thread dump menunjukkan JVM menunggu shutdown hooks Spring ketika test contexts ditutup. Penyebab pasti keterlambatan shutdown belum teridentifikasi; gejala telah tercatat sejak M5.
+- Keterbatasan diketahui: jika output validator menolak jawaban yang sudah ditagih provider, token tersimpan NULL; penyempurnaan telemetry ditangani di Phase 10.5.
+- Di luar cakupan 10.4: analitik biaya (10.5), independent heldout (10.6), regresi final dan release hardening (10.7).
+> [!IMPORTANT] Sub-fase 10.1 hanya fondasi database/skema chat; itu bukan Spring chat API, routing, atau integrasi (10.3). Endpoint classifier ada di ml-service (10.2 Round C). Sejak PR #17 (merge `6814c01`) di `main`, Spring sudah memanggil classifier lewat `POST /api/v1/chat`.
 
 **Status 10.3 (Round E)**
-- Terimplementasi lokal: `POST /api/v1/chat` anonim; klasifikasi via ml-service; routing ADR-011 di Spring; sembilan intent lokal dijawab dari PostgreSQL; fallback maksimal lima kategori; rate limit Redis 10/menit/IP; route log tanpa teks pesan.
-- Kode Round E (perbaikan `ChatService` fail-closed dan `ChatRouteLogFailureIntegrationTests`) di-commit lokal sebagai komit terpisah; belum di-push; menunggu penerimaan PM.
-- Belum ada: LLM/BYOK (10.4), telemetry (10.5), heldout independen dan security acceptance (10.6), regresi akhir (10.7).
+- Terimplementasi: `POST /api/v1/chat` anonim; klasifikasi via ml-service; routing ADR-011 di Spring; sembilan intent lokal dijawab dari PostgreSQL; fallback maksimal lima kategori; rate limit Redis 10/menit/IP; route log tanpa teks pesan.
+- Kode Round E (perbaikan `ChatService` fail-closed dan `ChatRouteLogFailureIntegrationTests`) di-commit sebagai komit terpisah (`9e36db3`) dan sudah merged ke `main` lewat PR #17 (`6814c01`).
+- Belum ada saat 10.3 diterima: LLM/BYOK (10.4), telemetry (10.5), heldout independen dan security acceptance (10.6), regresi akhir (10.7).
 - Regresi penuh (owner-run, `./mvnw -B clean test`): Tests run: 901, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS; 13:32 menit. Test yang di-skip tidak diidentifikasi di sini.
 - Menunggu keputusan PM: theta kanonik; toleransi latensi (terukur classifier_ms=2023, total=2078 vs budget 2000 ms); kebijakan unknown-intent untuk 10.4; bahasa jawaban dan batas INNER JOIN menu; baris `.env.example`.
 - Gap dokumentasi diketahui: openapi `POST /chat` belum mendokumentasikan respons 401 untuk Bearer tidak valid; ditunda.
