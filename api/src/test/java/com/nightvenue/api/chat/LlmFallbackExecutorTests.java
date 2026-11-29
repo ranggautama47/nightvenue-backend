@@ -75,7 +75,7 @@ class LlmFallbackExecutorTests {
 
     @ParameterizedTest
     @EnumSource(value = LlmFailureKind.class,
-            names = {"KEY_REJECTED", "TIMEOUT", "BULKHEAD_FULL", "BLOCKED_OUTPUT", "EMPTY_OUTPUT", "TRUNCATED_OUTPUT"})
+            names = {"KEY_REJECTED", "BULKHEAD_FULL", "BLOCKED_OUTPUT", "EMPTY_OUTPUT", "TRUNCATED_OUTPUT"})
     void terminalKindsStopAfterSingleAttempt(LlmFailureKind kind) {
         LlmProperties props = new LlmProperties();
         GeminiAdapter gemini = mock(GeminiAdapter.class);
@@ -150,6 +150,179 @@ class LlmFallbackExecutorTests {
         assertEquals(LlmFailureKind.TIMEOUT, outcome.failureKind());
         assertEquals(List.of(10000, 8000), seenTimeouts);
         verify(gemini, never()).generate(any(), eq(REQUEST), eq("gemini-3.5-flash-lite"), anyInt());
+    }
+
+    @Test
+    void timeoutOnFirstModelFallsBackToNextWhenDeadlineRemains() {
+        LlmProperties props = new LlmProperties();
+        GeminiAdapter gemini = mock(GeminiAdapter.class);
+        GroqAdapter groq = mock(GroqAdapter.class);
+        AtomicLong nowNanos = new AtomicLong(1_000_000_000L);
+
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-4-hydrogen"), anyInt()))
+                .thenAnswer(inv -> {
+                    nowNanos.addAndGet(3_000L * 1_000_000L);
+                    throw new LlmProviderException(LlmFailureKind.TIMEOUT);
+                });
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-3.8-flash"), anyInt()))
+                .thenReturn(new LlmResponse("timeout fallback ok", 5, 5, 10));
+
+        LlmOutcome outcome = new LlmFallbackExecutor(props, gemini, groq, nowNanos::get)
+                .generate(new LlmCredentials(LlmProviderType.GEMINI, FAKE_GEMINI_KEY), REQUEST);
+
+        assertTrue(outcome.succeeded());
+        assertEquals("gemini-3.8-flash", outcome.model());
+        verify(gemini, times(1)).generate(any(), eq(REQUEST), eq("gemini-4-hydrogen"), anyInt());
+        verify(gemini, times(1)).generate(any(), eq(REQUEST), eq("gemini-3.8-flash"), anyInt());
+    }
+
+    @Test
+    void attemptTimeoutShrinksToRemainingDeadline() {
+        LlmProperties props = new LlmProperties();
+        props.setTimeoutMs(10000);
+        props.setTotalDeadlineMs(15000);
+        GeminiAdapter gemini = mock(GeminiAdapter.class);
+        GroqAdapter groq = mock(GroqAdapter.class);
+        AtomicLong nowNanos = new AtomicLong(1_000_000_000L);
+        List<Integer> seenTimeouts = new ArrayList<>();
+
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-4-hydrogen"), anyInt()))
+                .thenAnswer(inv -> {
+                    seenTimeouts.add(inv.getArgument(3));
+                    nowNanos.addAndGet(7_000L * 1_000_000L);
+                    throw new LlmProviderException(LlmFailureKind.TIMEOUT);
+                });
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-3.8-flash"), anyInt()))
+                .thenAnswer(inv -> {
+                    seenTimeouts.add(inv.getArgument(3));
+                    return new LlmResponse("ok", 5, 5, 10);
+                });
+
+        LlmOutcome outcome = new LlmFallbackExecutor(props, gemini, groq, nowNanos::get)
+                .generate(new LlmCredentials(LlmProviderType.GEMINI, FAKE_GEMINI_KEY), REQUEST);
+
+        assertTrue(outcome.succeeded());
+        assertEquals(List.of(10000, 8000), seenTimeouts);
+        assertEquals("gemini-3.8-flash", outcome.model());
+    }
+
+    @Test
+    void noNextModelCallWhenDeadlineExhaustedAfterTimeout() {
+        LlmProperties props = new LlmProperties();
+        props.setTimeoutMs(10000);
+        props.setTotalDeadlineMs(15000);
+        GeminiAdapter gemini = mock(GeminiAdapter.class);
+        GroqAdapter groq = mock(GroqAdapter.class);
+        AtomicLong nowNanos = new AtomicLong(1_000_000_000L);
+
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-4-hydrogen"), anyInt()))
+                .thenAnswer(inv -> {
+                    nowNanos.addAndGet(15_000L * 1_000_000L);
+                    throw new LlmProviderException(LlmFailureKind.TIMEOUT);
+                });
+
+        LlmOutcome outcome = new LlmFallbackExecutor(props, gemini, groq, nowNanos::get)
+                .generate(new LlmCredentials(LlmProviderType.GEMINI, FAKE_GEMINI_KEY), REQUEST);
+
+        assertFalse(outcome.succeeded());
+        assertEquals(LlmFailureKind.TIMEOUT, outcome.failureKind());
+        verify(gemini, times(1)).generate(any(), eq(REQUEST), eq("gemini-4-hydrogen"), anyInt());
+        verify(gemini, never()).generate(any(), eq(REQUEST), eq("gemini-3.8-flash"), anyInt());
+    }
+
+    @Test
+    void timeoutOnFinalAllowedModelIsTerminal() {
+        LlmProperties props = new LlmProperties();
+        GeminiAdapter gemini = mock(GeminiAdapter.class);
+        GroqAdapter groq = mock(GroqAdapter.class);
+
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-4-hydrogen"), anyInt()))
+                .thenThrow(new LlmProviderException(LlmFailureKind.TIMEOUT));
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-3.8-flash"), anyInt()))
+                .thenThrow(new LlmProviderException(LlmFailureKind.TIMEOUT));
+        when(gemini.generate(any(), eq(REQUEST), eq("gemini-3.5-flash-lite"), anyInt()))
+                .thenThrow(new LlmProviderException(LlmFailureKind.TIMEOUT));
+
+        LlmOutcome outcome = new LlmFallbackExecutor(props, gemini, groq)
+                .generate(new LlmCredentials(LlmProviderType.GEMINI, FAKE_GEMINI_KEY), REQUEST);
+
+        assertFalse(outcome.succeeded());
+        assertEquals(LlmFailureKind.TIMEOUT, outcome.failureKind());
+        verify(gemini, times(3)).generate(any(), eq(REQUEST), anyString(), anyInt());
+    }
+
+    @Test
+    void geminiTimeoutNeverCallsGroq() {
+        LlmProperties props = new LlmProperties();
+        GeminiAdapter gemini = mock(GeminiAdapter.class);
+        GroqAdapter groq = mock(GroqAdapter.class);
+
+        when(gemini.generate(any(), eq(REQUEST), anyString(), anyInt()))
+                .thenThrow(new LlmProviderException(LlmFailureKind.TIMEOUT));
+
+        LlmOutcome outcome = new LlmFallbackExecutor(props, gemini, groq)
+                .generate(new LlmCredentials(LlmProviderType.GEMINI, FAKE_GEMINI_KEY), REQUEST);
+
+        assertFalse(outcome.succeeded());
+        assertEquals(LlmFailureKind.TIMEOUT, outcome.failureKind());
+        verifyNoInteractions(groq);
+    }
+
+    @Test
+    void noModelIsCalledTwiceAcrossTimeoutUnavailableSuccess() {
+        LlmProperties props = new LlmProperties();
+        GeminiAdapter gemini = mock(GeminiAdapter.class);
+        GroqAdapter groq = mock(GroqAdapter.class);
+        List<String> sequence = new ArrayList<>();
+
+        when(gemini.generate(any(), eq(REQUEST), anyString(), anyInt()))
+                .thenAnswer(inv -> {
+                    String model = inv.getArgument(2);
+                    sequence.add(model);
+                    if ("gemini-4-hydrogen".equals(model)) {
+                        throw new LlmProviderException(LlmFailureKind.TIMEOUT);
+                    }
+                    if ("gemini-3.8-flash".equals(model)) {
+                        throw new LlmProviderException(LlmFailureKind.PROVIDER_UNAVAILABLE);
+                    }
+                    return new LlmResponse("ok", 5, 5, 10);
+                });
+
+        LlmOutcome outcome = new LlmFallbackExecutor(props, gemini, groq)
+                .generate(new LlmCredentials(LlmProviderType.GEMINI, FAKE_GEMINI_KEY), REQUEST);
+
+        assertTrue(outcome.succeeded());
+        assertEquals(List.of("gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"),
+                sequence);
+        assertEquals(sequence.size(), new java.util.HashSet<>(sequence).size());
+        verifyNoInteractions(groq);
+    }
+
+    @Test
+    void totalElapsedNeverExceedsDeadline() {
+        LlmProperties props = new LlmProperties();
+        props.setTimeoutMs(10000);
+        props.setTotalDeadlineMs(15000);
+        GeminiAdapter gemini = mock(GeminiAdapter.class);
+        GroqAdapter groq = mock(GroqAdapter.class);
+        AtomicLong nowNanos = new AtomicLong(1_000_000_000L);
+        AtomicLong consumedMs = new AtomicLong();
+
+        when(gemini.generate(any(), eq(REQUEST), anyString(), anyInt()))
+                .thenAnswer(inv -> {
+                    int timeoutMs = inv.getArgument(3);
+                    consumedMs.addAndGet(timeoutMs);
+                    nowNanos.addAndGet(timeoutMs * 1_000_000L);
+                    throw new LlmProviderException(LlmFailureKind.TIMEOUT);
+                });
+
+        LlmOutcome outcome = new LlmFallbackExecutor(props, gemini, groq, nowNanos::get)
+                .generate(new LlmCredentials(LlmProviderType.GEMINI, FAKE_GEMINI_KEY), REQUEST);
+
+        assertFalse(outcome.succeeded());
+        assertEquals(LlmFailureKind.TIMEOUT, outcome.failureKind());
+        assertTrue(consumedMs.get() <= props.getTotalDeadlineMs());
+        verify(gemini, times(2)).generate(any(), eq(REQUEST), anyString(), anyInt());
     }
 
     @Test

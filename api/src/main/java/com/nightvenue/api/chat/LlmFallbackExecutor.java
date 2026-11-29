@@ -17,7 +17,8 @@ public final class LlmFallbackExecutor {
     private static final Set<LlmFailureKind> FALLBACK_ELIGIBLE = Set.of(
             LlmFailureKind.PROVIDER_UNAVAILABLE,
             LlmFailureKind.MALFORMED_RESPONSE,
-            LlmFailureKind.PROVIDER_RATE_LIMITED);
+            LlmFailureKind.PROVIDER_RATE_LIMITED,
+            LlmFailureKind.TIMEOUT);
 
     private final LlmProperties properties;
     private final GeminiAdapter geminiAdapter;
