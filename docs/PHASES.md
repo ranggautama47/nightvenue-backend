@@ -249,10 +249,17 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 | 10.2 Round C | Endpoint internal `POST /ml/chat/classify` di ml-service | ACCEPTED (PM) | `ce0598c` |
 | 10.2 Round D | Packaging Docker dan gerbang CI; CI run #5 hijau | ACCEPTED (PM) | `3e1f2a5`, `f27f056` |
 | 10.3 | Spring chat API, integrasi classifier, implementasi routing policy ADR-011, kontrak OpenAPI, threshold milik Spring | IMPLEMENTED LOKAL — menunggu PM | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), komit Round E terpisah; belum di-push |
-| 10.4 | BYOK Gemini/Groq | NOT STARTED | - |
+| 10.4 | BYOK Gemini/Groq | IN PROGRESS (lokal) — Round A sampai D diterima PM; Round E berjalan, menunggu PM | `70ec4a7` (B), `374059a` (C), `c45de12` (D) |
 | 10.5 | Telemetry | NOT STARTED | - |
 | 10.6 | Integrasi, security, acceptance, dan independent heldout | NOT STARTED | - |
 | 10.7 | Regresi akhir dan review README akhir | NOT STARTED | - |
+
+**Status 10.4 (BYOK Gemini/Groq)**
+
+- Round A sampai D diterima PM (B `70ec4a7`; C `374059a` dengan syarat; D `c45de12` dengan syarat). Round E (audit keamanan/privasi, tes validator/konteks granular, smoke test provider nyata oleh owner, regresi penuh, konsistensi dokumen) berjalan dan belum diterima PM. Belum ada push dan belum ada PR.
+- Verifikasi provider nyata belum selesai; hasilnya tidak dicatat di dokumen ini.
+- Di luar cakupan 10.4: analitik biaya (10.5), heldout independen (10.6), regresi final, README akhir, dan deploy (10.7).
+- Keterbatasan diketahui: jika validator menolak jawaban yang sudah ditagih provider, token tersimpan NULL; ditangani di 10.5.
 
 > [!IMPORTANT] Sub-fase 10.1 hanya fondasi database/skema chat; itu bukan Spring chat API, routing, atau integrasi (10.3). Endpoint classifier ada di ml-service (10.2 Round C). Pada branch `feature/phase10-3-chat-api` (lokal, belum di-push, belum diterima PM) Spring sudah memanggil classifier lewat `POST /api/v1/chat`.
 

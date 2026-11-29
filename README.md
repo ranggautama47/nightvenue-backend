@@ -10,7 +10,7 @@ Backend for **NightVenue**, a fictional nightlife venue operations platform (POS
 | Phase 2 database, business date, demo seed | Implemented |
 | Business features (orders, payments, inventory, ...) | Order open/add items, whole-order VOID, per-item SERVE implemented; payments implemented — M3-A payment core + GET Payment, M3-B Xendit Create, M4-A authenticated webhook + Status API verification + settlement, M4-B opt-in reconciliation (all implemented and tested locally); BR-05 minimum-spend guard is implemented for CASH, CARD_EDC, and QRIS and locally tested. Xendit provider validation remains pending. |
 | Performance and ML metrics | Validation-set results for the chat classifier are documented under `ml-service/reports/`; they are not a blind test. No production or independent heldout metrics exist yet, and no headline numbers are published here. |
-| Phase 10 — Hybrid chat classifier (ML service) | In progress: the Model K classifier and its internal FastAPI endpoint (`ml-service`) and the Spring chat API (`POST /api/v1/chat`) with the ADR-011 routing policy are implemented on feature branches and are awaiting PM acceptance. Optional BYOK LLM, telemetry and independent heldout acceptance are not done yet. See [`ml-service/README.md`](ml-service/README.md). |
+| Phase 10 — Hybrid chat classifier (ML service) | In progress: the Model K classifier and its internal FastAPI endpoint (`ml-service`) and the Spring chat API (`POST /api/v1/chat`) with the ADR-011 routing policy are implemented on feature branches and are awaiting PM acceptance. Optional BYOK LLM implementation is in progress and has not been accepted. Independent heldout acceptance is pending. See [`ml-service/README.md`](ml-service/README.md). |
 | Hosting | Not decided (ADR-019 is *Proposed*) |
 
 ## Stack
@@ -28,7 +28,27 @@ Spring Boot (Java), FastAPI (Python), PostgreSQL, Redis, Docker Compose, GitHub 
 
 ## Inventory forecasting
 
-NightVenue forecasts ingredient demand from the inventory ledger through `POST /api/v1/forecasts`, available to ADMIN and MANAGER. The response shows the selected method and both regression and baseline backtest MAEs; each successful request adds a row to `stock_forecasts`. The ML service stays on the internal Docker network. Series gaps become zero and negative daily net values are clamped; later voids remain dated on the void day, and the evaluation uses synthetic data rather than production accuracy. The internal chat intent classifier endpoint (FR-ML-01) is implemented in `ml-service`; FR-ML-02 has validation-set evaluation results only, and the independent heldout evaluation remains pending (Phase 10.6). The Spring chat API (FR-CHAT-01..12) is not implemented yet. See [`ml-service/README.md`](ml-service/README.md) for classifier details, model build, Docker packaging and CI gates.
+NightVenue forecasts ingredient demand from the inventory ledger through `POST /api/v1/forecasts`, available to ADMIN and MANAGER. The response shows the selected method and both regression and baseline backtest MAEs; each successful request adds a row to `stock_forecasts`. The ML service stays on the internal Docker network. Series gaps become zero and negative daily net values are clamped; later voids remain dated on the void day, and the evaluation uses synthetic data rather than production accuracy. The internal chat intent classifier endpoint (FR-ML-01) is implemented in `ml-service`; FR-ML-02 has validation-set evaluation results only, and the independent heldout evaluation remains pending (Phase 10.6). The Spring chat API (FR-CHAT-01..12) is implemented on a feature branch and is awaiting PM acceptance. Real-provider smoke verification is pending. See [`ml-service/README.md`](ml-service/README.md) for classifier details, model build, Docker packaging and CI gates.
+
+## Optional BYOK LLM chat
+
+The LLM path is optional and is used as little as possible. Local routing answers first; the LLM is attempted only when classifier result routing returns `ADVANCED_AI_REQUIRED` for a classifier intent other than `OUT_OF_SCOPE`, and valid BYOK credentials are supplied.
+
+Supplying a per-request key uses the `X-AI-Provider` and `X-AI-Key` headers. Both headers must be supplied together. Supported provider values are exactly `gemini` and `groq`. If the pair is partial, malformed, or uses an unknown provider, the API returns HTTP 422 with a validation message that does not echo the supplied provider or key values.
+
+The per-request key is used only for that request. It is never stored, logged, returned in an HTTP response, or written to the chat route log. Valid credentials on `LOCAL`, `FALLBACK`, `REFUSED`, or any other non-eligible route are not forwarded to a provider.
+
+Models are server configuration only; chat callers cannot select a model. Default Gemini model order: `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`. Default Groq model order: `openai/gpt-oss-20b`, `openai/gpt-oss-120b`. `qwen/qwen3.8-27b` is opt-in through `nightvenue.chat.llm.groq-models` / `NIGHTVENUE_CHAT_LLM_GROQ_MODELS` only and is not a default.
+
+Fallback stays within the selected provider only. It advances to a distinct configured model for `PROVIDER_UNAVAILABLE`, `MALFORMED_RESPONSE`, or `PROVIDER_RATE_LIMITED`. `KEY_REJECTED`, `TIMEOUT`, `BULKHEAD_FULL`, `BLOCKED_OUTPUT`, `EMPTY_OUTPUT`, and `TRUNCATED_OUTPUT` stop immediately. There are at most three attempts, no same-model retry, and a total request deadline of 15000 ms. It never falls back to the other provider.
+
+Any LLM failure returns HTTP 200 with route `ADVANCED_AI_REQUIRED` and a generic safe message. Provider details are not returned.
+
+The limits are 2048 max output tokens, 1500 max output code points, and 4000 max context code points.
+
+When a user supplies a key, the user's chat message and a small amount of venue context are sent to the third-party provider selected by the user, under the user's own account and terms. Free tiers of some providers may use submitted content to improve their products. Users should not include personal, payment, or booking details in messages. The context sent never includes customer, payment, booking, staff, or credential data.
+
+LLM configuration is read from `nightvenue.chat.llm` properties in `api/src/main/resources/application.yml`, including `connect-timeout-ms`, `timeout-ms`, `total-deadline-ms`, `max-concurrency-global`, `max-concurrency-per-provider`, `max-output-tokens`, `max-output-code-points`, `max-context-code-points`, `max-response-bytes`, `gemini-models`, and `groq-models`. Model list environment variables are `NIGHTVENUE_CHAT_LLM_GEMINI_MODELS` and `NIGHTVENUE_CHAT_LLM_GROQ_MODELS`, and they are listed in `.env.example`.
 
 ## Quick start (Docker)
 
@@ -122,7 +142,7 @@ Design documents live in [`docs/`](docs/README.md) and are the single source of 
 - BR-05 minimum spend is enforced for CASH, CARD_EDC, and QRIS through `PaymentService.checkMinimumSpend` and is covered by local integration tests. This does not indicate Xendit provider validation; sandbox validation remains pending. The guard rejects an exhausting payment below the order's minimum-spend snapshot before the provider call.
 - Chat classifier metrics come from a validation set that was also used for model comparison and threshold selection; they are not a blind test.
 - An independent heldout evaluation is a mandatory Phase 10.6 acceptance gate and does not exist yet.
-- The Spring chat API (`POST /api/v1/chat`) exists on a feature branch and is awaiting PM acceptance; it answers from PostgreSQL only. No LLM/BYOK path exists yet, and the classifier endpoint is internal to `ml-service`.
+- The Spring chat API (`POST /api/v1/chat`) includes a BYOK LLM implementation on a feature branch and is awaiting PM acceptance. Real-provider smoke verification is pending. The classifier endpoint is internal to `ml-service`.
 - Model binaries are built inside the Docker image and are not committed to Git.
 - One documented near-duplicate exception exists between training and validation data (see ADR-024).
 
