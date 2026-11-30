@@ -30,6 +30,7 @@ public class ChatService {
     private final LlmContextBuilder llmContextBuilder;
     private final LlmProperties llmProperties;
     private final LlmOutputValidator llmOutputValidator;
+    private final LlmCostEstimator costEstimator;
 
     public ChatService(
             ChatRepository chatRepository,
@@ -40,6 +41,22 @@ public class ChatService {
             Clock clock) {
         this(chatRepository, classifierClient, routingPolicy, answerService, fallbackMatcher, clock,
             null, null, null, null);
+    }
+
+    public ChatService(
+            ChatRepository chatRepository,
+            ChatClassifierClient classifierClient,
+            ChatRoutingPolicy routingPolicy,
+            ChatAnswerService answerService,
+            ChatFallbackMatcher fallbackMatcher,
+            Clock clock,
+            LlmFallbackExecutor llmFallbackExecutor,
+            LlmContextBuilder llmContextBuilder,
+            LlmProperties llmProperties,
+            LlmOutputValidator llmOutputValidator) {
+        this(chatRepository, classifierClient, routingPolicy, answerService, fallbackMatcher, clock,
+            llmFallbackExecutor, llmContextBuilder, llmProperties, llmOutputValidator,
+            new LlmCostEstimator(new LlmPricingProperties()));
     }
 
     @Autowired
@@ -53,7 +70,8 @@ public class ChatService {
             LlmFallbackExecutor llmFallbackExecutor,
             LlmContextBuilder llmContextBuilder,
             LlmProperties llmProperties,
-            LlmOutputValidator llmOutputValidator) {
+            LlmOutputValidator llmOutputValidator,
+            LlmCostEstimator costEstimator) {
         this.chatRepository = chatRepository;
         this.classifierClient = classifierClient;
         this.routingPolicy = routingPolicy;
@@ -64,6 +82,7 @@ public class ChatService {
         this.llmContextBuilder = llmContextBuilder;
         this.llmProperties = llmProperties;
         this.llmOutputValidator = llmOutputValidator;
+        this.costEstimator = costEstimator;
     }
 
     public ChatResponse handle(long venueId, String strippedMessage) {
@@ -91,6 +110,9 @@ public class ChatService {
         Integer llmMs = null;
         Integer inputTokens = null;
         Integer outputTokens = null;
+        String llmModel = null;
+        String pricingVersion = null;
+        BigDecimal estimatedCostUsd = null;
 
         if (outcome.available()) {
             ChatClassification classification = outcome.classification();
@@ -122,12 +144,21 @@ public class ChatService {
                     llmProvider = toStoredLlmProvider(
                             llmOutcome.provider() == null ? creds.provider() : llmOutcome.provider());
                     llmMs = clampElapsedMs(llmStartNanos);
+                    if (llmOutcome.succeeded()) {
+                        llmModel = llmOutcome.model();
+                        inputTokens = llmOutcome.response().inputTokens();
+                        outputTokens = llmOutcome.response().outputTokens();
+                        Optional<LlmCostEstimator.Estimate> estimate = costEstimator.estimate(
+                                llmOutcome.provider(), llmOutcome.model(), inputTokens, outputTokens);
+                        if (estimate.isPresent()) {
+                            estimatedCostUsd = estimate.get().costUsd();
+                            pricingVersion = estimate.get().pricingVersion();
+                        }
+                    }
                     if (llmOutcome.succeeded()
                             && llmOutputValidator.isValid(llmOutcome.response().text())) {
                         route = ChatRoute.LLM;
                         answer = llmOutcome.response().text();
-                        inputTokens = llmOutcome.response().inputTokens();
-                        outputTokens = llmOutcome.response().outputTokens();
                     } else {
                         route = ChatRoute.ADVANCED_AI_REQUIRED;
                         answer = answerService.advancedAiRequiredAnswer();
@@ -137,6 +168,9 @@ public class ChatService {
                     llmMs = clampElapsedMs(llmStartNanos);
                     inputTokens = null;
                     outputTokens = null;
+                    llmModel = null;
+                    estimatedCostUsd = null;
+                    pricingVersion = null;
                     route = ChatRoute.ADVANCED_AI_REQUIRED;
                     answer = answerService.advancedAiRequiredAnswer();
                 }
@@ -167,8 +201,10 @@ public class ChatService {
                     llmMs,
                     inputTokens,
                     outputTokens,
-                    null,
-                    clock.instant()
+                    estimatedCostUsd,
+                    clock.instant(),
+                    llmModel,
+                    pricingVersion
             ));
         } catch (DataAccessException ignored) {
             // No cause on purpose: ApiExceptionHandler resolves handlers through the cause chain
