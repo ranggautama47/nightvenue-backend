@@ -122,7 +122,7 @@ class ChatLlmServiceTests {
     }
 
     @Test
-    void validatorRejectionDegradesSafelyWithNullTokens() {
+    void validatorRejectionDegradesSafelyAndRecordsBilledTokens() {
         when(classifierClient.classify("rekomendasi koktail"))
                 .thenReturn(new ChatClassifierOutcome(
                         new ChatClassification(ChatIntent.ADVANCED_CONVERSATION, new BigDecimal("0.95"), "v1"), 15));
@@ -140,9 +140,10 @@ class ChatLlmServiceTests {
         verify(chatRepository).insertChatRouteLog(captor.capture());
         ChatRouteLogEntry log = captor.getValue();
         assertEquals("GEMINI", log.llmProvider());
+        assertEquals("gemini-4-hydrogen", log.llmModel());
         assertNotNull(log.llmMs());
-        assertNull(log.inputTokens());
-        assertNull(log.outputTokens());
+        assertEquals(40, log.inputTokens());
+        assertEquals(12, log.outputTokens());
     }
 
     @Test

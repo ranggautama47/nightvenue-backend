@@ -64,7 +64,7 @@ class ChatMigrationTests {
         try {
             Flyway f = flyway(schema).load();
             f.migrate();
-            assertEquals("13", f.info().current().getVersion().getVersion());
+            assertEquals("14", f.info().current().getVersion().getVersion());
 
             assertEquals(1, jdbc.queryForObject("""
                     SELECT COUNT(*) FROM information_schema.tables
