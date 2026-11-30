@@ -927,3 +927,47 @@ Phase 10.3 Round B, C, dan D sudah di-commit lokal (`aeb12f7`, `24687ab`, `75cac
 - Belum ada BYOK atau LLM; jalur tersebut dikerjakan di 10.4.
 - Kegagalan chat tidak menyentuh order atau payment (ADR-011).
 - Regresi penuh (owner-run, `./mvnw -B clean test`): Tests run: 901, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS; 13:32 menit. Test yang di-skip tidak diidentifikasi di sini.
+
+---
+
+## ADR-026 — Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL
+
+### Status
+Accepted — isi dan status disetujui PM (keputusan D10). Terkait ADR-011, ADR-016, ADR-024, dan ADR-025. ADR ini tidak mengubah atau menggantikan ADR mana pun.
+
+### Context
+Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapat menjawab pertanyaan PM: berapa permintaan selesai lokal, berapa yang butuh LLM, berapa token, berapa latensi jalur LLM, dan berapa biaya yang dapat dihitung. Ada dua kekurangan: model yang benar-benar menjawab tidak tersimpan, dan token yang sudah ditagih provider hilang bila validator output menolak jawaban. Implementasi ada di komit `4663a37` (branch `feature/phase10-5-chat-telemetry`, parent `66f3347`). Spesifikasi query analisis dan protokol benchmark ada di `docs/evidence/`.
+
+### Keputusan
+1. Migrasi V14 (`V14__chat_route_logs_telemetry.sql`) menambah `llm_model VARCHAR(80)` dan `pricing_version VARCHAR(40)`, keduanya nullable, dengan CHECK `ck_chat_route_logs_llm_model` (`llm_model IS NULL OR llm_provider IS NOT NULL`) dan `ck_chat_route_logs_pricing_version` (`pricing_version IS NULL OR estimated_cost_usd IS NOT NULL`). Panjang 80 mengikuti pola ID model Groq.
+2. `llm_model` diisi dari `LlmOutcome` (model yang benar-benar menjawab), bukan dari urutan konfigurasi fallback. Bila provider gagal, tidak ada model tersimpan.
+3. Token, model, dan estimasi biaya dicatat di dalam cabang `llmOutcome.succeeded()` sebelum validator output memeriksa jawaban. Bila validator menolak, route tetap `ADVANCED_AI_REQUIRED` dengan `llm_provider`, `llm_model`, token, dan biaya terisi (provider sudah menagih). Bila provider gagal, model, token, dan biaya NULL. Ini menggantikan keterbatasan 10.4 "token tersimpan NULL".
+4. `pricing_version` disimpan bersama estimasi. Tidak ada tarif default di kode maupun `application.yml` (`LlmPricingProperties` tanpa default). Estimasi kosong bila token NULL atau negatif, model tidak dikenal, atau tarif belum di-set. Harga tetap UNSET sampai owner memberi tarif, URL sumber resmi, dan tanggal efektif; kandidat tarif yang dikutip dalam percakapan tidak dipakai.
+5. `NUMERIC(12,6)` dipertahankan. Estimasi per baris bersifat informatif dan tidak pernah di-SUM sebagai angka utama. Biaya agregat dihitung sekali per kelompok (provider, model, periode tarif) sebagai total token x tarif per juta, dibulatkan sekali di agregat akhir (6 desimal). Bila ada kelompok tanpa tarif atau ambigu, agregat USD tidak dikembalikan (NULL).
+6. Semantik NULL: tanpa panggilan provider berarti nol yang diketahui hanya untuk analisis (tidak disimpan sebagai 0). Provider dipanggil dengan usage atau tarif tidak diketahui berarti NULL, tidak pernah nol rekaan. Populasi: P1 (`llm_provider IS NULL`), P2 (provider terisi, salah satu token NULL), P3 (provider terisi, kedua token terisi); definisi dan query ada di spesifikasi query.
+7. `llm_ms` = `total_llm_path_latency_ms`: timer dimulai sebelum `llmContextBuilder.build(...)` dan berhenti setelah `llmFallbackExecutor.generate(...)`, sehingga mencakup context build dan semua percobaan fallback; bukan `LlmResponse.latencyMs`.
+8. Baris pra-V14 tetap memiliki `llm_model` NULL dan dilaporkan sebagai kelompok terpisah (unknown/pre-V14), dikeluarkan dari kelompok berharga (keputusan PM D8).
+
+### Batasan yang diterima
+- Percobaan fallback yang gagal mungkin ditagih tetapi tidak tercatat. Biaya jalur hibrida karenanya batas bawah, dan penghematan apa pun adalah batas atas.
+- Tabel tidak menyimpan jenis error, status HTTP, jumlah percobaan, atau latensi per percobaan. Kegagalan provider hanya terlihat sebagai `ADVANCED_AI_REQUIRED` dengan `llm_provider` terisi dan token NULL.
+- Baris pra-V14 memiliki `llm_provider` tanpa `llm_model`.
+- Tidak ada tabel tarif di database.
+- Tidak ada klaim akurasi atau kualitas produksi (ADR-016). Tidak ada persentase penghematan sebelum benchmark dijalankan dan tarif resmi terverifikasi.
+
+### Alternatif yang ditolak
+- Memperlebar `NUMERIC` agar estimasi per baris cukup presisi untuk di-SUM.
+- `SUM(estimated_cost_usd)` sebagai angka utama (membawa pembulatan per baris dan menyembunyikan baris tanpa tarif).
+- Tarif default di kode atau `application.yml`.
+- Menyimpan teks pesan atau detail error di `chat_route_logs`.
+
+### Consequences
+- Regresi penuh owner-run (`./mvnw -B clean test`): 1.034 tests, 0 failures, 0 errors, 7 skipped, BUILD SUCCESS (baseline 10.4: 1.008). Identitas test yang di-skip tidak dinyatakan di sini.
+- Tujuh test Flyway yang mematok versi "13" diubah menjadi "14" atas persetujuan PM. Asersi test D5 diganti namanya menjadi `validatorRejectionDegradesSafelyAndRecordsBilledTokens`.
+- Spesifikasi query dan protokol benchmark ada di `docs/evidence/`. Semantik query diuji pada PostgreSQL 17.4 dengan data sintetis (bukan database aplikasi); laporan pengujian dijalankan agent dan diterima PM. Tarif pada fixture adalah TEST FIXTURE, bukan tarif nyata.
+
+### PENDING PM
+1. Benchmark pilot dijalankan di Phase 10.6 (set prompt belum dibeku, overlap dengan data train/validation/heldout belum diperiksa, kuota Groq belum diperiksa).
+2. Tarif resmi (nilai, URL sumber, tanggal efektif, versi) belum diberikan; harga UNSET.
+3. Ambang sisa waktu minimum untuk percobaan fallback belum diputuskan.
+4. Verifikasi live Gemini lewat adapter NightVenue dikerjakan di Phase 10.6.

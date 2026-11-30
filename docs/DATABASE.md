@@ -347,8 +347,13 @@ Tidak ada constraint UNIQUE tambahan selain PK `id`. Setiap request sukses membu
 | llm_ms | INT | |
 | input_tokens | INT | dari respons provider |
 | output_tokens | INT | |
-| estimated_cost_usd | NUMERIC(12,6) | dari token × harga konfigurasi; bisa 0 pada free tier (catat basis harga) |
+| estimated_cost_usd | NUMERIC(12,6) | Estimasi per baris, informatif; jangan di-SUM sebagai angka utama (ADR-026). NULL bila model atau tarif tidak diketahui |
 | created_at | TIMESTAMPTZ | NN |
+| llm_model | VARCHAR(80) | **V14 (Phase 10.5).** Model yang menjawab (dari `LlmOutcome`, bukan urutan fallback). CK `ck_chat_route_logs_llm_model`: hanya boleh terisi bila `llm_provider` terisi. NULL pada baris pra-V14 |
+| pricing_version | VARCHAR(40) | **V14 (Phase 10.5).** Versi tarif yang dipakai estimasi. CK `ck_chat_route_logs_pricing_version`: hanya boleh terisi bila `estimated_cost_usd` terisi |
+
+Kolom `llm_model` dan `pricing_version` ditambahkan oleh migrasi `V14__chat_route_logs_telemetry.sql`. Token, model, dan estimasi biaya dicatat segera setelah provider berhasil menjawab, termasuk bila validator output kemudian menolak jawaban (route tetap `ADVANCED_AI_REQUIRED`). Kegagalan provider meninggalkan model, token, dan biaya NULL. Tabel tidak menyimpan jenis error, status HTTP, jumlah percobaan, atau latensi per percobaan, dan tidak ada tabel tarif di database. Populasi P1/P2/P3 dan query analisis ada di `docs/evidence/phase10_5_chat_telemetry.sql` (spesifikasi query, bukan bukti terukur); keputusan di ADR-026.
+
 
 ### 4.10 Sistem
 
