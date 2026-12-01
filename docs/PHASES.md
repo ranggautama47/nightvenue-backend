@@ -24,7 +24,7 @@ Setiap fase: satu atau lebih PR; penulis ≠ reviewer; test hijau; output test d
 | 10 | Hybrid chat | 2 | Kritis (privasi key) | IN PROGRESS |
 | 11 | Bukti, hardening, README | — | PM + Owner | NOT STARTED |
 
-Status di atas merujuk checklist tiap fase; status Fase 8 dan Fase 9 mengikuti baris tabel dan tidak diubah oleh pembaruan ini. Fase 10 berstatus IN PROGRESS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM, sub-fase 10.3 diterima PM dan sudah merged ke `main` lewat PR #17 (merge commit `6814c01`), sub-fase 10.4 diterima PM dan sudah merged ke `main` lewat PR #18 (merge commit `66f3347`), sub-fase 10.5 dalam finalisasi di branch `feature/phase10-5-chat-telemetry` (implementasi 10.5-B diterima PM), sedangkan sub-fase 10.6 dan 10.7 belum dimulai. Fase 11: NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
+Status di atas merujuk checklist tiap fase; status Fase 8 dan Fase 9 mengikuti baris tabel dan tidak diubah oleh pembaruan ini. Fase 10 berstatus IN PROGRESS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM; sub-fase 10.3 merged ke `main` lewat PR #17 (merge `6814c01`); sub-fase 10.4 merged lewat PR #18 (merge `66f3347`); sub-fase 10.5 merged lewat PR #19 (merge `0cd5b7c8`); sub-fase 10.6 dan 10.7 belum dimulai. Fase 11: NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
 
 Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase 6–8; M4 = Fase 9–11.
 
@@ -236,64 +236,113 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 7. Route hanya `POST /api/v1/forecasts`. Tidak ada UNIQUE atau idempotensi untuk forecast; dua request sukses membuat dua baris.
 
 ### Fase 10 — Hybrid chat (Tier 2)
+
 **FR**: FR-ML-01, FR-ML-02, FR-CHAT-01..12, BR-24.
 
-**Status per sub-fase:**
+**Status keseluruhan Fase 10: IN PROGRESS.** Sub-fase 10.1–10.5 diterima PM; 10.3, 10.4, dan 10.5 sudah merged ke `main`. Sub-fase 10.6 dan 10.7 belum dimulai. Fase 10 belum boleh dinyatakan selesai sebelum 10.6 dan 10.7 diterima PM.
 
-| Sub-fase | Cakupan | Status | Komit |
+**Status per sub-fase**
+
+| Sub-fase | Cakupan | Status | Komit / bukti |
 |---|---|---|---|
 | 10.1 | Fondasi database/skema chat | ACCEPTED | `58f6063` |
-| 10.2 Round A | Tahap persiapan classifier (hash tidak dicatat di dokumen ini) | ACCEPTED | - |
-| 10.2 Round B1 | Tahap persiapan classifier (hash tidak dicatat di dokumen ini) | ACCEPTED | - |
+| 10.2 Round A | Persiapan classifier | ACCEPTED | hash tidak dicatat di dokumen ini |
+| 10.2 Round B1 | Persiapan classifier | ACCEPTED | hash tidak dicatat di dokumen ini |
 | 10.2 Round B2 | Model K, evaluator, dan laporan validasi B2 resmi | CLOSED (PM) | `6f37e80`, `1a555f9` |
 | 10.2 Round C | Endpoint internal `POST /ml/chat/classify` di ml-service | ACCEPTED (PM) | `ce0598c` |
 | 10.2 Round D | Packaging Docker dan gerbang CI; CI run #5 hijau | ACCEPTED (PM) | `3e1f2a5`, `f27f056` |
-| 10.3 | Spring chat API, integrasi classifier, implementasi routing policy ADR-011, kontrak OpenAPI, threshold milik Spring | ACCEPTED — merged ke `main` lewat PR #17 | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), `9e36db3` (E), `403d722` (docs); merge `6814c01` |
-| 10.4 | BYOK Gemini/Groq | ACCEPTED — merged ke `main` lewat PR #18. Round A–D accepted; Round E accepted with conditions | `70ec4a7` (B), `374059a` (C), `c45de12` (D), `fca24d8` (E security/tests), `5f75e9f` (E timeout fallback); merge `66f3347` |
-| 10.5 | Telemetry, spesifikasi query biaya, dan protokol benchmark | FINALIZATION — 10.5-B, C1, C2, C3 diterima PM; ADR-026 disetujui; PR, CI, dan penerimaan akhir PM menunggu | `4663a37` (B) |
-| 10.6 | Integrasi, security, acceptance, dan independent heldout | NOT STARTED | - |
-| 10.7 | Regresi akhir dan review README akhir | NOT STARTED | - |
+| 10.3 | Spring chat API, integrasi classifier, routing ADR-011, kontrak OpenAPI, threshold milik Spring | ACCEPTED — merged ke `main` lewat PR #17 | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), `9e36db3` (E), `403d722` (docs); merge `6814c01` |
+| 10.4 | BYOK Gemini/Groq | ACCEPTED — merged ke `main` lewat PR #18; Round A–D accepted, Round E accepted with conditions | `70ec4a7` (B), `374059a` (C), `c45de12` (D), `fca24d8` (E security/tests), `5f75e9f` (E timeout fallback); merge `66f3347` |
+| 10.5 | Telemetri, spesifikasi query biaya, protokol benchmark, ADR-026 | ACCEPTED — merged ke `main` lewat PR #19; build-test, secret-scan, dan docker SUCCESS (dilaporkan PM) | `4663a37` (implementasi), `7e6f428` (evidence/protocol), `cf58c98` (sinkronisasi dokumen); merge `0cd5b7c8` |
+| 10.6 | Integrasi, security, acceptance, independent heldout, dan benchmark pilot | NOT STARTED | - |
+| 10.7 | Regresi akhir, release hardening, dan review README akhir | NOT STARTED | - |
 
-**Status 10.4 (BYOK Gemini/Groq)**
+> [!IMPORTANT] Sub-fase 10.1 hanya fondasi database/skema chat; itu bukan Spring chat API, routing, atau integrasi (10.3). Endpoint classifier ada di ml-service (10.2 Round C). Sejak PR #17 (merge `6814c01`), Spring memanggil classifier lewat `POST /api/v1/chat`.
 
-- Round A–D diterima PM (B `70ec4a7`; C `374059a` dengan syarat; D `c45de12` dengan syarat). Round E diterima PM dengan kondisi. Branch `feature/phase10-4-byok-llm` di-merge ke `main` lewat PR #18 (merge `66f3347`).
-- Keamanan dan privasi BYOK, granular validator/context tests, same-provider fallback, dan integrasi chat telah diimplementasikan.
-- Regresi penuh owner-run setelah perubahan timeout fallback: 1.008 tests, 0 failures, 0 errors, 7 skipped; BUILD SUCCESS. Enam skip merupakan opt-in LLM smoke tests dan satu skip merupakan Xendit smoke test.
-- Groq `openai/gpt-oss-20b` berhasil melalui live adapter smoke test. Gemini melalui NightVenue GeminiAdapter belum berhasil diverifikasi live karena respons upstream HTTP 503 dan timeout. Direct Google API request pernah berhasil HTTP 200, tetapi bukan bukti keberhasilan adapter.
-- Surefire melaporkan forked JVM shutdown timeout setelah BUILD SUCCESS. Thread dump menunjukkan JVM menunggu shutdown hooks Spring ketika test contexts ditutup. Penyebab pasti keterlambatan shutdown belum teridentifikasi; gejala telah tercatat sejak M5.
-- Keterbatasan diketahui saat 10.4 di-merge: jika output validator menolak jawaban yang sudah ditagih provider, token tersimpan NULL. Keterbatasan ini ditangani di 10.5-B (`4663a37`): token, model, dan estimasi biaya kini dicatat sebelum validator memeriksa jawaban (lihat ADR-026).
-- Di luar cakupan 10.4: analitik biaya (10.5), independent heldout (10.6), regresi final dan release hardening (10.7).
+**Status 10.3 — Spring chat API dan routing**
 
-**Status 10.5 (telemetri, spesifikasi query biaya, protokol benchmark)**
-- Implementasi 10.5-B diterima PM: komit `4663a37` di branch `feature/phase10-5-chat-telemetry` (parent `66f3347`). Isi: migrasi V14 (`llm_model`, `pricing_version`, dua CHECK), `LlmCostEstimator` dan `LlmPricingProperties` tanpa tarif default, serta pencatatan token, model, dan estimasi biaya sebelum validator output memeriksa jawaban (route tetap `ADVANCED_AI_REQUIRED` bila validator menolak).
-- Regresi penuh owner-run setelah 10.5-B: 1.034 tests, 0 failures, 0 errors, 7 skipped; BUILD SUCCESS (baseline 10.4: 1.008; 26 test baru). Identitas test yang di-skip tidak diverifikasi di sini. Tujuh test Flyway yang mematok versi "13" diubah ke "14" atas persetujuan PM.
-- C1 data dictionary dan 9 query ada di `docs/evidence/phase10_5_chat_telemetry.sql` (spesifikasi query, bukan bukti terukur). C2: semantik query diuji pada PostgreSQL 17.4 dengan data sintetis, bukan database aplikasi; laporan pengujian dijalankan agent dan diterima PM. Tarif pada fixture adalah TEST FIXTURE, bukan tarif nyata, dan skenario tarif versi sama dengan periode berbeda tidak didemonstrasikan di laporan tersebut.
-- C3 protokol benchmark (`docs/evidence/phase10_5_benchmark_protocol.md`): PROTOCOL ONLY, belum dieksekusi. Benchmark live ditunda ke 10.6 (keputusan PM). Baseline all-LLM memakai harness H2 (direct call), model dipin hanya untuk proses benchmark, set 11 prompt belum dibeku, dan tarif UNSET.
-- Keterbatasan: biaya jalur hibrida adalah batas bawah karena percobaan fallback gagal yang mungkin ditagih tidak tercatat, sehingga penghematan apa pun adalah batas atas; tidak ada persentase penghematan sebelum benchmark dan tarif resmi terverifikasi; tabel tidak menyimpan jenis error, jumlah percobaan, atau latensi per percobaan; baris pra-V14 memiliki `llm_provider` tanpa `llm_model` (kelompok terpisah); ambang sisa waktu minimum untuk percobaan fallback belum diputuskan; tidak ada klaim akurasi produksi (ADR-016).
-- Di luar cakupan 10.5: benchmark live, independent heldout, dan verifikasi live Gemini lewat adapter (10.6).
+- `POST /api/v1/chat` anonim dan rate-limited (Redis, default 10 request/menit per IP, konfigurasi `CHAT_RATE_LIMIT_PER_MIN`). Spring adalah otoritas routing (ADR-011); klasifikasi intent dilakukan ml-service lewat `POST /ml/chat/classify`.
+- Sembilan intent lokal dijawab dari data PostgreSQL. `OUT_OF_SCOPE` memakai penolakan template dan tidak boleh memanggil LLM (BR-24). `ADVANCED_CONVERSATION` dapat dieskalasikan ke jalur BYOK yang ditambahkan di 10.4. Bila classifier tidak tersedia, Spring memakai deterministic fallback maksimal lima kategori sebelum menentukan respons berikutnya.
+- Route log tidak menyimpan isi pesan, prompt, maupun API key. Kegagalan insert route log bersifat fail-closed: respons 503 tersanitasi tanpa jawaban. Kode Round E (`9e36db3`) memuat perbaikan fail-closed dan `ChatRouteLogFailureIntegrationTests`.
+- Regresi penuh owner-run saat 10.3 diterima: 901 tests, 0 failures, 0 errors, 1 skipped; BUILD SUCCESS (13:32 menit). Identitas test yang di-skip tidak dicatat.
+- Saat 10.3 diterima belum ada: LLM/BYOK (10.4), telemetri (10.5), heldout independen dan security acceptance (10.6), regresi akhir (10.7).
 
-> [!IMPORTANT] Sub-fase 10.1 hanya fondasi database/skema chat; itu bukan Spring chat API, routing, atau integrasi (10.3). Endpoint classifier ada di ml-service (10.2 Round C). Sejak PR #17 (merge `6814c01`) di `main`, Spring sudah memanggil classifier lewat `POST /api/v1/chat`.
+**Butir terbuka dari 10.3 (PENDING PM, lihat ADR-025; belum ada keputusan tertulis yang tercatat)**
 
-**Status 10.3 (Round E)**
-- Terimplementasi: `POST /api/v1/chat` anonim; klasifikasi via ml-service; routing ADR-011 di Spring; sembilan intent lokal dijawab dari PostgreSQL; fallback maksimal lima kategori; rate limit Redis 10/menit/IP; route log tanpa teks pesan.
-- Kode Round E (perbaikan `ChatService` fail-closed dan `ChatRouteLogFailureIntegrationTests`) di-commit sebagai komit terpisah (`9e36db3`) dan sudah merged ke `main` lewat PR #17 (`6814c01`).
-- Belum ada saat 10.3 diterima: LLM/BYOK (10.4), telemetry (10.5), heldout independen dan security acceptance (10.6), regresi akhir (10.7).
-- Regresi penuh (owner-run, `./mvnw -B clean test`): Tests run: 901, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS; 13:32 menit. Test yang di-skip tidak diidentifikasi di sini.
-- Menunggu keputusan PM: theta kanonik; toleransi latensi (terukur classifier_ms=2023, total=2078 vs budget 2000 ms); kebijakan unknown-intent untuk 10.4; bahasa jawaban dan batas INNER JOIN menu; baris `.env.example`.
-- Gap dokumentasi diketahui: openapi `POST /chat` belum mendokumentasikan respons 401 untuk Bearer tidak valid; ditunda.
+- Theta kanonik (lihat di bawah).
+- Toleransi latensi: terukur `classifier_ms=2023` dan `total_elapsed_ms=2078` terhadap budget 2000 ms; test hanya membatasi classifier_ms di [1500, 2500] dan total < 3500, sehingga belum membuktikan <= 2000.
+- Kebijakan unknown-intent (classifier tidak tersedia tanpa kecocokan fallback) untuk jalur LLM.
+- Jawaban hanya berbahasa Indonesia; jawaban menu mengabaikan produk tanpa kategori (INNER JOIN).
+- Pendekatan test rate limit (test memutasi `ChatProperties`).
+- Baris `.env.example`: `ML_CLASSIFY_TIMEOUT_MS`, `CHAT_CONFIDENCE_THRESHOLD`, `CHAT_RATE_LIMIT_PER_MIN`.
+- Gap dokumentasi: openapi `POST /chat` belum mendokumentasikan respons 401 untuk Bearer tidak valid.
 
-**val_accept_b2.jsonl adalah validation set** (dipakai untuk seleksi model dan theta), **bukan blind test**. Set held-out independen (Fase 10.6) belum ada di repositori ini.
+**Status 10.4 — BYOK Gemini/Groq**
 
-**Theta canonical**: MENUNGGU KEPUTUSAN PM. Nilai evaluasi B2: Python 3.10.6 menghasilkan `0.2663504950761665`; Python 3.12.9 menghasilkan `0.2663504950761663`. Perbedaan ada pada digit ke-16 (floating-point platform). Nilai tidak dibulatkan; keputusan nilai kanonik untuk konfigurasi Spring diserahkan ke PM.
+- BYOK Gemini dan Groq terintegrasi lewat Spring. Key diterima lewat header request, diteruskan ke provider untuk request terkait, dan tidak disimpan atau dicatat di database maupun log. Key melewati backend NightVenue; UI tidak boleh menyatakan bahwa key tidak pernah meninggalkan browser.
+- Keamanan/privasi BYOK, granular validator/context tests, same-provider fallback, dan timeout fallback sudah diimplementasikan. Round A–D diterima PM; Round E diterima dengan kondisi. PR #18 merged (`66f3347`).
+- Regresi penuh owner-run setelah perubahan timeout fallback: 1.008 tests, 0 failures, 0 errors, 7 skipped; BUILD SUCCESS. Menurut laporan 10.4, enam skip adalah opt-in LLM smoke tests dan satu skip adalah Xendit smoke test; identitas ini tidak diverifikasi ulang di 10.5.
+- Groq `openai/gpt-oss-20b` berhasil lewat live adapter smoke test. Gemini lewat NightVenue `GeminiAdapter` belum berhasil diverifikasi live (upstream HTTP 503 dan timeout). Direct Google API HTTP 200 bukan bukti keberhasilan adapter NightVenue.
+- Surefire melaporkan forked JVM shutdown timeout setelah BUILD SUCCESS. Thread dump menunjukkan JVM menunggu Spring shutdown hooks saat test context ditutup; penyebab pasti belum teridentifikasi; gejala tercatat sejak M5.
+- Keterbatasan 10.4 (validator menolak output setelah provider menagih → token tersimpan NULL) sudah ditangani di 10.5. Jangan menulisnya sebagai gap yang masih terbuka.
 
-**DoD**
+**Status 10.5 — Telemetri, spesifikasi biaya, dan protokol benchmark**
+
+- Implementasi 10.5-B (`4663a37`): migrasi V14 dengan `llm_model VARCHAR(80)`, `pricing_version VARCHAR(40)`, CHECK `ck_chat_route_logs_llm_model` dan `ck_chat_route_logs_pricing_version`; `LlmCostEstimator` (BigDecimal) dan `LlmPricingProperties` tanpa tarif default.
+- Model, token, dan estimasi biaya dicatat setelah provider berhasil menjawab, sebelum validator output berjalan. Bila validator menolak jawaban yang sudah ditagih, route tetap `ADVANCED_AI_REQUIRED` tetapi provider, model, token, dan estimasi biaya tetap tercatat. Bila provider gagal, model/token/biaya NULL.
+- Regresi penuh owner-run setelah 10.5-B: 1.034 tests, 0 failures, 0 errors, 7 skipped; BUILD SUCCESS (baseline 10.4: 1.008; 26 test baru). Identitas tujuh test yang di-skip tidak diverifikasi. Tujuh test Flyway yang mematok versi "13" diubah ke "14" atas persetujuan PM.
+- C1: data dictionary dan sembilan query ada di `docs/evidence/phase10_5_chat_telemetry.sql` (spesifikasi query, bukan hasil pengukuran).
+- C2: semantik query diuji pada PostgreSQL 17.4 dengan data sintetis, bukan database aplikasi; pengujian dijalankan agent dan diterima PM. Skenario: data kosong, semua kelompok berharga, campuran berharga/tidak berharga, overlap periode tarif, periode berurutan, tarif belum di-set, populasi P1/P2/P3, filter venue. Tarif pada fixture adalah TEST FIXTURE, bukan tarif resmi. Skenario versi tarif yang sama dengan periode berbeda tidak didemonstrasikan di laporan tersebut.
+- C3: `docs/evidence/phase10_5_benchmark_protocol.md` berstatus PROTOCOL ONLY; benchmark live belum dijalankan dan ditunda ke 10.6. Set 11 prompt belum dibekukan, overlap prompt dengan train/validation/heldout belum diperiksa, kuota Groq belum diperiksa.
+- PR #19 merged ke `main` (merge `0cd5b7c8`); build-test, secret-scan, dan docker SUCCESS (dilaporkan PM). Ini menutup sub-fase 10.5, bukan keseluruhan Fase 10.
+
+**Batasan telemetri yang diterima (ADR-026)**
+
+- Percobaan fallback yang gagal mungkin tetap ditagih tetapi tidak tercatat. Biaya terukur jalur hybrid adalah batas bawah; penghematan yang kelak dihitung dari data ini adalah batas atas.
+- `chat_route_logs` tidak menyimpan jenis error, status HTTP, jumlah percobaan, atau latensi per percobaan. `llm_ms` mengukur total jalur LLM (context build dan seluruh percobaan fallback), bukan latensi satu request provider.
+- Baris pra-V14 dapat memiliki `llm_provider` tanpa `llm_model`; kelompok ini dianalisis terpisah dan tidak diberi model/tarif secara asumtif.
+- Belum ada tabel tarif di database. Tarif resmi UNSET sampai ada nilai, sumber resmi, versi, dan tanggal efektif yang diverifikasi. Tidak ada tarif contoh dan tidak ada klaim persentase penghematan sebelum data dan tarif valid.
+- Ambang sisa waktu minimum untuk percobaan fallback belum diputuskan.
+- Tidak ada klaim akurasi atau kualitas produksi dari validation set (ADR-016, ADR-024).
+
+**Baseline evaluasi classifier dan hal yang belum ditutup**
+
+- `val_accept_b2.jsonl` adalah validation set (seleksi model dan theta), **bukan blind test** dan bukan independent heldout. Hasil B2 bukan estimasi generalisasi.
+- Independent heldout set belum ada di repositori. Set itu dibuat dan dibekukan independen di 10.6 dan tidak boleh dipakai untuk tuning model atau threshold.
+- **Theta kanonik: MENUNGGU KEPUTUSAN PM** (ADR-024). Python 3.10.6 menghasilkan `0.2663504950761665`; Python 3.12.9 menghasilkan `0.2663504950761663`; beda di digit ke-16 (floating-point platform). Nilai tidak dibulatkan. Jangan mengubahnya menjadi final tanpa keputusan tertulis PM yang menyebut nilai kanonik.
+
+**DoD sub-fase 10.6 — belum dimulai**
+
+- [ ] Independent heldout dibuat terpisah dari train dan validation, dibekukan sebelum evaluasi, memiliki manifest/hash, dan tidak dipakai untuk tuning; dipakai sekali untuk evaluasi.
+- [ ] Leakage check lintas train/validation/heldout mencakup exact duplicate, normalized duplicate, dan near-duplicate lintas-split sesuai aturan anti-leakage yang berlaku; laporan memuat pasangan yang ditolak atau pengecualian yang disetujui PM.
+- [ ] Evaluasi 11 intent: precision, recall, F1 per kelas, macro-F1, confusion matrix, dan perbandingan dengan keyword baseline. Semua angka dilabeli hasil data sintetis/hand-labeled, bukan akurasi produksi.
+- [ ] Uji integrasi acceptance: route lokal, refusal, `OUT_OF_SCOPE`, BYOK, `ADVANCED_AI_REQUIRED`, tanpa key, key invalid, provider failure/timeout, same-provider fallback, validator rejection.
+- [ ] Uji privasi: API key, teks pesan, dan prompt tidak muncul di log, database, route telemetry, maupun respons error. Uji juga rate limit, Redis unavailable, dan kegagalan insert route log.
+- [ ] Groq dan Gemini diuji lewat adapter NightVenue. Bukti Groq yang ada boleh dirujuk; live adapter smoke Gemini masih harus diverifikasi.
+- [ ] Benchmark pilot 11 prompt hanya setelah prompt dibekukan, overlap dataset diperiksa, kuota provider diverifikasi, dan model benchmark dipin. Baseline all-LLM H2 adalah direct provider call; latensinya tidak boleh disebut apples-to-apples dengan `llm_ms` hybrid.
+- [ ] Biaya benchmark hanya dihitung bila tarif resmi, sumber, versi, dan tanggal efektif tersedia; jika tidak, biaya tetap UNSET/NULL tanpa angka biaya atau persentase penghematan.
+- [ ] Demo chat tanpa key berfungsi; bukti jalur LLM berupa transkrip/video tanpa kebocoran key.
+- [ ] Laporan bukti 10.6 direview PM dan Owner sebelum sub-fase dinyatakan ACCEPTED.
+
+**DoD sub-fase 10.7 — belum dimulai**
+
+- [ ] Regresi penuh backend dan test suite ml-service; hasil, jumlah test, skip, dan exit code dicatat dari eksekusi aktual.
+- [ ] CI, Docker build, secret scan, dan konfigurasi runtime diperiksa pada kandidat rilis.
+- [ ] Batas keamanan/privasi, failure handling, OpenAPI, dan kontrak endpoint direview terhadap implementasi final.
+- [ ] README dan dokumentasi turunan mencerminkan status yang benar; tidak ada klaim benchmark, biaya, akurasi, atau provider yang belum dibuktikan.
+- [ ] PM dan Owner menerima checklist akhir Fase 10.
+
+**DoD Fase 10 (keseluruhan, dicentang hanya setelah bukti 10.6/10.7 diterima PM)**
+
 - [ ] 11 intent; θ dipilih dari validation set; held-out test hanya dipakai sekali
 - [ ] Laporan P/R/F1 per kelas, confusion matrix, baseline keyword, aturan anti-leakage
-- [ ] Alur: rate limit → validasi → classify → lokal / refusal / BYOK / ADVANCED_AI_REQUIRED
+- [ ] Alur: rate limit → validasi → classify → lokal / refusal / BYOK / `ADVANCED_AI_REQUIRED`
 - [ ] Fallback Spring maksimal 5 kategori
 - [ ] Key hanya header; tidak disimpan/dicatat (diuji lewat pengecekan log); UI tidak berkata "key tidak keluar dari browser"
-- [ ] `chat_route_logs` tanpa isi pesan; **Bukti D**: biaya/latensi per rute diukur
+- [ ] `chat_route_logs` tanpa isi pesan; **Bukti D**: biaya/latensi per rute diukur (spesifikasi query tersedia sejak 10.5; pengukuran nyata menunggu benchmark 10.6 dan tarif resmi)
 - [ ] Demo chat tanpa key berfungsi; video + transkrip jalur LLM tersedia
+
+Fase 10 tetap IN PROGRESS sampai 10.6 dan 10.7 diterima PM.
 
 ### Fase 11 — Bukti, hardening, README
 **DoD**

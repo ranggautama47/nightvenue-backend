@@ -329,7 +329,7 @@ Index V12: `ix_stock_forecasts_venue_ingredient` pada `(venue_id, ingredient_id)
 
 Tidak ada constraint UNIQUE tambahan selain PK `id`. Setiap request sukses membuat satu baris baru; tidak ada deduplikasi atau idempotensi.
 
-**venue_faqs** (basis pengetahuan lokal chat): `id` PK; `venue_id` FK NN; `intent` VARCHAR(40) NN (salah satu dari 11 intent, ADR-011); `answer_template` TEXT NN; `is_active` BOOLEAN NN; UQ `(venue_id, intent)`.
+**venue_faqs** (basis pengetahuan lokal chat): `id` PK; `venue_id` FK NN; `intent` VARCHAR(40) NN (kunci intent FAQ; V13 tidak memiliki CHECK pada kolom ini, sehingga basis data tidak membatasi nilainya; menurut routing, `ADVANCED_CONVERSATION` dan `OUT_OF_SCOPE` bukan jawaban FAQ lokal, tetapi penegakannya di sisi aplikasi belum diverifikasi); `answer_template` TEXT NN; `is_active` BOOLEAN NN; UQ `(venue_id, intent)`. Menurut APPLICATION_ARCHITECTURE 7.7, `venue_faqs` menjadi sumber untuk BOTTLE_KEEPING, RESERVATION, dan GENERAL_VENUE_INFORMATION; intent lokal lain bersumber dari tabel lain.
 
 **promotions**: `id` PK; `venue_id` FK NN; `title` NN; `description` TEXT; `starts_on` DATE NN; `ends_on` DATE NN CK `>= starts_on`; `is_active` BOOLEAN NN. Rentang tanggal dibaca sebagai business date.
 
@@ -574,7 +574,7 @@ Seeder idempotent (upsert berdasar `code`/`sku`/`email`).
 | Bahan dan recipe | ± 25 bahan, ± 20 produk (koktail, botol, makanan ringan) |
 | Stok awal | Lokasi `WAREHOUSE` dan `BAR` terisi |
 | Customer demo | beberapa customer, sebagian `age_verified`, satu botol titipan contoh |
-| Basis pengetahuan chat | `venue_faqs` untuk tiap intent lokal + `promotions` (Fase 10) |
+| Basis pengetahuan chat | `venue_faqs` untuk intent berbasis FAQ (lihat APPLICATION_ARCHITECTURE 7.7) + `promotions` (Fase 10) |
 | Dataset ML | Terpisah di `ml-service/data/` (latih, validasi, uji), bukan di Flyway |
 
 **Riwayat sintetis ≈ 90 hari (untuk forecasting).** Tabel order baru ada di Fase 5, sedangkan seeder berjalan di Fase 2. Karena itu seeder riwayat menulis **ledger konsumsi saja** di `inventory_transactions` (`type = SALE_DEDUCT`, `reference_type = SEED`, `created_by` null) dengan:

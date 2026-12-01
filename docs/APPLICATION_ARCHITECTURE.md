@@ -35,7 +35,7 @@ flowchart TB
 
 | Komponen | Boleh | Tidak boleh |
 |---|---|---|
-| Spring Boot | Semua logika bisnis, auth, uang, stok, status, BusinessDateService; routing chat (Phase 10.3; BYOK LLM menyusul di 10.4) | — |
+| Spring Boot | Semua logika bisnis, auth, uang, stok, status, BusinessDateService; routing chat dan jalur BYOK LLM (Phase 10.3–10.5) | — |
 | FastAPI | Perhitungan forecast dari deret numerik; klasifikasi intent FR-ML-01/02 (Phase 10.2) | Akses DB, auth, checkout, payment, mutasi inventory/bottle, aturan transaksional |
 | PostgreSQL | Sumber kebenaran | — |
 | Redis | Cache menu, rate limit, refresh token | State bisnis utama |
@@ -137,7 +137,7 @@ DTO in/out (validasi)                                   JdbcTemplate
 | Bottle | `POST /api/v1/bottles` (deposit, `Idempotency-Key`, roles ADMIN/MANAGER/CASHIER), `POST /api/v1/bottles/redeem` (roles ADMIN/MANAGER/CASHIER), `GET /api/v1/bottles` (roles ADMIN/MANAGER/CASHIER), `GET /api/v1/customers/me/bottles` (role CUSTOMER only; JWT sub -> customers.user_id, exclude staff) |
 | Shift | `POST /api/v1/shifts` (Phase 6 implemented: open shift, one OPEN per cashier, stale OPEN → `MANAGER_REVIEW` + audit; documented in `openapi.yaml`); `POST /api/v1/shifts/{id}/submit` dan `POST /api/v1/shifts/{id}/review` (Phase 8 implemented: submit uang kas oleh pemilik shift, review/rekonsiliasi oleh manager/admin; documented in `openapi.yaml`); tidak ada endpoint `GET` daftar shift |
 | Forecast | `POST /api/v1/forecasts` (ADMIN/MANAGER; tidak ada GET) |
-| Chat | `POST /api/v1/chat` (anonim, rate-limited; terimplementasi di Phase 10.3 (branch lokal, belum di-push, menunggu penerimaan PM); detail di 7.7) |
+| Chat | `POST /api/v1/chat` (anonim, rate-limited; terimplementasi sejak Phase 10.3, diperluas di 10.4 dan 10.5, merged ke `main`; detail di 7.7) |
 | FastAPI (internal) | `POST /ml/forecast/inventory`, `GET /health`; `POST /ml/chat/classify` (Phase 10.2, internal, `X-Internal-Token`) |
 
 ---
@@ -359,7 +359,7 @@ Semua role yang menerima CASH memakai shift miliknya sendiri, dan reviewer tidak
 
 ### 7.7 Hybrid chat
 
-Status: classifier (10.2) dan Spring chat API dengan routing ADR-011 (10.3) terimplementasi di branch lokal, belum di-push, menunggu penerimaan PM. Jalur BYOK/LLM pada diagram (node K, LLM, O, SAFE) adalah rencana Phase 10.4 dan belum diimplementasikan; di 10.3 jalur tersebut berakhir di ADVANCED_AI_REQUIRED.
+Status: classifier (10.2), Spring chat API dengan routing ADR-011 (10.3), jalur BYOK Gemini/Groq (10.4), dan telemetri `chat_route_logs` V14 (10.5) sudah merged ke `main`. Spring adalah otoritas routing; FastAPI hanya classifier internal (`POST /ml/chat/classify`), tidak memanggil LLM dan tidak menentukan route. `OUT_OF_SCOPE` tidak pernah memanggil LLM (ADR-011, BR-24). Bukti live adapter: Groq terverifikasi; Gemini lewat `GeminiAdapter` NightVenue belum terverifikasi live. Independent heldout, security acceptance, dan benchmark pilot menunggu Phase 10.6.
 
 ```mermaid
 flowchart TD
@@ -378,18 +378,21 @@ flowchart TD
     K -- tidak --> AR["ADVANCED_AI_REQUIRED"]
     LLM --> O{"Output valid?<br/>bukan kode, panjang wajar"}
     O -- ya --> RESP["Respons"]
-    O -- tidak --> SAFE["Fallback aman"]
+    O -- tidak --> SAFE["ADVANCED_AI_REQUIRED<br/>pesan generik"]
+    LLM -- "provider gagal" --> SAFE
     L --> RESP
     REF --> RESP
     AR --> RESP
     SAFE --> RESP
 ```
 
-Terimplementasi di 10.3: setiap respons 200 menulis satu baris `chat_route_logs` (rute, intent, confidence, latensi, `ml_available`) tanpa isi pesan dan tanpa key. Kolom token dan estimasi biaya baru relevan saat LLM (10.4/10.5).
+Setiap respons 200 menulis satu baris `chat_route_logs` tanpa isi pesan, prompt, dan key (fail-closed bila insert gagal). Sejak 10.3 baris memuat rute, intent, confidence, latensi, dan `ml_available`. Sejak 10.5 (migrasi V14) baris juga memuat `llm_provider`, `llm_model`, token, estimasi biaya (`estimated_cost_usd`), dan `pricing_version`; `llm_ms` mengukur total jalur LLM (context build dan seluruh percobaan fallback), bukan satu request provider. Model, token, dan biaya dicatat setelah provider berhasil menjawab dan sebelum validator output; bila provider gagal, nilainya NULL. Tarif resmi UNSET (tidak ada tarif default dan tidak ada tabel tarif); biaya hanya terisi bila tarif dikonfigurasi. Percobaan fallback yang gagal tidak tercatat, sehingga biaya terukur adalah batas bawah. Detail: ADR-026 dan `docs/DATABASE.md`.
+
+**Jalur LLM / BYOK (terimplementasi di 10.4; telemetri di 10.5)**: intent `ADVANCED_CONVERSATION` atau confidence di bawah theta menuju LLM hanya bila request membawa key BYOK (header `X-AI-Key`); tanpa key hasilnya `ADVANCED_AI_REQUIRED`. Kebijakan LLM untuk kasus classifier tidak tersedia tanpa kecocokan fallback masih butir terbuka (ADR-025 PENDING 3). Key melewati backend NightVenue, tidak disimpan, dan tidak dicatat (ADR-013). Provider: Gemini dan Groq lewat adapter Spring; model hanya dari konfigurasi server, tidak dari input klien. Konteks yang dikirim hanya data publik dari DB (maks 4000 code point); output dibatasi 2048 token dan 1500 code point, lalu divalidasi (diblokir, kosong, terpotong, panjang wajar). Fallback hanya dalam provider yang sama (`PROVIDER_UNAVAILABLE`, `MALFORMED_RESPONSE`, `PROVIDER_RATE_LIMITED`, `TIMEOUT`); `KEY_REJECTED`, `BULKHEAD_FULL`, `BLOCKED_OUTPUT`, `EMPTY_OUTPUT`, `TRUNCATED_OUTPUT` bersifat terminal; maks 3 percobaan, deadline total 15000 ms (per percobaan 10000 ms, connect 3000 ms); tidak ada fallback lintas provider. Kegagalan LLM atau penolakan validator tetap HTTP 200 dengan route `ADVANCED_AI_REQUIRED` dan pesan generik. Nilai batas mengikuti konfigurasi (`LlmProperties`) dan dapat berubah; rujukan keputusan: ADR-013, ADR-026, dan PHASES 10.4.
 
 **Mode gagal (terimplementasi di 10.3)**: classifier timeout atau tidak tersedia -> fallback Spring deterministik, lalu `ADVANCED_AI_REQUIRED` bila tidak cocok (`ml_available=false`); Redis rate limit tidak tersedia -> 503 "Chat service temporarily unavailable"; insert `chat_route_logs` gagal -> 503 tersanitasi tanpa `answer` dan tanpa baris tersimpan (fail-closed); `ChatServiceUnavailable` sengaja dilempar tanpa cause karena `ApiExceptionHandler` menelusuri cause chain. Kegagalan chat tidak pernah menyentuh order atau payment.
 
-**Pemetaan intent → sumber jawaban lokal (terimplementasi di 10.3 untuk sembilan intent lokal; ADVANCED_CONVERSATION di 10.3 menghasilkan ADVANCED_AI_REQUIRED, eskalasi LLM di 10.4)**
+**Pemetaan intent → sumber jawaban (sembilan intent lokal dijawab dari data lokal; `ADVANCED_CONVERSATION` dieskalasikan ke LLM bila ada key BYOK, jika tidak `ADVANCED_AI_REQUIRED`; `OUT_OF_SCOPE` penolakan template tanpa LLM)**
 
 | Intent | Sumber | Catatan |
 |---|---|---|
@@ -402,8 +405,8 @@ Terimplementasi di 10.3: setiap respons 200 menulis satu baris `chat_route_logs`
 | TABLE_AVAILABILITY | `venue_tables.status = AVAILABLE` saat ini | Bukan ketersediaan tanggal mendatang (reservasi deferred) |
 | RESERVATION | `venue_faqs` | Menyatakan reservasi belum tersedia di versi ini |
 | GENERAL_VENUE_INFORMATION | `venues.address` + `venue_faqs` | |
-| ADVANCED_CONVERSATION | Eskalasi LLM | |
-| OUT_OF_SCOPE | Penolakan template | |
+| ADVANCED_CONVERSATION | Eskalasi ke LLM bila ada key BYOK; jika tidak `ADVANCED_AI_REQUIRED` | Bukan jawaban FAQ lokal |
+| OUT_OF_SCOPE | Penolakan template | Tidak pernah memanggil LLM (ADR-011, BR-24) |
 
 **Fallback Spring deterministik (maksimal lima kategori, ADR-012; terimplementasi di 10.3)**: jam buka, alamat venue, minimum spend, area venue, kebijakan bottle keeping; regex/keyword.
 
@@ -479,7 +482,7 @@ Log JSON terstruktur + `X-Request-Id` di MDC; `/actuator/health` (liveness/readi
 | `NIGHTVENUE_OPENAPI_PUBLIC` | Membuka dokumen OpenAPI hanya bila diaktifkan eksplisit pada lingkungan non-produksi |
 | Xendit credentials/configuration | Property names: `nightvenue.payment.xendit.secret-key`, `base-url`, `api-version`, `connect-timeout-ms`, `read-timeout-ms`, `callback-token`. Values and deployment policy require separate implementation/configuration approval. |
 | `ML_SERVICE_URL`, `ML_INTERNAL_TOKEN`, `ML_CLASSIFY_TIMEOUT_MS`, `ML_FORECAST_TIMEOUT_MS` | Antar-service |
-| `CHAT_CONFIDENCE_THRESHOLD`, `CHAT_RATE_LIMIT_PER_MIN`, `LLM_PRICING_CONFIG` | Chat dan estimasi biaya |
+| `CHAT_CONFIDENCE_THRESHOLD`, `CHAT_RATE_LIMIT_PER_MIN`, konfigurasi tarif LLM (`nightvenue.chat.llm-pricing`, tanpa tarif default) | Chat dan estimasi biaya |
 | `APP_CORS_ALLOWED_ORIGINS`, `APP_TRUSTED_PROXIES` | Keamanan |
 | Frontend: `API_BASE_URL` (target rewrite) | Browser never calls Xendit directly and receives no Xendit secret |
 

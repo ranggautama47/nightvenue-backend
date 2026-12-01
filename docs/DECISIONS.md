@@ -30,7 +30,8 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 022 | Xendit Payment Requests v3, M3-A/V9 scope, and M4 contract notes | **Approved with binding notes** |
 | 023 | Runbook operasional: diagnostik read-only untuk payment QRIS Xendit yang belum tuntas (M5-C) | Accepted |
 | 024 | Model K untuk Chat Intent Classifier dan Validasi B2 | Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: MENUNGGU KEPUTUSAN PM. |
-| 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | **Proposed** — diusulkan, menunggu persetujuan PM |
+| 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
+| 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
 
 ---
 
@@ -886,7 +887,9 @@ Phase 10 membutuhkan classifier intent untuk 11 kelas: `OPENING_HOURS`, `VENUE_A
 
 ### Catatan pembaruan (Phase 10.3)
 
-Baris-baris ADR-024 yang menyatakan Spring chat API/routing belum diimplementasikan menggambarkan keadaan saat ADR-024 ditulis. Status implementasi kini dilacak di ADR-025 (Proposed). Catatan ini tidak mengubah keputusan ADR-024.
+Baris-baris ADR-024 yang menyatakan Spring chat API/routing belum diimplementasikan menggambarkan keadaan saat ADR-024 ditulis. Status implementasi kini dilacak di ADR-025. Catatan ini tidak mengubah keputusan ADR-024.
+
+**Catatan pembaruan (setelah merge PR #19, `0cd5b7c8`):** sub-fase 10.3 (PR #17, `6814c01`), 10.4 (PR #18, `66f3347`), dan 10.5 (PR #19, `0cd5b7c8`) sudah merged ke `main`. Baris ADR-024 yang menyatakan Spring chat API, BYOK, atau `chat_route_logs` belum diimplementasikan atau belum dimulai menggambarkan keadaan saat ADR-024 ditulis dan dipertahankan sebagai riwayat. Keputusan ADR-024, termasuk status theta kanonik MENUNGGU KEPUTUSAN PM, tidak berubah oleh catatan ini.
 
 ---
 
@@ -894,9 +897,11 @@ Baris-baris ADR-024 yang menyatakan Spring chat API/routing belum diimplementasi
 
 ### Status
 
-Proposed — diusulkan, menunggu persetujuan PM (docs/README.md aturan 1). Terkait ADR-011, ADR-012, dan ADR-024. ADR ini tidak mengubah atau menggantikan ADR mana pun.
+Accepted (implementasi) — sub-fase 10.3 diterima PM dan merged ke `main` lewat PR #17 (merge `6814c01`). Butir PENDING 1–7 di bawah tetap terbuka sampai ada keputusan tertulis PM; status Accepted tidak berlaku untuk butir tersebut. Riwayat: status awal Proposed (diusulkan, menunggu persetujuan PM, docs/README.md aturan 1). Terkait ADR-011, ADR-012, dan ADR-024. ADR ini tidak mengubah atau menggantikan ADR mana pun.
 
 ### Context
+
+**Pembaruan status implementasi:** Phase 10.3 sudah merged ke `main` lewat PR #17 (merge `6814c01`); komit meliputi Round B `aeb12f7`, C `24687ab`, D `75cace5`, E `9e36db3`, dan dokumentasi `403d722`. Paragraf di bawah mempertahankan teks asli dan menggambarkan keadaan saat ADR ditulis (komit lokal, belum di-push, belum diterima PM).
 
 Phase 10.3 Round B, C, dan D sudah di-commit lokal (`aeb12f7`, `24687ab`, `75cace5`). Kode Round E (perbaikan fail-closed pada route log dan test kegagalannya) di-commit lokal sebagai komit terpisah. Semuanya belum di-push dan belum diterima PM.
 
@@ -933,7 +938,7 @@ Phase 10.3 Round B, C, dan D sudah di-commit lokal (`aeb12f7`, `24687ab`, `75cac
 ## ADR-026 — Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL
 
 ### Status
-Accepted — isi dan status disetujui PM (keputusan D10). Terkait ADR-011, ADR-016, ADR-024, dan ADR-025. ADR ini tidak mengubah atau menggantikan ADR mana pun.
+Accepted — isi dan status disetujui PM (keputusan D10). Diimplementasikan dan merged ke `main` lewat PR #19 (merge `0cd5b7c8`). Terkait ADR-011, ADR-016, ADR-024, dan ADR-025. ADR ini tidak mengubah atau menggantikan ADR mana pun.
 
 ### Context
 Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapat menjawab pertanyaan PM: berapa permintaan selesai lokal, berapa yang butuh LLM, berapa token, berapa latensi jalur LLM, dan berapa biaya yang dapat dihitung. Ada dua kekurangan: model yang benar-benar menjawab tidak tersimpan, dan token yang sudah ditagih provider hilang bila validator output menolak jawaban. Implementasi ada di komit `4663a37` (branch `feature/phase10-5-chat-telemetry`, parent `66f3347`). Spesifikasi query analisis dan protokol benchmark ada di `docs/evidence/`.
