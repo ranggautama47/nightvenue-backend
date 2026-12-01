@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Sequence
 
 APPROVED_PAIR = ("tr-0723", "va-0861")
 _PAIR_RE = re.compile(r"^NEAR_DUPLICATE\s+train=(\S+)\s+val=(\S+)\s+cosine=\S+$")
+_HELDOUT_RE = re.compile(
+    r"^HELDOUT_VIOLATION\s+heldout=(\S+)\s+kind=(EXACT|NORMALIZED|NEAR_DUPLICATE|LABEL_CONFLICT|ID_COLLISION)$"
+)
+_HELDOUT_STATUS_RE = re.compile(r"^HELDOUT_STATUS\s+violations=(\d+)$")
 
 
 def parse_pairs(stdout: str) -> set[tuple[str, str]]:
@@ -39,7 +45,71 @@ def decide(exit_code: int, pairs: set[tuple[str, str]]) -> int:
     return 1
 
 
-def main() -> int:
+def parse_heldout_violations(stdout: str) -> list[tuple[str, str]]:
+    """Parse HELDOUT_VIOLATION lines from check_chat_leakage output."""
+    violations: list[tuple[str, str]] = []
+    for raw_line in stdout.splitlines():
+        line = raw_line.strip()
+        if not line.startswith("HELDOUT_VIOLATION"):
+            continue
+        match = _HELDOUT_RE.match(line)
+        if match is None:
+            raise ValueError(f"Unparseable HELDOUT_VIOLATION line: {line}")
+        violations.append((match.group(1), match.group(2)))
+    return violations
+
+
+def parse_heldout_status(stdout: str) -> int | None:
+    """Parse HELDOUT_STATUS line from check_chat_leakage output.
+
+    Returns the violation count, or None if the line is missing or malformed.
+    """
+    for raw_line in stdout.splitlines():
+        line = raw_line.strip()
+        if not line.startswith("HELDOUT_STATUS"):
+            continue
+        match = _HELDOUT_STATUS_RE.match(line)
+        if match is None:
+            return None
+        try:
+            return int(match.group(1))
+        except ValueError:
+            return None
+    return None
+
+
+def decide_with_heldout(
+    exit_code: int,
+    pairs: set[tuple[str, str]],
+    heldout_violations: list[tuple[str, str]],
+    heldout_status: int | None = None,
+) -> int:
+    """Zero exceptions for heldout: any heldout violation is a hard failure.
+
+    The approved train-val exception (tr-0723 / va-0861) applies only to
+    train-val pairs and must never excuse any violation involving heldout.
+
+    When --heldout is passed to the checker, the checker prints a
+    HELDOUT_STATUS line. If that line is missing, malformed, or reports
+    violations > 0, or if the checker exits with code 2, this function
+    returns non-zero (fail closed).
+    """
+    if heldout_violations:
+        return 1
+    if heldout_status is None:
+        return 1
+    if heldout_status != 0:
+        return 1
+    if exit_code == 2:
+        return 1
+    return decide(exit_code, pairs)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m scripts.ci_near_dup_gate")
+    parser.add_argument("--heldout", help="Optional path to heldout JSONL file")
+    args = parser.parse_args(argv)
+
     ml_service_dir = Path(__file__).resolve().parent.parent
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ml_service_dir)
@@ -53,6 +123,8 @@ def main() -> int:
         "data/chat/val_accept_b2.jsonl",
         "--near-dup",
     ]
+    if args.heldout:
+        cmd.extend(["--heldout", args.heldout])
     proc = subprocess.run(
         cmd,
         cwd=str(ml_service_dir),
@@ -67,10 +139,14 @@ def main() -> int:
 
     try:
         pairs = parse_pairs(proc.stdout)
+        heldout_violations = parse_heldout_violations(proc.stdout)
+        heldout_status = parse_heldout_status(proc.stdout) if args.heldout else None
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
+    if args.heldout:
+        return decide_with_heldout(proc.returncode, pairs, heldout_violations, heldout_status)
     return decide(proc.returncode, pairs)
 
 

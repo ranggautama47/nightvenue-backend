@@ -13,7 +13,7 @@ from typing import Sequence
 from app.chat_text import INTENTS, MAX_MESSAGE_CODE_POINTS, normalize_for_dedup, normalize_for_model
 
 REQUIRED_FIELDS = ("id", "text", "intent", "lang", "source")
-HELDOUT_REQUIRED_FIELDS = ("text", "intent")
+HELDOUT_REQUIRED_FIELDS = ("id", "text", "intent")
 VALID_LANGS = {"id", "en", "mixed"}
 VALID_SOURCES = {"synthetic", "hand_labeled"}
 NOTE_LINE = "NOTE: near-duplicate TF-IDF cosine check is NOT included in this version."
@@ -43,11 +43,14 @@ def find_near_duplicates(
     Never uses labels. Only compares train vs val (not heldout).
 
     Args:
-        train_records: Sequence of objects with 'text' and 'record_id' attributes/keys.
-        val_records: Sequence of objects with 'text' and 'record_id' attributes/keys.
+        train_records: Sequence of objects with 'text' and 'record_id'
+            attributes/keys.
+        val_records: Sequence of objects with 'text' and 'record_id'
+            attributes/keys.
 
     Returns:
-        List of (train_id, val_id, score) tuples sorted by (-score, train_id, val_id).
+        List of (train_id, val_id, score) tuples sorted by (-score, train_id,
+        val_id).
     """
     def _get_text(r: object) -> str:
         if isinstance(r, dict):
@@ -234,8 +237,37 @@ def _load_split(
                             confidential=confidential,
                         )
                     )
-            elif "id" in payload and not _is_non_empty_str(record_id):
-                record_id = ""
+            else:
+                if "id" not in payload:
+                    per_record.append(
+                        Violation(
+                            "INVALID_ID",
+                            split,
+                            line_no,
+                            f"INVALID_ID heldout:{line_no} missing required field id",
+                            confidential=confidential,
+                        )
+                    )
+                elif not isinstance(record_id, str):
+                    per_record.append(
+                        Violation(
+                            "INVALID_ID",
+                            split,
+                            line_no,
+                            f"INVALID_ID heldout:{line_no} id must be a string",
+                            confidential=confidential,
+                        )
+                    )
+                elif record_id.strip() == "":
+                    per_record.append(
+                        Violation(
+                            "INVALID_ID",
+                            split,
+                            line_no,
+                            f"INVALID_ID heldout:{line_no} id must be a non-empty string",
+                            confidential=confidential,
+                        )
+                    )
 
             if "text" in payload:
                 if not isinstance(text, str):
@@ -267,7 +299,6 @@ def _load_split(
                             )
                         )
                     else:
-                        # Check for empty dedup key (no alphanumeric content)
                         dedup_key = normalize_for_dedup(stripped)
                         if not dedup_key:
                             msg = (
@@ -334,9 +365,21 @@ def _load_split(
             record_source = source if isinstance(source, str) and not confidential else ""
             if not confidential and isinstance(source, str):
                 record_source = source
-            record_id_str = record_id if isinstance(record_id, str) and not confidential else ""
-            if not confidential and isinstance(record_id, str):
-                record_id_str = record_id
+            record_id_str = record_id if isinstance(record_id, str) else ""
+            if confidential:
+                if not record_id_str.strip():
+                    per_record.append(
+                        Violation(
+                            "INVALID_ID",
+                            split,
+                            line_no,
+                            f"INVALID_ID heldout:{line_no} id must be a non-empty string",
+                            confidential=confidential,
+                        )
+                    )
+                    violations.extend(per_record)
+                    continue
+
             records.append(
                 Record(
                     split=split,
@@ -384,12 +427,59 @@ def _add_id_cross_split(
     )
 
 
+def _heldout_id(record: Record) -> str:
+    return record.record_id
+
+
 def _add_cross_duplicate(
     violations: list[Violation],
     category: str,
     current: Record,
     peer: Record,
+    detail_records: list[str] | None = None,
 ) -> None:
+    if current.split == "heldout" or peer.split == "heldout":
+        heldout_rec = current if current.split == "heldout" else peer
+        other_rec = peer if current.split == "heldout" else current
+        hid = _heldout_id(heldout_rec)
+        if category == "EXACT_CROSS_SPLIT":
+            kind = "EXACT" if heldout_rec.text == other_rec.text else "NORMALIZED"
+            msg = f"HELDOUT_VIOLATION heldout={hid} kind={kind}"
+            violations.append(Violation(category, "heldout", heldout_rec.line_no, msg, True))
+            if detail_records is not None:
+                other_id = other_rec.record_id or f"line-{other_rec.line_no}"
+                detail = (
+                    f"HELDOUT_DETAIL heldout={hid} peer_split={other_rec.split} "
+                    f"peer_id={other_id} kind={kind}"
+                )
+                detail_records.append(detail)
+            return
+        if category == "LABEL_CONFLICT":
+            msg = f"HELDOUT_VIOLATION heldout={hid} kind=LABEL_CONFLICT"
+            violations.append(Violation(category, "heldout", heldout_rec.line_no, msg, True))
+            if detail_records is not None:
+                other_id = other_rec.record_id or f"line-{other_rec.line_no}"
+                heldout_intent = heldout_rec.intent if heldout_rec.intent in INTENTS else ""
+                peer_intent = other_rec.intent if other_rec.intent in INTENTS else ""
+                detail = (
+                    f"HELDOUT_DETAIL heldout={hid} peer_split={other_rec.split} "
+                    f"peer_id={other_id} kind=LABEL_CONFLICT "
+                    f"heldout_intent={heldout_intent} peer_intent={peer_intent}"
+                )
+                detail_records.append(detail)
+            return
+        if category == "DUPLICATE_ID_CROSS_SPLIT":
+            msg = f"HELDOUT_VIOLATION heldout={hid} kind=ID_COLLISION"
+            violations.append(Violation(category, "heldout", heldout_rec.line_no, msg, True))
+            if detail_records is not None:
+                other_id = other_rec.record_id or f"line-{other_rec.line_no}"
+                detail = (
+                    f"HELDOUT_DETAIL heldout={hid} peer_split={other_rec.split} "
+                    f"peer_id={other_id} kind=ID_COLLISION"
+                )
+                detail_records.append(detail)
+            return
+
     if category == "EXACT_CROSS_SPLIT":
         msg = (
             f"{category} {_record_label(current)} "
@@ -429,6 +519,7 @@ def check_leakage(
     train_records: Sequence[Record],
     val_records: Sequence[Record],
     heldout_records: Sequence[Record] | None = None,
+    detail_records: list[str] | None = None,
 ) -> list[Violation]:
     violations: list[Violation] = []
     all_splits: list[tuple[str, Sequence[Record]]] = [
@@ -448,6 +539,16 @@ def check_leakage(
                 seen_ids[record.record_id] = record
                 continue
             _add_id_cross_split(violations, record, previous)
+
+    if heldout_records is not None:
+        for record in heldout_records:
+            if not record.record_id:
+                continue
+            previous = seen_ids.get(record.record_id)
+            if previous is None:
+                seen_ids[record.record_id] = record
+                continue
+            _add_cross_duplicate(violations, "DUPLICATE_ID_CROSS_SPLIT", record, previous)
 
     by_split_key: dict[tuple[str, str], list[Record]] = defaultdict(list)
     by_key: dict[str, list[Record]] = defaultdict(list)
@@ -484,13 +585,20 @@ def check_leakage(
                     if current.split == peer.split:
                         continue
                     if current.intent == peer.intent:
-                        _add_cross_duplicate(violations, "EXACT_CROSS_SPLIT", current, peer)
+                        _add_cross_duplicate(
+                            violations, "EXACT_CROSS_SPLIT", current, peer, detail_records
+                        )
         if len(intents) > 1:
             for index, current in enumerate(records):
                 for peer in records[index + 1 :]:
                     if current.intent == peer.intent:
                         continue
                     if current.split == peer.split:
+                        if current.split == "heldout":
+                            _add_cross_duplicate(
+                                violations, "LABEL_CONFLICT", current, peer, detail_records
+                            )
+                            continue
                         cur_intent = current.intent if current.intent in INTENTS else ""
                         peer_intent = peer.intent if peer.intent in INTENTS else ""
                         msg_cur = (
@@ -521,7 +629,9 @@ def check_leakage(
                             )
                         )
                     else:
-                        _add_cross_duplicate(violations, "LABEL_CONFLICT", current, peer)
+                        _add_cross_duplicate(
+                            violations, "LABEL_CONFLICT", current, peer, detail_records
+                        )
 
     unique: list[Violation] = []
     seen_messages: set[str] = set()
@@ -542,6 +652,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--val", required=True, help="Path to validation JSONL file")
     parser.add_argument("--heldout", help="Path to held-out JSONL file")
     parser.add_argument(
+        "--detail-out",
+        help=(
+            "Optional path to write full heldout violation details "
+            "(IDs and cosines only, never text)"
+        ),
+    )
+    parser.add_argument(
         "--near-dup",
         action="store_true",
         help="Enable near-duplicate TF-IDF cosine check",
@@ -553,9 +670,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         code = exc.code
         print(NOTE_LINE)
         return code if isinstance(code, int) else 2
-
-    # --near-dup requires both --train and --val (already required by parser)
-    # but if somehow missing, fall through to existing argument-error path (exit 2)
 
     train_path = Path(args.train)
     val_path = Path(args.val)
@@ -577,23 +691,43 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(NOTE_LINE)
         return 2
 
+    detail_records: list[str] = []
     violations = [
         *train_violations,
         *val_violations,
         *heldout_violations,
-        *check_leakage(train_records, val_records, heldout_records),
+        *check_leakage(train_records, val_records, heldout_records, detail_records),
     ]
 
-    # Near-duplicate check (only train vs val, never heldout)
     near_dup_pairs: list[tuple[str, str, float]] = []
+    heldout_near_dup_lines: list[str] = []
     if args.near_dup:
         near_dup_pairs = find_near_duplicates(train_records, val_records)
         for train_id, val_id, score in near_dup_pairs:
             print(f"NEAR_DUPLICATE train={train_id} val={val_id} cosine={score:.4f}")
         print(
-        f"near-duplicate pairs: {len(near_dup_pairs)} (threshold 0.85, TF-IDF char_wb 2-4, "
-        "train vs val)"
-    )
+            f"near-duplicate pairs: {len(near_dup_pairs)} (threshold 0.85, TF-IDF char_wb 2-4, "
+            "train vs val)"
+        )
+        if heldout_records is not None:
+            for peer_split, peer_records in (("train", train_records), ("val", val_records)):
+                for peer_id, hid, score in find_near_duplicates(peer_records, heldout_records):
+                    heldout_near_dup_lines.append(
+                        f"HELDOUT_VIOLATION heldout={hid} kind=NEAR_DUPLICATE"
+                    )
+                    detail = (
+                        f"HELDOUT_DETAIL heldout={hid} peer_split={peer_split} "
+                        f"peer_id={peer_id} kind=NEAR_DUPLICATE cosine={score:.4f}"
+                    )
+                    detail_records.append(detail)
+            for line in heldout_near_dup_lines:
+                print(line)
+
+    if args.detail_out:
+        Path(args.detail_out).write_text(
+            "\n".join(detail_records) + ("\n" if detail_records else ""),
+            encoding="utf-8",
+        )
 
     _print_counts(train_records, "train")
     _print_counts(val_records, "val")
@@ -601,11 +735,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     for violation in violations:
         print(_format_violation(violation))
 
+    if args.heldout is not None:
+        heldout_violation_count = sum(
+            1
+            for v in violations
+            if v.confidential
+        ) + len(heldout_near_dup_lines)
+        print(f"HELDOUT_STATUS violations={heldout_violation_count}")
+
     if not args.near_dup:
         print(NOTE_LINE)
 
-    # Exit 1 if any existing violation OR any near-duplicate pair
-    if violations or near_dup_pairs:
+    if violations or near_dup_pairs or heldout_near_dup_lines:
         return 1
     return 0
 
