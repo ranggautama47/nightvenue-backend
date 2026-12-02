@@ -16,6 +16,31 @@ _HELDOUT_RE = re.compile(
     r"^HELDOUT_VIOLATION\s+heldout=(\S+)\s+kind=(EXACT|NORMALIZED|NEAR_DUPLICATE|LABEL_CONFLICT|ID_COLLISION)$"
 )
 _HELDOUT_STATUS_RE = re.compile(r"^HELDOUT_STATUS\s+violations=(\d+)$")
+_VIOLATION_PREFIXES = (
+    "INVALID_SCHEMA",
+    "INVALID_JSON",
+    "INVALID_ID",
+    "INVALID_TEXT_LENGTH",
+    "INVALID_TEXT_CONTENT",
+    "INVALID_INTENT",
+    "INVALID_LANG",
+    "INVALID_SOURCE",
+    "DUPLICATE_ID",
+    "DUPLICATE_ID_CROSS_SPLIT",
+    "DUPLICATE_WITHIN_SPLIT",
+    "EXACT_CROSS_SPLIT",
+    "LABEL_CONFLICT",
+)
+
+
+def parse_other_violations(stdout: str) -> list[str]:
+    """Parse non-near-duplicate violation lines from check_chat_leakage output."""
+    violations: list[str] = []
+    for raw_line in stdout.splitlines():
+        line = raw_line.strip()
+        if any(line.startswith(prefix) for prefix in _VIOLATION_PREFIXES):
+            violations.append(line)
+    return violations
 
 
 def parse_pairs(stdout: str) -> set[tuple[str, str]]:
@@ -32,8 +57,14 @@ def parse_pairs(stdout: str) -> set[tuple[str, str]]:
     return pairs
 
 
-def decide(exit_code: int, pairs: set[tuple[str, str]]) -> int:
+def decide(
+    exit_code: int,
+    pairs: set[tuple[str, str]],
+    other_violations: Sequence[str] = (),
+) -> int:
     """Return 0 if clean or only the approved exception; non-zero otherwise."""
+    if other_violations:
+        return 1
     if exit_code == 0 and not pairs:
         return 0
     if exit_code == 1 and pairs == {APPROVED_PAIR}:
@@ -83,6 +114,7 @@ def decide_with_heldout(
     pairs: set[tuple[str, str]],
     heldout_violations: list[tuple[str, str]],
     heldout_status: int | None = None,
+    other_violations: Sequence[str] = (),
 ) -> int:
     """Zero exceptions for heldout: any heldout violation is a hard failure.
 
@@ -94,6 +126,8 @@ def decide_with_heldout(
     violations > 0, or if the checker exits with code 2, this function
     returns non-zero (fail closed).
     """
+    if other_violations:
+        return 1
     if heldout_violations:
         return 1
     if heldout_status is None:
@@ -139,6 +173,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         pairs = parse_pairs(proc.stdout)
+        other_violations = parse_other_violations(proc.stdout)
         heldout_violations = parse_heldout_violations(proc.stdout)
         heldout_status = parse_heldout_status(proc.stdout) if args.heldout else None
     except ValueError as exc:
@@ -146,8 +181,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     if args.heldout:
-        return decide_with_heldout(proc.returncode, pairs, heldout_violations, heldout_status)
-    return decide(proc.returncode, pairs)
+        return decide_with_heldout(
+            proc.returncode, pairs, heldout_violations, heldout_status, other_violations
+        )
+    return decide(proc.returncode, pairs, other_violations)
 
 
 if __name__ == "__main__":

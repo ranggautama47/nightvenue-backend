@@ -10,6 +10,7 @@ from scripts.ci_near_dup_gate import (
     decide_with_heldout,
     parse_heldout_status,
     parse_heldout_violations,
+    parse_other_violations,
     parse_pairs,
 )
 
@@ -146,3 +147,39 @@ def test_gate_checker_exit_code_2_fails() -> None:
     status = parse_heldout_status(stdout)
     assert status == 0
     assert decide_with_heldout(2, pairs, heldout, status) != 0
+
+
+@pytest.mark.parametrize(
+    "violation_line",
+    [
+        "LABEL_CONFLICT train=tr-0001 val=va-0002",
+        "INVALID_SCHEMA train line 1",
+        "DUPLICATE_WITHIN_SPLIT train id=tr-0001",
+    ],
+)
+def test_approved_pair_plus_other_violation_fails(violation_line: str) -> None:
+    stdout = (
+        f"NEAR_DUPLICATE train={APPROVED_PAIR[0]} val={APPROVED_PAIR[1]} cosine=0.9059\n"
+        f"{violation_line}\n"
+    )
+    pairs = parse_pairs(stdout)
+    other = parse_other_violations(stdout)
+    assert pairs == {APPROVED_PAIR}
+    assert other == [violation_line]
+    assert decide(1, pairs, other) != 0
+
+
+def test_clean_heldout_plus_unrelated_violation_fails() -> None:
+    stdout = (
+        f"NEAR_DUPLICATE train={APPROVED_PAIR[0]} val={APPROVED_PAIR[1]} cosine=0.9059\n"
+        "INVALID_INTENT val line 5\n"
+        "HELDOUT_STATUS violations=0\n"
+    )
+    pairs = parse_pairs(stdout)
+    other = parse_other_violations(stdout)
+    heldout = parse_heldout_violations(stdout)
+    status = parse_heldout_status(stdout)
+    assert status == 0
+    assert heldout == []
+    assert other == ["INVALID_INTENT val line 5"]
+    assert decide_with_heldout(1, pairs, heldout, status, other) != 0
