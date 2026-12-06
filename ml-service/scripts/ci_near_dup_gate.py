@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import re
 import subprocess
@@ -11,7 +12,8 @@ from pathlib import Path
 from typing import Sequence
 
 APPROVED_PAIR = ("tr-0723", "va-0861")
-_PAIR_RE = re.compile(r"^NEAR_DUPLICATE\s+train=(\S+)\s+val=(\S+)\s+cosine=\S+$")
+_PAIR_RE = re.compile(r"^NEAR_DUPLICATE\s+train=(\S+)\s+val=(\S+)\s+cosine=(\S+)$")
+_NEAR_DUP_THRESHOLD = 0.85
 _HELDOUT_RE = re.compile(
     r"^HELDOUT_VIOLATION\s+heldout=(\S+)\s+kind=(EXACT|NORMALIZED|NEAR_DUPLICATE|LABEL_CONFLICT|ID_COLLISION)$"
 )
@@ -53,6 +55,12 @@ def parse_pairs(stdout: str) -> set[tuple[str, str]]:
         match = _PAIR_RE.match(line)
         if match is None:
             raise ValueError(f"Unparseable NEAR_DUPLICATE line: {line}")
+        try:
+            cosine = float(match.group(3))
+        except ValueError as exc:
+            raise ValueError(f"Invalid cosine value in NEAR_DUPLICATE line: {line}") from exc
+        if not math.isfinite(cosine) or not (_NEAR_DUP_THRESHOLD <= cosine <= 1.0):
+            raise ValueError(f"Out-of-range cosine value in NEAR_DUPLICATE line: {line}")
         pairs.add((match.group(1), match.group(2)))
     return pairs
 
@@ -93,20 +101,23 @@ def parse_heldout_violations(stdout: str) -> list[tuple[str, str]]:
 def parse_heldout_status(stdout: str) -> int | None:
     """Parse HELDOUT_STATUS line from check_chat_leakage output.
 
-    Returns the violation count, or None if the line is missing or malformed.
+    Returns the violation count, or None if the line is missing, malformed,
+    or appears more than once.
     """
-    for raw_line in stdout.splitlines():
-        line = raw_line.strip()
-        if not line.startswith("HELDOUT_STATUS"):
-            continue
-        match = _HELDOUT_STATUS_RE.match(line)
-        if match is None:
-            return None
-        try:
-            return int(match.group(1))
-        except ValueError:
-            return None
-    return None
+    status_lines = [
+        raw_line.strip()
+        for raw_line in stdout.splitlines()
+        if raw_line.strip().startswith("HELDOUT_STATUS")
+    ]
+    if len(status_lines) != 1:
+        return None
+    match = _HELDOUT_STATUS_RE.match(status_lines[0])
+    if match is None:
+        return None
+    try:
+        return int(match.group(1))
+    except ValueError:
+        return None
 
 
 def decide_with_heldout(
