@@ -27,6 +27,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(
@@ -116,6 +117,66 @@ class ChatLlmSecurityIntegrationTests {
         for (var entry : row.entrySet()) { Object value = entry.getValue();
             assertFalse(value != null && value.toString().contains(FAKE_KEY), "Fake key found in column: " + entry.getKey());
         }
+    }
+
+    @Test
+    void messageSentinelAbsentFromEveryPersistedRouteLogColumn() throws Exception {
+        String sentinel = "NV_MESSAGE_SENTINEL_" + UUID.randomUUID();
+        String plantedMarker = "SCAN_" + UUID.randomUUID().toString().substring(0, 30);
+
+        jdbc.update("""
+                INSERT INTO chat_route_logs (venue_id, route, intent, ml_available, created_at)
+                VALUES (?, 'LOCAL', ?, true, ?)
+                """, venueId, plantedMarker, Timestamp.from(Instant.now()));
+        try {
+            var plantedRows = jdbc.query("""
+                    SELECT to_jsonb(r)::text
+                    FROM chat_route_logs r
+                    WHERE r.venue_id = ? AND r.intent = ?
+                    ORDER BY r.id DESC
+                    LIMIT 1
+                    """, (rs, rowNum) -> rs.getString(1), venueId, plantedMarker);
+            assertTrue(plantedRows.stream().anyMatch(row -> row.contains(plantedMarker)),
+                    "Whole-row scan must detect a marker stored in the intent column");
+        } finally {
+            jdbc.update("DELETE FROM chat_route_logs WHERE venue_id = ? AND intent = ?", venueId, plantedMarker);
+        }
+
+        Long beforeRequests = jdbc.queryForObject(
+                "SELECT COALESCE(MAX(id), 0) FROM chat_route_logs WHERE venue_id = ?", Long.class, venueId);
+
+        classifierStub.respond(200,
+                "{\"intent\":\"OPENING_HOURS\",\"confidence\":0.95,\"modelVersion\":\"k-v1\"}");
+        mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + venueId + ",\"message\":\"" + sentinel + " local\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("LOCAL"));
+
+        classifierStub.respond(200,
+                "{\"intent\":\"ADVANCED_CONVERSATION\",\"confidence\":0.95,\"modelVersion\":\"k-v1\"}");
+        providerStub.respond(200, """
+                {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"A safe reply."}]}}],
+                 "usageMetadata":{"promptTokenCount":12,"candidatesTokenCount":4}}
+                """);
+        mvc.perform(post(CHAT_URL)
+                        .header(LlmCredentials.HEADER_PROVIDER, "gemini")
+                        .header(LlmCredentials.HEADER_KEY, FAKE_KEY)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + venueId + ",\"message\":\"" + sentinel + " llm\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("LLM"));
+
+        var rows = jdbc.query("""
+                SELECT to_jsonb(r)::text
+                FROM chat_route_logs r
+                WHERE r.venue_id = ? AND r.id > ?
+                ORDER BY r.id DESC
+                LIMIT 2
+                """, (rs, rowNum) -> rs.getString(1), venueId, beforeRequests);
+        assertEquals(2, rows.size(), "Expected one whole-row result for each request");
+        assertFalse(rows.stream().anyMatch(row -> row.contains(sentinel)),
+                "Message sentinel must be absent from every column of both route-log rows");
     }
 
     @TestConfiguration(proxyBeanMethods = false)
