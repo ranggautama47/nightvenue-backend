@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from scripts.ci_near_dup_gate import (
+    _VIOLATION_PREFIXES,
     APPROVED_PAIR,
     decide,
     decide_with_heldout,
@@ -147,6 +148,47 @@ def test_gate_checker_exit_code_2_fails() -> None:
     status = parse_heldout_status(stdout)
     assert status == 0
     assert decide_with_heldout(2, pairs, heldout, status) != 0
+
+
+@pytest.mark.parametrize(
+    "bad_cosine",
+    ["invalid", "nan", "inf", "-inf", "-0.1", "1.1", "0.80"],
+)
+def test_parse_pairs_rejects_invalid_cosine(bad_cosine: str) -> None:
+    stdout = f"NEAR_DUPLICATE train={APPROVED_PAIR[0]} val={APPROVED_PAIR[1]} cosine={bad_cosine}\n"
+    with pytest.raises(ValueError):
+        parse_pairs(stdout)
+
+
+def test_parse_pairs_accepts_valid_cosine() -> None:
+    stdout = f"NEAR_DUPLICATE train={APPROVED_PAIR[0]} val={APPROVED_PAIR[1]} cosine=0.9059\n"
+    assert parse_pairs(stdout) == {APPROVED_PAIR}
+
+
+def test_parse_heldout_status_multiple_zero_returns_none() -> None:
+    stdout = "HELDOUT_STATUS violations=0\nHELDOUT_STATUS violations=0\n"
+    assert parse_heldout_status(stdout) is None
+
+
+def test_parse_heldout_status_contradictory_zero_then_one_returns_none() -> None:
+    stdout = "HELDOUT_STATUS violations=0\nHELDOUT_STATUS violations=1\n"
+    assert parse_heldout_status(stdout) is None
+
+
+def test_parse_heldout_status_contradictory_one_then_zero_returns_none() -> None:
+    stdout = "HELDOUT_STATUS violations=1\nHELDOUT_STATUS violations=0\n"
+    assert parse_heldout_status(stdout) is None
+
+
+@pytest.mark.parametrize("prefix", _VIOLATION_PREFIXES)
+def test_approved_pair_with_any_other_violation_fails(prefix: str) -> None:
+    stdout = (
+        f"NEAR_DUPLICATE train={APPROVED_PAIR[0]} val={APPROVED_PAIR[1]} cosine=0.9059\n"
+        f"{prefix} sample_detail\n"
+    )
+    pairs = parse_pairs(stdout)
+    other = parse_other_violations(stdout)
+    assert decide(1, pairs, other) != 0
 
 
 @pytest.mark.parametrize(
