@@ -165,6 +165,7 @@ class ChatLlmServiceTests {
         ChatRouteLogEntry log = captor.getValue();
         assertEquals("GEMINI", log.llmProvider());
         assertNotNull(log.llmMs());
+        assertNull(log.contextSha256());
         assertNull(log.inputTokens());
         assertNull(log.outputTokens());
     }
