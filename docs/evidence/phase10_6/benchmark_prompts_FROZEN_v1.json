@@ -1,0 +1,68 @@
+[
+  {
+    "id": "bm-01",
+    "text": "Jam buka venue ini sampai jam berapa?",
+    "intended_intent": "OPENING_HOURS",
+    "language": "id"
+  },
+  {
+    "id": "bm-02",
+    "text": "Area VIP di venue ini ada di lantai berapa?",
+    "intended_intent": "VENUE_AREA",
+    "language": "id"
+  },
+  {
+    "id": "bm-03",
+    "text": "Menu cocktail apa saja yang tersedia?",
+    "intended_intent": "MENU_INFORMATION",
+    "language": "id"
+  },
+  {
+    "id": "bm-04",
+    "text": "Apakah botol yang belum habis bisa disimpan?",
+    "intended_intent": "BOTTLE_KEEPING",
+    "language": "id"
+  },
+  {
+    "id": "bm-05",
+    "text": "Berapa minimum spend untuk meja di area VIP?",
+    "intended_intent": "MINIMUM_SPEND",
+    "language": "id"
+  },
+  {
+    "id": "bm-06",
+    "text": "Ada promo apa malam ini?",
+    "intended_intent": "PROMOTION",
+    "language": "id"
+  },
+  {
+    "id": "bm-07",
+    "text": "Apakah masih ada meja kosong untuk malam ini?",
+    "intended_intent": "TABLE_AVAILABILITY",
+    "language": "id"
+  },
+  {
+    "id": "bm-08",
+    "text": "Bagaimana cara melakukan reservasi meja?",
+    "intended_intent": "RESERVATION",
+    "language": "id"
+  },
+  {
+    "id": "bm-09",
+    "text": "Apa saja informasi umum tentang venue ini?",
+    "intended_intent": "GENERAL_VENUE_INFORMATION",
+    "language": "id"
+  },
+  {
+    "id": "bm-10",
+    "text": "Menurutmu, kombinasi minuman apa yang cocok untuk malam ulang tahun temanku?",
+    "intended_intent": "ADVANCED_CONVERSATION",
+    "language": "id"
+  },
+  {
+    "id": "bm-11",
+    "text": "Tolong jelaskan cara kerja mesin diesel empat tak.",
+    "intended_intent": "OUT_OF_SCOPE",
+    "language": "id"
+  }
+]

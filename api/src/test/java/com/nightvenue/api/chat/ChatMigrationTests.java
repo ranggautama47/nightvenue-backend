@@ -64,7 +64,7 @@ class ChatMigrationTests {
         try {
             Flyway f = flyway(schema).load();
             f.migrate();
-            assertEquals("14", f.info().current().getVersion().getVersion());
+            assertEquals("15", f.info().current().getVersion().getVersion());
 
             assertEquals(1, jdbc.queryForObject("""
                     SELECT COUNT(*) FROM information_schema.tables
@@ -77,6 +77,24 @@ class ChatMigrationTests {
             assertEquals(1, jdbc.queryForObject("""
                     SELECT COUNT(*) FROM information_schema.tables
                     WHERE table_schema = ? AND table_name = 'chat_route_logs'
+                    """, Integer.class, schema));
+
+            assertEquals(1, jdbc.queryForObject("""
+                    SELECT COUNT(*)
+                    FROM information_schema.columns
+                    WHERE table_schema = ?
+                    AND table_name = 'chat_route_logs'
+                    AND column_name = 'context_sha256'
+                    AND character_maximum_length = 64
+                    """, Integer.class, schema));
+
+            assertEquals(1, jdbc.queryForObject("""
+                    SELECT COUNT(*)
+                    FROM information_schema.table_constraints
+                    WHERE table_schema = ?
+                    AND table_name = 'chat_route_logs'
+                    AND constraint_name = 'ck_chat_route_logs_context_sha256'
+                    AND constraint_type = 'CHECK'
                     """, Integer.class, schema));
 
             assertEquals(5, jdbc.queryForObject("""

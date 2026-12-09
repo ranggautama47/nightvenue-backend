@@ -75,8 +75,8 @@ public class ChatRepository {
                 INSERT INTO chat_route_logs
                     (venue_id, route, intent, confidence, ml_available, classifier_ms,
                      llm_provider, llm_ms, input_tokens, output_tokens, estimated_cost_usd, created_at,
-                     llm_model, pricing_version)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     llm_model, pricing_version, context_sha256)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 entry.venueId(),
                 entry.route(),
@@ -91,6 +91,7 @@ public class ChatRepository {
                 entry.estimatedCostUsd(),
                 entry.createdAt() == null ? null : Timestamp.from(entry.createdAt()),
                 entry.llmModel(),
-                entry.pricingVersion());
+                entry.pricingVersion(),
+                entry.contextSha256());
     }
 }

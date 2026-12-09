@@ -249,7 +249,9 @@ class TestMainWithNearDup:
         assert "near-duplicate pairs: 0" in captured.out
         assert NOTE_LINE not in captured.out
 
-    def test_heldout_records_are_not_compared(self, tmp_path: Path, capsys) -> None:
+    def test_heldout_records_are_compared_with_zero_exceptions(
+        self, tmp_path: Path, capsys
+    ) -> None:
         train = tmp_path / "train.jsonl"
         val = tmp_path / "val.jsonl"
         heldout = tmp_path / "heldout.jsonl"
@@ -258,7 +260,7 @@ class TestMainWithNearDup:
             val,
             [_record("va-0001", "tolong ceritakan sejarah musik", "OUT_OF_SCOPE", "id")],
         )
-        # Near-identical to the train record: would be a pair if heldout were read.
+        # Near-identical to the train record: heldout is compared, zero exceptions.
         _write_jsonl(
             heldout,
             [_record("ho-0001", "jam buka hari ini ya", "OPENING_HOURS", "id")],
@@ -277,9 +279,11 @@ class TestMainWithNearDup:
         )
         captured = capsys.readouterr()
 
-        assert code == 0
+        assert code == 1
         assert "near-duplicate pairs: 0" in captured.out
-        assert "ho-0001" not in captured.out
+        assert "HELDOUT_VIOLATION heldout=ho-0001 kind=NEAR_DUPLICATE" in captured.out
+        assert "tr-0001" not in captured.out + captured.err
+        assert "jam buka hari ini" not in captured.out + captured.err
 
     def test_output_never_contains_record_text(self, tmp_path: Path, capsys) -> None:
         train = tmp_path / "train.jsonl"

@@ -215,9 +215,13 @@ class BottleMigrationTests {
         String schema = createSchema();
         try {
             // 1. Empty to V10
-            Flyway f = flyway(schema, postgres.getJdbcUrl()).load();
-            f.migrate();
-            assertEquals("14", f.info().current().getVersion().getVersion());
+        Flyway f = flyway(schema, postgres.getJdbcUrl())
+                .target(MigrationVersion.fromVersion("10"))
+                .load();
+
+        f.migrate();
+
+        assertEquals("10", f.info().current().getVersion().getVersion());
             assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = ? AND table_name = 'bottle_vaults'", Integer.class, schema));
 
             // 2. Test V9 data migration
@@ -232,9 +236,13 @@ class BottleMigrationTests {
                 assertTrue(fix.orderItemId > 0);
 
                 // Now migrate schema2 to latest (V10)
-                Flyway fV10 = flyway(schema2, postgres.getJdbcUrl()).load();
-                fV10.migrate();
-                assertEquals("14", fV10.info().current().getVersion().getVersion());
+        Flyway fV10 = flyway(schema2, postgres.getJdbcUrl())
+                .target(MigrationVersion.fromVersion("10"))
+                .load();
+
+        fV10.migrate();
+
+        assertEquals("10", fV10.info().current().getVersion().getVersion());
 
                 // Verify previous data in schema2 is intact
                 Integer orderItemCount = jdbc.queryForObject("SELECT COUNT(*) FROM " + schema2 + ".order_items WHERE id = ?", Integer.class, fix.orderItemId);

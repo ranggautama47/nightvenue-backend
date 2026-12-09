@@ -8,23 +8,23 @@ Setiap fase: satu atau lebih PR; penulis ≠ reviewer; test hijau; output test d
 
 ## 1. Ringkasan
 
-| Fase | Fokus | Tier | Review | Status |
-|---|---|:-:|---|---|
-| 0 | Dokumentasi, keputusan, konteks | — | PM + Owner | PARTIAL |
-| 1 | Fondasi repo, CI, spike hosting, pin versi | 1 | Standar | PARTIAL |
-| 2 | Skema dasar, seed, BusinessDateService | 1 | Standar | IMPLEMENTED - TESTED LOCALLY |
-| 3 | Auth dan role | 1 | Kritis | IMPLEMENTED - TESTED LOCALLY |
-| 4 | Katalog, resep, inventory, ledger | 1 | Kritis | IMPLEMENTED - TESTED LOCALLY |
-| 5 | Order, item, Stock-at-Order, VOID | 1 | Kritis | PARTIAL |
-| 6 | Pembayaran dan webhook | 1 | Kritis | IN PROGRESS - M6 pending closure |
-| 7 | Bottle keeping | 1 | Kritis | IN PROGRESS — pending owner full regression |
+| Fase | Fokus                                      | Tier | Review     | Status                                      |
+| ---- | ------------------------------------------ | :--: | ---------- | ------------------------------------------- |
+| 0    | Dokumentasi, keputusan, konteks            |  —   | PM + Owner | PARTIAL                                     |
+| 1    | Fondasi repo, CI, spike hosting, pin versi |  1   | Standar    | PARTIAL                                     |
+| 2    | Skema dasar, seed, BusinessDateService     |  1   | Standar    | IMPLEMENTED - TESTED LOCALLY                |
+| 3    | Auth dan role                              |  1   | Kritis     | IMPLEMENTED - TESTED LOCALLY                |
+| 4    | Katalog, resep, inventory, ledger          |  1   | Kritis     | IMPLEMENTED - TESTED LOCALLY                |
+| 5    | Order, item, Stock-at-Order, VOID          |  1   | Kritis     | PARTIAL                                     |
+| 6    | Pembayaran dan webhook                     |  1   | Kritis     | IN PROGRESS - M6 pending closure            |
+| 7    | Bottle keeping                             |  1   | Kritis     | IN PROGRESS — pending owner full regression |
 
 | 8 | Cashier shift | 1 | Kritis | IN PROGRESS — implementation and targeted tests completed; full regression and PR approval pending |
 | 9 | ML forecasting | 2 | Kritis (evaluasi) | NOT STARTED |
-| 10 | Hybrid chat | 2 | Kritis (privasi key) | IN PROGRESS |
+| 10 | Hybrid chat | 2 | Kritis (privasi key) | IN PROGRESS — 10.6 ACCEPTED_WITH_DEVIATIONS; 10.7 IN PROGRESS |
 | 11 | Bukti, hardening, README | — | PM + Owner | NOT STARTED |
 
-Status di atas merujuk checklist tiap fase; status Fase 8 dan Fase 9 mengikuti baris tabel dan tidak diubah oleh pembaruan ini. Fase 10 berstatus IN PROGRESS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM; sub-fase 10.3 merged ke `main` lewat PR #17 (merge `6814c01`); sub-fase 10.4 merged lewat PR #18 (merge `66f3347`); sub-fase 10.5 merged lewat PR #19 (merge `0cd5b7c8`); sub-fase 10.6 dan 10.7 belum dimulai. Fase 11: NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
+Status di atas merujuk checklist tiap fase; status Fase 8 dan Fase 9 mengikuti baris tabel dan tidak diubah oleh pembaruan ini. Fase 10 berstatus IN PROGRESS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM; sub-fase 10.3 merged ke `main` lewat PR #17 (merge `6814c01`); sub-fase 10.4 merged lewat PR #18 (merge `66f3347`); sub-fase 10.5 merged lewat PR #19 (merge `0cd5b7c8`). Heldout v1 10.6-B dievaluasi sekali dan gagal routed OOS recall 89/100; remediation training/validation sudah selesai, sedangkan heldout v2 sudah dibuat dan dievaluasi satu kali di luar repositori (PASS_TEKNIS_WITH_DEVIATIONS). Sub-fase 10.6 berstatus ACCEPTED_WITH_DEVIATIONS; sub-fase 10.7 berstatus IN PROGRESS. Fase 11: NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
 
 Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase 6–8; M4 = Fase 9–11.
 
@@ -33,24 +33,28 @@ Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase
 ## 2. Rincian Fase
 
 ### Fase 0 — Dokumentasi
+
 **DoD**
+
 - [ ] `PRD`, `AI_PERAN`, `PHASES`, `APPLICATION_ARCHITECTURE`, `DATABASE`, `UML`, `DECISIONS`, `CONTEXT` konsisten (audit lintas-berkas lulus) - NOT VERIFIED: no evidence located
 - [x] Open decision OD-3 s.d. OD-11 punya jawaban atau default tertulis - Evidence: `docs/PRD.md:403-411` (OD-3..OD-11 dengan default tertulis); commit `8577b51` (OD-3), `91fcc08` (OD-11)
 - [ ] PM menyetujui v2.1 dan menyatakan `BACKEND_READY_FOR_PHASE_1 = YES`; Owner membaca DECISIONS - NOT VERIFIED: no evidence located
 
 **Status per jalur**
 
-| Jalur | Syarat | Membuka |
-|---|---|---|
-| Dokumentasi inti + arsitektur backend | Audit lintas-berkas lulus, v2.1 disetujui PM | Fase 1 backend |
-| Kontrak desain frontend | `DESIGN_SYSTEM.md` ditulis DeepSeek, direview Gemini, disetujui PM (**bukan Claude**, OD-8) | Implementasi frontend |
+| Jalur                                 | Syarat                                                                                      | Membuka               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------- |
+| Dokumentasi inti + arsitektur backend | Audit lintas-berkas lulus, v2.1 disetujui PM                                                | Fase 1 backend        |
+| Kontrak desain frontend               | `DESIGN_SYSTEM.md` ditulis DeepSeek, direview Gemini, disetujui PM (**bukan Claude**, OD-8) | Implementasi frontend |
 
 `PHASE_0_FULLY_CLOSED` = kedua jalur selesai. Backend tidak menunggu jalur desain.
 
 ### Fase 1 — Fondasi
+
 **Gerbang**: backend mulai setelah `BACKEND_READY_FOR_PHASE_1 = YES`. Skeleton frontend menunggu `DESIGN_SYSTEM.md` disetujui.
 **Lingkup**: dua repo, struktur folder, Docker Compose (api, ml-service, postgres, redis), CI dasar (build + test + lint), gitleaks, health check, `.env.example`, salinan `CONTEXT.md`, pin versi (ADR-018), **spike hosting** (ADR-019).
 **DoD**
+
 - [ ] `docker compose up` menyalakan seluruh stack lokal - NOT VERIFIED: no execution evidence located
 - [ ] CI hijau di kedua repo - NOT VERIFIED: no evidence located
 - [x] Versi terpilih tercatat di `CONTEXT.md` - Evidence: `CONTEXT.md:16` (JDK 21, Spring Boot 4.1.2, Maven 3.9.9, Python 3.12, FastAPI 0.162.0, PostgreSQL 17.4-alpine, Redis 7.4.2-alpine); commit `8577b51`
@@ -58,8 +62,10 @@ Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase
 - [ ] Tidak ada secret di repo - NOT VERIFIED: no execution evidence located
 
 ### Fase 2 — Skema dasar dan seed
+
 **Lingkup**: migrasi tabel Fase 2 (`DATABASE.md` bagian 2), `BusinessDateService` (ADR-001), seeder idempotent, riwayat konsumsi sintetis 90 hari di ledger (`reference_type = SEED`).
 **DoD**
+
 - [x] Migrasi berjalan dari DB kosong di Testcontainers - Evidence: `Phase2DatabaseTests.migrationsValidateAndCreatePhaseFiveATables`
 - [x] Tabel batas business date lulus (02:30 → hari sebelumnya; 05:59:59 → sebelumnya; 06:00:00 → sama; transisi DST/zona venue diuji) - Evidence: `BusinessDateServiceTests.appliesJakartaCutoffBoundaries`, `springForwardUsesWallClockHours`, `fallBackCutoffBoundaryUsesTheTransitionDate`
 - [x] Seeder dijalankan dua kali tanpa duplikat - Evidence: `Phase2DatabaseTests.seederIsIdempotentAndItsLedgerBalances`
@@ -67,8 +73,10 @@ Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase
 - [x] Data sintetis ditandai di dokumentasi - Evidence: `docs/DATABASE.md` bagian 9 "Seed dan Data Sintetis" dan `README.md` "Known limitations"; commit `8577b51`, `216f840`
 
 ### Fase 3 — Auth dan role
+
 **FR**: AUTH-01..05. `FR-BD-01` selesai di Fase 2; `FR-BD-02..03` diverifikasi saat tabel bisnis Fase 4/5 dibuat.
 **DoD**
+
 - [x] Login, refresh dengan rotasi, reuse terdeteksi → semua sesi dicabut - Evidence: `AuthIntegrationTests.refreshRotatesAndReuseRevokesAllFamiliesAndAudits`
 - [x] Refresh token `HttpOnly`; access token dikembalikan di body (penyimpanan hanya di memori FE diverifikasi pada fase frontend) - Evidence: `AuthIntegrationTests.seededDemoCredentialsAuthenticateWithHttpOnlyCookie`, `loginMeAndBadBearerTokensFollowContract`
 - [x] Otorisasi role dan scoping venue diuji (akses lintas-venue ditolak) - Evidence: `AuthIntegrationTests.roleChecksAreExplicitAndVenueAssignmentsAreLoadedFromDatabase`, `rolesHaveOnlyTheirExplicitAuthorityAndCustomerHasNoVenues`
@@ -76,16 +84,20 @@ Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase
 - [x] Tidak ada password/token di log - Evidence: `AuthIntegrationTests.sensitiveAuthenticationValuesNeverAppearInCapturedLogs`
 
 ### Fase 4 — Katalog, resep, inventory
+
 **FR**: CAT-01..05.
 **DoD**
+
 - [x] CRUD produk, bahan, resep; satu lokasi BAR per venue ditegakkan - Evidence: `ProductRecipeIntegrationTests.productAndRecipeEndpointsEnforceRoleMatrix`, `StockLocationIntegrationTests.postgresEnforcesOneBarPerVenueAndNameUniqueness`
 - [x] Adjust stok menulis ledger dengan alasan wajib - Evidence: `InventoryIntegrationTests.adjustmentReasonRequired422`, `purchaseInIncreasesQuantityAndWritesLedgerBalanceAfter`
 - [x] CHECK stok ≥ 0 diuji di level DB - Evidence: `InventoryIntegrationTests.postgresEnforcesQuantityNonNegativeAndItemUniqueness`, `OrderItemIntegrationTests.directJdbcNegativeQuantityViolatesCheckConstraint`
 - [x] Cache menu Redis dengan invalidasi - Evidence: `MenuCacheIntegrationTests.cashierCacheMissPopulatesRedisKey`, `productCreateEvictsCacheForVenue`, `cacheInvalidationOnlyAfterCommitNotOnRollback`
 
 ### Fase 5 — Order, Stock-at-Order, VOID
+
 **FR**: POS-01..06, VOID-01..06. **Kritis.**
 **DoD**
+
 - [x] Satu order aktif per meja (unique index) diuji - Evidence: `OrderIntegrationTests.databaseEnforcesActiveTableAndOrderNumberUniquenessAndChecks`, `simultaneousOrdersForOneTableProduceOneSuccessAndSevenConflicts`
 - [x] Conditional UPDATE; urutan ID asc; rollback penuh saat stok kurang - Evidence: `OrderItemIntegrationTests.insufficientStockRollsBackEverything`, `InventoryConcurrencyTests.internalDeductUsesIngredientIdAscending`, `twoDeductsInOneTransactionSecondFailsFirstRollsBack`
 - [x] **Bukti A**: uji konkurensi (N thread, stok terbatas) → stok negatif = 0, jumlah sukses = stok awal / kebutuhan; hasil dilampirkan - Evidence: `OrderItemIntegrationTests.evidenceAConcurrencyContentionOnInventoryRow`, `InventoryConcurrencyTests.fiftyInternalDeductsStockForTenExactlyTenSuccessFortyConflict`
@@ -97,28 +109,30 @@ Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase
 - [ ] Owner dapat menjelaskan alur potong-stok dan kompensasi - NOT VERIFIED: no evidence located
 
 ### Fase 6 — Pembayaran
+
 **FR**: PAY-01..08. **Kritis.**
 
 Payment workstream M3-A, M3-B, M4-A, M4-B, M5, and M6 are internal payment milestones; they are **not** the project month labels M1–M4 in section 1. Phase 6 establishes payment and shift foundations. Cashier shift submit/review/variance/reconciliation workflow remains Phase 8. Refund remains deferred (section 3), outside M6.
 
 **Payment milestone status** (hashes verified in Git history):
 
-| Milestone | Description | Status | Evidence |
-|---|---|---|---|
-| M3-A | Payment core and GET Payment | IMPLEMENTED / TESTED LOCALLY | `b012c69` |
-| V9 | Xendit QRIS schema and schema tests | IMPLEMENTED / TESTED LOCALLY | `21644d2` |
-| M3-B | Xendit Payment Requests v3 Create | IMPLEMENTED / TESTED LOCALLY; PROVIDER VALIDATION PENDING | `d803ba7`, `9677693`, `d6f03b5`, `6593f98` |
-| M4-A | Authenticated webhook and settlement | IMPLEMENTED / TESTED LOCALLY; PROVIDER VALIDATION PENDING | `8b76539`, `43effb1`, `58a3c73` |
-| M4-B | Opt-in reconciliation | IMPLEMENTED / TESTED LOCALLY; PROVIDER VALIDATION PENDING | `ad0e35a`, `123f318`, `1fc868e`, `3904ac5` |
-| M5-A | Deterministic concurrency tests | CLOSED — PM ACCEPTED | `6e3c837`, `585b5b2` |
-| M5-B | Exception-boundary analysis | CLOSED — PM ACCEPTED; report-only, no production fix | No implementation commit |
-| M5-C | Operations runbook and diagnostic SQL tests | CLOSED — PM ACCEPTED | `6fcbd75`, `5340e79`, `655ad57`, `5140c17` |
-| M5-D | Final evidence audit and corrective documentation | CLOSED — PM ACCEPTED | `ec3cd9e` |
-| M6 | Documentation closure | IN PROGRESS | No closure commit yet |
+| Milestone | Description                                       | Status                                                    | Evidence                                   |
+| --------- | ------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
+| M3-A      | Payment core and GET Payment                      | IMPLEMENTED / TESTED LOCALLY                              | `b012c69`                                  |
+| V9        | Xendit QRIS schema and schema tests               | IMPLEMENTED / TESTED LOCALLY                              | `21644d2`                                  |
+| M3-B      | Xendit Payment Requests v3 Create                 | IMPLEMENTED / TESTED LOCALLY; PROVIDER VALIDATION PENDING | `d803ba7`, `9677693`, `d6f03b5`, `6593f98` |
+| M4-A      | Authenticated webhook and settlement              | IMPLEMENTED / TESTED LOCALLY; PROVIDER VALIDATION PENDING | `8b76539`, `43effb1`, `58a3c73`            |
+| M4-B      | Opt-in reconciliation                             | IMPLEMENTED / TESTED LOCALLY; PROVIDER VALIDATION PENDING | `ad0e35a`, `123f318`, `1fc868e`, `3904ac5` |
+| M5-A      | Deterministic concurrency tests                   | CLOSED — PM ACCEPTED                                      | `6e3c837`, `585b5b2`                       |
+| M5-B      | Exception-boundary analysis                       | CLOSED — PM ACCEPTED; report-only, no production fix      | No implementation commit                   |
+| M5-C      | Operations runbook and diagnostic SQL tests       | CLOSED — PM ACCEPTED                                      | `6fcbd75`, `5340e79`, `655ad57`, `5140c17` |
+| M5-D      | Final evidence audit and corrective documentation | CLOSED — PM ACCEPTED                                      | `ec3cd9e`                                  |
+| M6        | Documentation closure                             | IN PROGRESS                                               | No closure commit yet                      |
 
 Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified; not generated by later M6 commits): 570 tests, 0 failures, 0 errors, 1 skipped; `BUILD SUCCESS`, Maven exit code 0. `XenditSmokeTest` is conditional opt-in via `@EnabledIfSystemProperty` and `assumeTrue`, not `@Disabled`. This regression result does not replace the item-specific evidence below. No live/provider validation is implied.
 
 **DoD**
+
 - [x] BR-20: VOID is rejected for orders with PENDING or PAID payments; `PaymentIntegrationTests.void_withPaidPayment_409` and `void_withPendingPayment_409`. The historical Phase 5C deferral remains recorded in the Phase 5 DoD above; it is not an open Phase 6 task.
 - [ ] Payment-versus-VOID race: both paths lock the order row, but no dedicated latch-based test interleaving payment creation and VOID was found (the only latch-based VOID concurrency test, `OrderLifecycleIntegrationTests.concurrentOpenDuringPausedReleaseConflictsThenCanOpenAfterVoid`, interleaves VOID with order open, not with payment creation). Full lock-order proof (`orders` → `payments` → `inventory_items`): VERIFY. Recorded as an accepted documented test limitation (PM decision, 2026-11-13).
 - [x] CASH and CARD_EDC payment core; Order 1:N Payment and split-by-amount: `PaymentIntegrationTests` partial/multiple/split tests.
@@ -138,6 +152,7 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 - [x] M5-C read-only runbook queries Q1–Q6: `PaymentRunbookQueriesIntegrationTests` has 8 integration tests; includes SELECT-only/forbidden-token checks and parity with documented SQL.
 
 **Open provider gates and limitations**
+
 - Xendit sandbox smoke test has not been run. Provider-validated behavior and empirical 401/403 classification remain pending. The smoke test is a merge-to-main gate and a gate for claims of empirically validated provider behavior/401/403 classification; it does not block Phase 7 start.
 - Reconciliation is opt-in (`enabled=false` by default). PENDING rows without `provider_request_id` have no approved automatic release path; TX2 failure can leave SENDING/PENDING without persisted QR data or provider request ID.
 - In-flight idempotency keys can remain unresolved while no cleanup job exists.
@@ -149,6 +164,7 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 - Provider QRIS `channel_properties`, response action/payload shape, requested expiry, Create idempotency guarantee, ambiguous recovery without a received `payment_request_id`, and provider status semantics remain OPEN until provider-validated.
 
 **Payment closure decisions**
+
 - New QRIS uses Xendit Payment Requests v3; existing legacy Midtrans records remain supported as `QRIS_MIDTRANS`.
 - A webhook is a trigger; independently verified provider Status API response supplies settlement evidence. Correlation and duplicate protection are required before state changes.
 - Create is TX1 → external HTTP → TX2 with conditional CAS fencing. Application idempotency keys do not resolve an ambiguous provider outcome; ambiguous Create is not retried automatically.
@@ -160,8 +176,10 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 **M6: documentation in progress; pending final PM approval.**
 
 ### Fase 7 — Bottle keeping
+
 **FR**: BTL-01..07. **Kritis.**
 **DoD**
+
 - [x] Deposit hanya dari order PAID dan customer `age_verified`; tanpa nomor identitas - Evidence: `BottleIntegrationTests.validDepositReturns201AndCreatesDbRows`, `rejectsOrdersNotPaid`, `rejectsUnverifiedCustomer`, `piiColumnsAbsentFromSchema`
 
 - [x] Deposit exactly-once: `source_order_item_id` UNIQUE, `Idempotency-Key`, produk botol `quantity = 1` (FR-BTL-07); uji deposit paralel → satu vault - Evidence: `BottleIntegrationTests.duplicateDepositOnSameItemWithDifferentKeyReturns409`, `BottleIntegrationTests.replayReturnsSnapshotWithoutToken`, `BottleIntegrationTests.rejectsQuantityNotOne`, `BottleConcurrencyTests.concurrentDepositsOnSameItemResultInExactlyOneSuccessAndRemainingConflicts`
@@ -175,10 +193,11 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 
 - [x] Dokumentasi menyebut batas: bukan autentikasi kuat (ADR-020) - Evidence: `README.md` bagian "Bottle keeping".
 
-
 ### Fase 8 — Cashier shift
+
 **FR**: SHF-01..06. **Kritis.**
 **DoD**
+
 - [x] Satu shift OPEN per kasir (partial unique) - Note: implemented in Phase 6 (evidence: V8 migration `uq_cashier_shifts_one_open_per_cashier` partial unique index on `cashier_id` WHERE `status = 'OPEN'` at `V8__payment_and_shift_foundation.sql:16-19`; `ShiftIntegrationTests.duplicateOpenOnSameBusinessDate_409`, `staleOpenMovesToManagerReview_withForcedReviewAudit_thenOpensAtomically`); Phase 8 retains submit/review/variance/RECONCILED.
 - [x] Payment CASH butuh shift OPEN milik pemroses dan business date berlaku, untuk semua role (409 SHIFT_NOT_OPEN); setelah fase ini CASH tanpa shift ditolak, data uji Fase 6 dibuat ulang - Note: implemented in Phase 6 (evidence: `PaymentService.java:128-132` calls `findOpenShiftForPayment` and throws `SHIFT_NOT_OPEN` if absent; `ShiftIntegrationTests.cashierOpensOwnShift_201_andAudited`, `managerAndAdminEachOpenTheirOwnShift`); Phase 8 retains submit/review/variance/RECONCILED.
 - [x] Reviewer tidak boleh pemilik shift (403) - Evidence: `ShiftService.reviewShift` (enforces caller != cashier_id); `ShiftReviewIntegrationTests.shiftOwnerCannotReviewTheirOwnShift`, `ShiftReviewIntegrationTests.adminCannotReviewOwnShift`, `ShiftConcurrencyIntegrationTests.s6_ownerManagerSelfReviewVsOtherManager`; database constraint `ck_cashier_shifts_reviewed_by_not_owner`.
@@ -187,8 +206,10 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 - [ ] Migrasi menambah `payments.shift_id` dengan aman terhadap data yang ada - Note: implemented in Phase 6 (evidence: V8 migration adds `shift_id BIGINT REFERENCES cashier_shifts(id) ON DELETE RESTRICT` at `V8__payment_and_shift_foundation.sql:25`, with constraint `ck_payments_shift_method` enforcing `shift_id` for CASH and NULL for others at `:47-48`); Phase 8 retains submit/review/variance/RECONCILED.
 
 ### Fase 9 — ML forecasting (Tier 2)
+
 **FR**: ML-01..06.
 **DoD**
+
 - [x] Minimal 28 hari data; kurang → 422
 - [x] Model dibandingkan baseline (MAE); keduanya ditampilkan
 - [x] **Bukti C**: laporan evaluasi dengan data sintetis berlabel
@@ -198,6 +219,7 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 Status Phase 9: IN PROGRESS — implementation committed through 9e; documentation (9d) and local regression verification complete; remote push, GitHub Actions verification, and final PM acceptance pending.
 
 **Bukti implementasi dan tes terarah** (hash commit diverifikasi Owner):
+
 - 9a — `270461d`; pytest: 22.
 - 9b — `88d7f55`; pytest: 27.
 - 9c-1 — `0225286`.
@@ -211,22 +233,23 @@ Verifikasi lokal (Owner): Maven 784 tes, 0 gagal, 0 error, 1 skip (`XenditSmokeT
 
 **Evidence C** (`ml-service/reports/evidence_c_forecast_evaluation.md`): evaluasi offline pada data sintetis; seed `20260101`, 126 hari mulai `2026-01-01`. Horizon 7 hari; training hari 1–84, validation 85–105, held-out 106–126; origin validation 84, 91, 98 dan held-out 105, 112, 119. Angka MAE di bawah adalah mean daily MAE Regression / Baseline / Selected:
 
-| Split sintetis | A (ML) | B (GRAM) | C (PIECE) |
-|---|---:|---:|---:|
-| Validation | 30.773 / 91.715 / 30.773 | 31.318 / 27.991 / 30.287 | 4.104 / 5.832 / 4.104 |
-| Held-out | 34.551 / 121.205 / 34.551 | 37.706 / 37.335 / 38.413 | 2.647 / 6.640 / 2.647 |
+| Split sintetis |                    A (ML) |                 B (GRAM) |             C (PIECE) |
+| -------------- | ------------------------: | -----------------------: | --------------------: |
+| Validation     |  30.773 / 91.715 / 30.773 | 31.318 / 27.991 / 30.287 | 4.104 / 5.832 / 4.104 |
+| Held-out       | 34.551 / 121.205 / 34.551 | 37.706 / 37.335 / 38.413 | 2.647 / 6.640 / 2.647 |
 
-| Ingredient | Unit | Planted slope | Recovered OLS slope |
-|---|---|---:|---:|
-| A | ML | 2.000 | 2.003 |
-| B | GRAM | 0.000 | -0.240 |
-| C | PIECE | 0.100 | 0.078 |
+| Ingredient | Unit  | Planted slope | Recovered OLS slope |
+| ---------- | ----- | ------------: | ------------------: |
+| A          | ML    |         2.000 |               2.003 |
+| B          | GRAM  |         0.000 |              -0.240 |
+| C          | PIECE |         0.100 |               0.078 |
 
 Data Evidence C sintetis; angka tersebut bukan akurasi produksi. Pada B (GRAM) held-out, Selected MAE 38.413 lebih tinggi daripada Regression 37.706 dan Baseline 37.335.
 
 Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis yang ditahan untuk pengujian; angka itu berbeda dari field API. Dalam `ml-service/app/forecast.py`, fungsi `calculate_forecast` menghitung `modelMae` dan `baselineMae` sebagai mean absolute error terhadap `horizonDays` observasi terakhir pada seri input, menggunakan observasi input sebelumnya untuk melatih masing-masing metode.
 
 **Batasan forecasting**
+
 1. Spring mengambil ledger dari `asOfBusinessDate - 89 hari` sampai asOf inklusif. Builder mengisi nol hanya dari baris pertama di jendela sampai asOf; jendela maksimal 90 hari dan observasi minimum `max(28, 21 + horizonDays)`. Gap di dalam rentang menjadi 0; builder tidak mengisi sebelum baris pertama atau sesudah asOf. Alur ini mengasumsikan ledger mencatat semua pergerakan relevan; tidak ada tabel kalender buka/tutup venue.
 2. Builder mengubah net harian negatif menjadi 0. Ledger tetap utuh. `VOID_RETURN` dicatat pada business date void, bukan tanggal `SALE_DEDUCT` awal; void belakangan tidak membalik tanggal penjualan pada seri. Ini penyederhanaan input, bukan rekonsiliasi akuntansi. Perbaikan kelak dapat mengaitkan void lewat `void_logs.order_item_id`.
 3. `predictedQuantity` adalah jumlah kumulatif prediksi harian non-negatif selama horizon.
@@ -239,23 +262,23 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 
 **FR**: FR-ML-01, FR-ML-02, FR-CHAT-01..12, BR-24.
 
-**Status keseluruhan Fase 10: IN PROGRESS.** Sub-fase 10.1–10.5 diterima PM; 10.3, 10.4, dan 10.5 sudah merged ke `main`. Sub-fase 10.6 dan 10.7 belum dimulai. Fase 10 belum boleh dinyatakan selesai sebelum 10.6 dan 10.7 diterima PM.
+**Status keseluruhan Fase 10: IN PROGRESS.** Sub-fase 10.1–10.5 diterima PM; 10.3, 10.4, dan 10.5 sudah merged ke `main`. Sub-fase 10.6 berstatus ACCEPTED_WITH_DEVIATIONS (keputusan PM): ML-02 PASS_TEKNIS_WITH_DEVIATIONS (heldout v1 tetap FAIL 89/100; heldout v2 dievaluasi satu kali di luar repositori, pooled 187/200, routed OOS 98/100); CI near-duplicate gate PASS (ruff RC 0, 44 pytest passed, normal gate RC 0); BE-04 diterima terbatas pada `chat_route_logs` (rute LOCAL dan LLM); BE-06 diterima terbatas pada live adapter smoke (`groqPrimarySmoke` dan `geminiHydrogenSmoke` dijalankan; same-provider fallback NOT tested); Benchmark pilot 11 prompt dibuka kembali oleh PM (2026-12-08) dan dieksekusi 2026-12-09 (Groq `VALID=true`, Gemini `VALID=true`, pricing `UNSET`, tanpa klaim latensi/biaya/penghematan; lihat `docs/evidence/phase10_6/benchmark_report.md`); no-key demo dan transcript/video tersanitasi aktual NOT DONE (carry-over ke Fase 10.7). Sub-fase 10.7 berstatus IN PROGRESS (cakupan: regresi penuh backend dan test suite ml-service; review CI, Docker build, secret scan, dan konfigurasi runtime; review akhir keamanan/privasi/failure-handling/OpenAPI/kontrak endpoint; akurasi README dan dokumentasi turunan; verifikasi carry-over no-key demo serta transcript/video tersanitasi aktual; penerimaan akhir PM dan Owner).
 
 **Status per sub-fase**
 
-| Sub-fase | Cakupan | Status | Komit / bukti |
-|---|---|---|---|
-| 10.1 | Fondasi database/skema chat | ACCEPTED | `58f6063` |
-| 10.2 Round A | Persiapan classifier | ACCEPTED | hash tidak dicatat di dokumen ini |
-| 10.2 Round B1 | Persiapan classifier | ACCEPTED | hash tidak dicatat di dokumen ini |
-| 10.2 Round B2 | Model K, evaluator, dan laporan validasi B2 resmi | CLOSED (PM) | `6f37e80`, `1a555f9` |
-| 10.2 Round C | Endpoint internal `POST /ml/chat/classify` di ml-service | ACCEPTED (PM) | `ce0598c` |
-| 10.2 Round D | Packaging Docker dan gerbang CI; CI run #5 hijau | ACCEPTED (PM) | `3e1f2a5`, `f27f056` |
-| 10.3 | Spring chat API, integrasi classifier, routing ADR-011, kontrak OpenAPI, threshold milik Spring | ACCEPTED — merged ke `main` lewat PR #17 | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), `9e36db3` (E), `403d722` (docs); merge `6814c01` |
-| 10.4 | BYOK Gemini/Groq | ACCEPTED — merged ke `main` lewat PR #18; Round A–D accepted, Round E accepted with conditions | `70ec4a7` (B), `374059a` (C), `c45de12` (D), `fca24d8` (E security/tests), `5f75e9f` (E timeout fallback); merge `66f3347` |
-| 10.5 | Telemetri, spesifikasi query biaya, protokol benchmark, ADR-026 | ACCEPTED — merged ke `main` lewat PR #19; build-test, secret-scan, dan docker SUCCESS (dilaporkan PM) | `4663a37` (implementasi), `7e6f428` (evidence/protocol), `cf58c98` (sinkronisasi dokumen); merge `0cd5b7c8` |
-| 10.6 | Integrasi, security, acceptance, independent heldout, dan benchmark pilot | NOT STARTED | - |
-| 10.7 | Regresi akhir, release hardening, dan review README akhir | NOT STARTED | - |
+| Sub-fase      | Cakupan                                                                                         | Status                                                                                                | Komit / bukti                                                                                                                                                                                                                                                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10.1          | Fondasi database/skema chat                                                                     | ACCEPTED                                                                                              | `58f6063`                                                                                                                                                                                                                                                                                                        |
+| 10.2 Round A  | Persiapan classifier                                                                            | ACCEPTED                                                                                              | hash tidak dicatat di dokumen ini                                                                                                                                                                                                                                                                                |
+| 10.2 Round B1 | Persiapan classifier                                                                            | ACCEPTED                                                                                              | hash tidak dicatat di dokumen ini                                                                                                                                                                                                                                                                                |
+| 10.2 Round B2 | Model K, evaluator, dan laporan validasi B2 resmi                                               | CLOSED (PM)                                                                                           | `6f37e80`, `1a555f9`                                                                                                                                                                                                                                                                                             |
+| 10.2 Round C  | Endpoint internal `POST /ml/chat/classify` di ml-service                                        | ACCEPTED (PM)                                                                                         | `ce0598c`                                                                                                                                                                                                                                                                                                        |
+| 10.2 Round D  | Packaging Docker dan gerbang CI; CI run #5 hijau                                                | ACCEPTED (PM)                                                                                         | `3e1f2a5`, `f27f056`                                                                                                                                                                                                                                                                                             |
+| 10.3          | Spring chat API, integrasi classifier, routing ADR-011, kontrak OpenAPI, threshold milik Spring | ACCEPTED — merged ke `main` lewat PR #17                                                              | `aeb12f7` (B), `24687ab` (C), `75cace5` (D), `9e36db3` (E), `403d722` (docs); merge `6814c01`                                                                                                                                                                                                                    |
+| 10.4          | BYOK Gemini/Groq                                                                                | ACCEPTED — merged ke `main` lewat PR #18; Round A–D accepted, Round E accepted with conditions        | `70ec4a7` (B), `374059a` (C), `c45de12` (D), `fca24d8` (E security/tests), `5f75e9f` (E timeout fallback); merge `66f3347`                                                                                                                                                                                       |
+| 10.5          | Telemetri, spesifikasi query biaya, protokol benchmark, ADR-026                                 | ACCEPTED — merged ke `main` lewat PR #19; build-test, secret-scan, dan docker SUCCESS (dilaporkan PM) | `4663a37` (implementasi), `7e6f428` (evidence/protocol), `cf58c98` (sinkronisasi dokumen); merge `0cd5b7c8`                                                                                                                                                                                                      |
+| 10.6          | Integrasi, security, acceptance, independent heldout, dan benchmark pilot                       | ACCEPTED_WITH_DEVIATIONS (keputusan PM)                                                               | ML-02 PASS_TEKNIS_WITH_DEVIATIONS (v1 tetap FAIL 89/100; v2 pooled 187/200, routed OOS 98/100); CI gate PASS; BE-04 (`chat_route_logs` only) & BE-06 (live smoke only) accepted; benchmark pilot executed & route-log validated (Groq `VALID=true`, Gemini `VALID=true`; pricing UNSET); demo & transcript/video NOT DONE (carry-over ke 10.7); theta `0.2663504950761663` |
+| 10.7          | Regresi akhir, release hardening, carry-over demo/transcript, dan review README akhir           | IN PROGRESS                                                                                           | -                                                                                                                                                                                                                                                                                                                |
 
 > [!IMPORTANT] Sub-fase 10.1 hanya fondasi database/skema chat; itu bukan Spring chat API, routing, atau integrasi (10.3). Endpoint classifier ada di ml-service (10.2 Round C). Sejak PR #17 (merge `6814c01`), Spring memanggil classifier lewat `POST /api/v1/chat`.
 
@@ -308,29 +331,31 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 **Baseline evaluasi classifier dan hal yang belum ditutup**
 
 - `val_accept_b2.jsonl` adalah validation set (seleksi model dan theta), **bukan blind test** dan bukan independent heldout. Hasil B2 bukan estimasi generalisasi.
-- Independent heldout set belum ada di repositori. Set itu dibuat dan dibekukan independen di 10.6 dan tidak boleh dipakai untuk tuning model atau threshold.
+- Independent heldout set dibuat dan dibekukan secara terpisah di luar repositori (data tidak di-commit ke repositori), bukan tidak ada; tidak dipakai untuk tuning model atau threshold.
 - **Theta kanonik: MENUNGGU KEPUTUSAN PM** (ADR-024). Python 3.10.6 menghasilkan `0.2663504950761665`; Python 3.12.9 menghasilkan `0.2663504950761663`; beda di digit ke-16 (floating-point platform). Nilai tidak dibulatkan. Jangan mengubahnya menjadi final tanpa keputusan tertulis PM yang menyebut nilai kanonik.
 
-**DoD sub-fase 10.6 — belum dimulai**
+**DoD sub-fase 10.6 — ACCEPTED_WITH_DEVIATIONS (keputusan PM)**
 
-- [ ] Independent heldout dibuat terpisah dari train dan validation, dibekukan sebelum evaluasi, memiliki manifest/hash, dan tidak dipakai untuk tuning; dipakai sekali untuk evaluasi.
-- [ ] Leakage check lintas train/validation/heldout mencakup exact duplicate, normalized duplicate, dan near-duplicate lintas-split sesuai aturan anti-leakage yang berlaku; laporan memuat pasangan yang ditolak atau pengecualian yang disetujui PM.
-- [ ] Evaluasi 11 intent: precision, recall, F1 per kelas, macro-F1, confusion matrix, dan perbandingan dengan keyword baseline. Semua angka dilabeli hasil data sintetis/hand-labeled, bukan akurasi produksi.
-- [ ] Uji integrasi acceptance: route lokal, refusal, `OUT_OF_SCOPE`, BYOK, `ADVANCED_AI_REQUIRED`, tanpa key, key invalid, provider failure/timeout, same-provider fallback, validator rejection.
-- [ ] Uji privasi: API key, teks pesan, dan prompt tidak muncul di log, database, route telemetry, maupun respons error. Uji juga rate limit, Redis unavailable, dan kegagalan insert route log.
-- [ ] Groq dan Gemini diuji lewat adapter NightVenue. Bukti Groq yang ada boleh dirujuk; live adapter smoke Gemini masih harus diverifikasi.
-- [ ] Benchmark pilot 11 prompt hanya setelah prompt dibekukan, overlap dataset diperiksa, kuota provider diverifikasi, dan model benchmark dipin. Baseline all-LLM H2 adalah direct provider call; latensinya tidak boleh disebut apples-to-apples dengan `llm_ms` hybrid.
-- [ ] Biaya benchmark hanya dihitung bila tarif resmi, sumber, versi, dan tanggal efektif tersedia; jika tidak, biaya tetap UNSET/NULL tanpa angka biaya atau persentase penghematan.
-- [ ] Demo chat tanpa key berfungsi; bukti jalur LLM berupa transkrip/video tanpa kebocoran key.
-- [ ] Laporan bukti 10.6 direview PM dan Owner sebelum sub-fase dinyatakan ACCEPTED.
+- [x] Independent heldout dibuat terpisah dari train dan validation, dibekukan sebelum evaluasi, memiliki manifest/hash, dan tidak dipakai untuk tuning; dipakai sekali untuk evaluasi. (ML-02 PASS_TEKNIS_WITH_DEVIATIONS; heldout v1 tetap FAIL 89/100; heldout v2 dibuat dan dievaluasi satu kali di luar repositori)
+- [x] Leakage check lintas train/validation/heldout mencakup exact duplicate, normalized duplicate, dan near-duplicate lintas-split sesuai aturan anti-leakage yang berlaku; laporan memuat pasangan yang ditolak atau pengecualian yang disetujui PM. (Leakage gate CI PASS: Ruff RC 0, 44 pytest passed, normal gate RC 0. Pengecualian near-duplicate train-validation yang disetujui PM: `tr-0723` / `va-0861`, cosine 0.9059; lihat ADR-024. Untuk pemeriksaan overlap 11 prompt benchmark, authoritative engine report menghasilkan `NO_OVERLAP_AT_THRESHOLD` atas 4.513 records dengan threshold 0.85; deviasi terdokumentasi: `val_v2.jsonl` diambil dari backup eksternal Phase 10.2, sedangkan standard CLI checker sebelumnya tidak berhasil karena `val_v2.jsonl` tidak tersedia pada path yang diharapkan.)
+- [x] Evaluasi 11 intent: precision, recall, F1 per kelas, macro-F1, confusion matrix, dan perbandingan dengan keyword baseline. Semua angka dilabeli hasil data sintetis/hand-labeled, bukan akurasi produksi. (ML-02 PASS_TEKNIS_WITH_DEVIATIONS; hasil data sintetis/hand-labeled)
+- [x] Uji integrasi acceptance: route lokal, refusal, `OUT_OF_SCOPE`, BYOK, `ADVANCED_AI_REQUIRED`, tanpa key, key invalid, provider failure/timeout, same-provider fallback, validator rejection. (Bukti owner-run Maven lokal tanpa live provider: `nv_full7` — 14 kelas chat/LLM, 104 test, 0 gagal/error/skip; SHA `e3b10617fac76696f9275189c7edeafa4dfc00e58a52d853570ee54ed98ef562`. `nv_full8` — ChatLlmGapIntegrationTests, 4 test, 0 gagal/error/skip; SHA `49d556849e1baea314c4fa441a6afd8803fe312c0e479ce05f178f76ef5a502d`. Cakupan tambahan: timeout LLM, same-provider fallback, validator rejection. Test baru nv_full8 memakai stub HTTP lokal pada adapter Gemini asli dengan deadline test 1000 ms; sebagian test nv_full7 me-mock adapter. Fallback live provider tidak diuji.)
+- [x] Uji privasi: API key, teks pesan, dan prompt tidak muncul di log, database, route telemetry, maupun respons error. Uji juga rate limit, Redis unavailable, dan kegagalan insert route log. (Bukti `nv_full7` dan `nv_full8`: route-log columns diuji untuk rute LOCAL dan LLM; root application log DEBUG diperiksa pada jalur sukses dan kegagalan; API key, message sentinel, dan venue-context sentinel diperiksa pada jalur LLM; insert route log gagal menghasilkan 503 generik tanpa baris; rate limit menghasilkan 429 dan Redis unavailable menghasilkan 503. Batas bukti: pengujian dilakukan pada log dan skenario aplikasi yang diuji, bukan audit seluruh log sink produksi atau seluruh tabel database.)
+- [x] Groq dan Gemini diuji lewat adapter NightVenue. (BE-06: `groqPrimarySmoke` dan `geminiHydrogenSmoke` dijalankan; same-provider fallback live provider NOT tested. Log BE-06 `BE06-live-smoke-20261205-113005.log` SHA `717604b08f92f353c5aa89d78a13215070e79afeacb3427e73ba510ba9b94abd`. Perilaku fallback diuji terpisah dengan stub HTTP lokal di nv_full8.)
+- [x] Benchmark pilot 11 prompt — REOPENED BY PM (2026-12-08); executed 2026-12-09. Frozen prompt SHA: `1013d19288cb0928b1b817e3a5c5f8c84fa592f7c3cea670b24a63de8cafcc76`. Groq (`openai/gpt-oss-20b` pada H2): 22/22 runner operations berhasil (11 Hybrid POST ke API NightVenue + 11 direct H2 requests ke provider), seluruh HTTP 200; 11 Hybrid POST menghasilkan 9 `LOCAL`, 1 `LLM`, dan 1 `REFUSED` (satu Hybrid LLM-routed row); route-log validation `VALID=true`. Gemini (`gemini-3.5-flash-lite` pada H2): 22/22 runner operations berhasil (11 Hybrid POST ke API NightVenue + 11 direct H2 requests ke provider), seluruh HTTP 200; 11 Hybrid POST menghasilkan 9 `LOCAL`, 1 `LLM`, dan 1 `REFUSED` (satu Hybrid LLM-routed row); route-log validation `VALID=true`. Authoritative overlap engine report: `NO_OVERLAP_AT_THRESHOLD` (4.513 records, threshold 0.85), dengan deviasi terdokumentasi bahwa `val_v2.jsonl` berasal dari backup eksternal Phase 10.2 (standard CLI checker sebelumnya tidak berhasil karena `val_v2.jsonl` tidak tersedia pada path yang diharapkan). Context parity terverifikasi pada satu LLM-routed row per provider. Pricing tetap `UNSET`. Direct H2 latency tidak apples-to-apples dengan Hybrid `llm_ms`; pilot 11 prompt tidak membuktikan penghematan traffic produksi, penghematan biaya, superioritas model, atau kualitas jawaban produksi.
+- [x] Biaya benchmark hanya dihitung bila tarif resmi, sumber, versi, dan tanggal efektif tersedia; jika tidak, biaya tetap UNSET/NULL tanpa angka biaya atau persentase penghematan. (COMPLIANT — pricing UNSET; tidak ada angka biaya atau klaim penghematan.)
+- [x] Laporan bukti 10.6 direview PM dan Owner sebelum sub-fase dinyatakan ACCEPTED. (Evidence ML-02, CI gate, BE-04, dan BE-06 telah direview PM. Phase 10.6 diterima dengan deviasi; benchmark pilot 11 prompt kemudian dibuka kembali oleh PM (2026-12-08) dan dieksekusi 2026-12-09 (Groq `VALID=true`, Gemini `VALID=true`, pricing `UNSET`), sedangkan demo dan transcript/video tetap carry-over ke Phase 10.7.)
 
-**DoD sub-fase 10.7 — belum dimulai**
+**DoD sub-fase 10.7 — IN PROGRESS**
 
-- [ ] Regresi penuh backend dan test suite ml-service; hasil, jumlah test, skip, dan exit code dicatat dari eksekusi aktual.
+- [ ] Regresi penuh backend dan seluruh test suite ml-service; hasil aktual mencatat jumlah test, failures, errors, skips, dan exit code.
 - [ ] CI, Docker build, secret scan, dan konfigurasi runtime diperiksa pada kandidat rilis.
 - [ ] Batas keamanan/privasi, failure handling, OpenAPI, dan kontrak endpoint direview terhadap implementasi final.
+- [ ] Demo chat tanpa key berfungsi; bukti jalur LLM berupa transkrip/video tanpa kebocoran key. (NOT DONE — no-key demo dan transcript/video tersanitasi aktual menjadi carry-over Phase 10.7 dan wajib diselesaikan sebelum keseluruhan Phase 10 dinyatakan CLOSED.)
 - [ ] README dan dokumentasi turunan mencerminkan status yang benar; tidak ada klaim benchmark, biaya, akurasi, atau provider yang belum dibuktikan.
-- [ ] PM dan Owner menerima checklist akhir Fase 10.
+- [ ] No-key demo dijalankan hanya setelah stack lokal dibangun ulang dari source approved terkini, migrasi database tersedia, data venue sintetis dan FAQ diverifikasi, operasi seed/perubahan database mendapat persetujuan Owner, serta capture script lulus safety review; jangan jalankan seeder atau ubah database sebelum persetujuan tersebut.
+- [ ] Transcript aktual yang tersanitasi dan video dari eksekusi demo nyata tersedia dan ditinjau sebelum dikutip sebagai bukti.
+- [ ] PM dan Owner memberi penerimaan akhir Fase 10.
 
 **DoD Fase 10 (keseluruhan, dicentang hanya setelah bukti 10.6/10.7 diterima PM)**
 
@@ -339,13 +364,15 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 - [ ] Alur: rate limit → validasi → classify → lokal / refusal / BYOK / `ADVANCED_AI_REQUIRED`
 - [ ] Fallback Spring maksimal 5 kategori
 - [ ] Key hanya header; tidak disimpan/dicatat (diuji lewat pengecekan log); UI tidak berkata "key tidak keluar dari browser"
-- [ ] `chat_route_logs` tanpa isi pesan; **Bukti D**: biaya/latensi per rute diukur (spesifikasi query tersedia sejak 10.5; pengukuran nyata menunggu benchmark 10.6 dan tarif resmi)
-- [ ] Demo chat tanpa key berfungsi; video + transkrip jalur LLM tersedia
+- [x] `chat_route_logs` tanpa isi pesan; **Bukti D**: benchmark pilot 11 prompt dieksekusi 2026-12-09 (Groq `VALID=true`, Gemini `VALID=true`; pricing `UNSET`, tanpa klaim biaya/penghematan; lihat `docs/evidence/phase10_6/benchmark_report.md`).
+- [ ] Demo chat tanpa key berfungsi; video + transkrip aktual tersanitasi tersedia (carry-over Phase 10.7; wajib sebelum Phase 10 CLOSED)
 
 Fase 10 tetap IN PROGRESS sampai 10.6 dan 10.7 diterima PM.
 
 ### Fase 11 — Bukti, hardening, README
+
 **DoD**
+
 - [ ] Bukti A–D memuat angka hasil pengukuran sebenarnya (ADR-016); tidak ada angka contoh
 - [ ] README: arsitektur, cara jalan, trade-off, keterbatasan jujur (BYOK, bottle QR, data sintetis)
 - [ ] Review index (`EXPLAIN`) pada query kritis
@@ -355,11 +382,13 @@ Fase 10 tetap IN PROGRESS sampai 10.6 dan 10.7 diterima PM.
 ---
 
 ## 3. Ditunda (Fase 12+, butuh persetujuan PM)
+
 Reservasi, recipe versioning, last call, void anomaly, reaktivasi botol email, simulasi what-if, loyalty, transfer stok, password recovery, refund, laporan penjualan, split per item, VOID per item, re-issue QR token.
 
 ---
 
 ## 4. Urutan Potong
+
 1. Tier 1 **tidak pernah** dipotong.
 2. Potong Tier 2 dari belakang: Fase 10 sebelum Fase 9.
 3. Bukti A dan B tidak boleh dilewati.

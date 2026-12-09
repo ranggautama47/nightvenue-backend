@@ -36,10 +36,13 @@ class ShiftReconciliationMigrationTests {
     void migrate_emptyDatabase_toV11() {
         String schema = createSchema();
         try {
-            Flyway flyway = flyway(schema).load();
+            Flyway flyway = flyway(schema)
+                    .target(MigrationVersion.fromVersion("11"))
+                    .load();
+
             flyway.migrate();
 
-            assertEquals("14", flyway.info().current().getVersion().getVersion());
+            assertEquals("11", flyway.info().current().getVersion().getVersion());
             assertEquals(8, jdbc.queryForObject("""
                     SELECT COUNT(*) FROM information_schema.columns
                     WHERE table_schema = ? AND table_name = 'cashier_shifts'

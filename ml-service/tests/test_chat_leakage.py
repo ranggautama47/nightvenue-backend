@@ -30,6 +30,18 @@ def _record(
     }
 
 
+def _heldout(
+    record_id: str,
+    text: str,
+    intent: str = "OPENING_HOURS",
+) -> dict:
+    return {
+        "id": record_id,
+        "text": text,
+        "intent": intent,
+    }
+
+
 def test_clean_files_exit_zero_and_print_counts(tmp_path, capsys) -> None:
     train = tmp_path / "train.jsonl"
     val = tmp_path / "val.jsonl"
@@ -191,7 +203,6 @@ def test_heldout_output_never_includes_heldout_text(tmp_path, capsys) -> None:
     train = tmp_path / "train.jsonl"
     val = tmp_path / "val.jsonl"
     heldout = tmp_path / "heldout.jsonl"
-    # Use a variant that normalizes to the same dedup key as train's "Shared question"
     secret_text = "shared question"
     malformed_secret = "SECRET_MALFORMED_HELDOUT_77"
 
@@ -200,7 +211,7 @@ def test_heldout_output_never_includes_heldout_text(tmp_path, capsys) -> None:
     _write_jsonl(
         heldout,
         [
-            {"text": secret_text, "intent": "OPENING_HOURS"},
+            _heldout("ho-0001", secret_text, "OPENING_HOURS"),
             "{" + malformed_secret,
         ],
     )
@@ -221,9 +232,12 @@ def test_heldout_output_never_includes_heldout_text(tmp_path, capsys) -> None:
     assert code == 1
     assert secret_text not in combined
     assert malformed_secret not in combined
+    assert "Shared question" not in combined
+    assert "shared question" not in combined
     assert "INVALID_JSON heldout:2" in captured.out
-    assert "EXACT_CROSS_SPLIT" in captured.out
-    assert "t1" in captured.out
+    assert "HELDOUT_VIOLATION heldout=ho-0001 kind=NORMALIZED" in captured.out
+    assert "t1" not in captured.out
+    assert "t1" not in captured.err
     assert captured.out.rstrip().endswith(NOTE_LINE)
 
 
@@ -249,8 +263,8 @@ def test_heldout_only_text_and_intent_no_overlap_exit_zero(tmp_path, capsys) -> 
     _write_jsonl(
         heldout,
         [
-            {"text": "Heldout only question", "intent": "PROMOTION"},
-            {"text": "Another heldout question", "intent": "MENU_INFORMATION"},
+            _heldout("ho-0002", "Heldout only question", "PROMOTION"),
+            _heldout("ho-0003", "Another heldout question", "MENU_INFORMATION"),
         ],
     )
 
@@ -269,24 +283,52 @@ def test_heldout_label_conflict_names_both_intents_without_text(
     train = tmp_path / "train.jsonl"
     val = tmp_path / "val.jsonl"
     heldout = tmp_path / "heldout.jsonl"
-    # Use a variant that normalizes to the same dedup key as train's "Same meaning text"
+    detail = tmp_path / "detail.txt"
     secret_text = "same meaning text"
 
     _write_jsonl(train, [_record("t1", "Same meaning text", "PROMOTION", "en")])
     _write_jsonl(val, [_record("v1", "Other text", "VENUE_AREA", "en")])
-    _write_jsonl(heldout, [{"text": secret_text, "intent": "OPENING_HOURS"}])
+    _write_jsonl(heldout, [_heldout("ho-0004", secret_text, "OPENING_HOURS")])
 
     code = main(
-        ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
+        [
+            "--train",
+            str(train),
+            "--val",
+            str(val),
+            "--heldout",
+            str(heldout),
+            "--detail-out",
+            str(detail),
+        ]
     )
     captured = capsys.readouterr()
     combined = captured.out + captured.err
+    detail_text = detail.read_text(encoding="utf-8")
 
     assert code == 1
-    assert "LABEL_CONFLICT" in captured.out
-    assert "PROMOTION" in captured.out
-    assert "OPENING_HOURS" in captured.out
+    assert "HELDOUT_VIOLATION heldout=ho-0004 kind=LABEL_CONFLICT" in captured.out
+    violation_lines = "\n".join(
+        line
+        for line in combined.splitlines()
+        if line.startswith(("HELDOUT_", "INVALID_"))
+    )
+    assert "t1" not in violation_lines
+    assert "PROMOTION" not in violation_lines
+    assert "OPENING_HOURS" not in violation_lines
+    assert "t1" not in combined
+    assert "intent PROMOTION" not in combined
+    assert "intent OPENING_HOURS" not in combined
     assert secret_text not in combined
+    assert "Same meaning text" not in combined
+    assert "heldout_intent=OPENING_HOURS" in detail_text
+    assert "peer_intent=PROMOTION" in detail_text
+    assert "heldout_intent=" in detail_text
+    assert "peer_intent=" in detail_text
+    assert "PROMOTION" in detail_text
+    assert "OPENING_HOURS" in detail_text
+    assert secret_text not in detail_text
+    assert "Same meaning text" not in detail_text
 
 
 def test_heldout_exact_duplicate_reports_train_id_and_line(
@@ -295,12 +337,11 @@ def test_heldout_exact_duplicate_reports_train_id_and_line(
     train = tmp_path / "train.jsonl"
     val = tmp_path / "val.jsonl"
     heldout = tmp_path / "heldout.jsonl"
-    # Use a variant that normalizes to the same dedup key as train's "Duplicate text"
     secret_text = "duplicate text"
 
     _write_jsonl(train, [_record("t1", "Duplicate text", "OPENING_HOURS", "en")])
     _write_jsonl(val, [_record("v1", "Val text", "VENUE_AREA", "en")])
-    _write_jsonl(heldout, [{"text": secret_text, "intent": "OPENING_HOURS"}])
+    _write_jsonl(heldout, [_heldout("ho-0005", secret_text, "OPENING_HOURS")])
 
     code = main(
         ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
@@ -309,9 +350,11 @@ def test_heldout_exact_duplicate_reports_train_id_and_line(
     combined = captured.out + captured.err
 
     assert code == 1
-    assert "EXACT_CROSS_SPLIT" in captured.out
-    assert "t1" in captured.out
-    assert "train" in captured.out
+    assert "HELDOUT_VIOLATION heldout=ho-0005 kind=NORMALIZED" in captured.out
+    assert "t1" not in captured.out
+    assert "t1" not in captured.err
+    assert "Duplicate text" not in combined
+    assert "duplicate text" not in combined
     assert secret_text not in combined
 
 
@@ -391,7 +434,10 @@ def test_train_record_with_no_alnum_content_is_invalid(tmp_path, capsys) -> None
     captured = capsys.readouterr()
 
     assert code == 1
-    assert "INVALID_TEXT_CONTENT train:2 text has no alphanumeric content" in captured.out
+    assert (
+        "INVALID_TEXT_CONTENT train:2 text has no alphanumeric content"
+        in captured.out
+    )
     assert "train total: 1" in captured.out
     assert captured.out.rstrip().endswith(NOTE_LINE)
 
@@ -405,8 +451,8 @@ def test_heldout_record_with_no_alnum_content_is_invalid(tmp_path, capsys) -> No
     _write_jsonl(
         heldout,
         [
-            {"text": "???", "intent": "OPENING_HOURS"},
-            {"text": "Valid heldout", "intent": "PROMOTION"},
+            _heldout("ho-0006", "???", "OPENING_HOURS"),
+            _heldout("ho-0007", "Valid heldout", "PROMOTION"),
         ],
     )
 
@@ -417,6 +463,138 @@ def test_heldout_record_with_no_alnum_content_is_invalid(tmp_path, capsys) -> No
     combined = captured.out + captured.err
 
     assert code == 1
-    assert "INVALID_TEXT_CONTENT heldout:1 text has no alphanumeric content" in captured.out
+    assert (
+        "INVALID_TEXT_CONTENT heldout:1 text has no alphanumeric content"
+        in captured.out
+    )
     assert "???" not in combined
     assert captured.out.rstrip().endswith(NOTE_LINE)
+
+
+def test_heldout_missing_id_reports_violation(tmp_path, capsys) -> None:
+    train = tmp_path / "train.jsonl"
+    val = tmp_path / "val.jsonl"
+    heldout = tmp_path / "heldout.jsonl"
+    _write_jsonl(train, [_record("t1", "Train text", "OPENING_HOURS", "en")])
+    _write_jsonl(val, [_record("v1", "Val text", "VENUE_AREA", "en")])
+    _write_jsonl(heldout, [{"text": "Heldout no id", "intent": "PROMOTION"}])
+
+    code = main(
+        ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
+    )
+    captured = capsys.readouterr()
+    combined = captured.out + captured.err
+
+    assert code == 1
+    assert "INVALID_ID heldout:1 missing required field id" in captured.out
+    assert "Heldout no id" not in combined
+
+
+def test_heldout_empty_id_reports_violation(tmp_path, capsys) -> None:
+    train = tmp_path / "train.jsonl"
+    val = tmp_path / "val.jsonl"
+    heldout = tmp_path / "heldout.jsonl"
+    _write_jsonl(train, [_record("t1", "Train text", "OPENING_HOURS", "en")])
+    _write_jsonl(val, [_record("v1", "Val text", "VENUE_AREA", "en")])
+    _write_jsonl(heldout, [{"id": "", "text": "Heldout empty id", "intent": "PROMOTION"}])
+
+    code = main(
+        ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
+    )
+    captured = capsys.readouterr()
+    combined = captured.out + captured.err
+
+    assert code == 1
+    assert "INVALID_ID heldout:1 id must be a non-empty string" in captured.out
+    assert "Heldout empty id" not in combined
+
+
+def test_heldout_whitespace_id_reports_violation(tmp_path, capsys) -> None:
+    train = tmp_path / "train.jsonl"
+    val = tmp_path / "val.jsonl"
+    heldout = tmp_path / "heldout.jsonl"
+    _write_jsonl(train, [_record("t1", "Train text", "OPENING_HOURS", "en")])
+    _write_jsonl(val, [_record("v1", "Val text", "VENUE_AREA", "en")])
+    _write_jsonl(heldout, [{"id": "   ", "text": "Heldout ws id", "intent": "PROMOTION"}])
+
+    code = main(
+        ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
+    )
+    captured = capsys.readouterr()
+    combined = captured.out + captured.err
+
+    assert code == 1
+    assert "INVALID_ID heldout:1 id must be a non-empty string" in captured.out
+    assert "Heldout ws id" not in combined
+
+
+def test_heldout_non_string_id_reports_violation(tmp_path, capsys) -> None:
+    train = tmp_path / "train.jsonl"
+    val = tmp_path / "val.jsonl"
+    heldout = tmp_path / "heldout.jsonl"
+    _write_jsonl(train, [_record("t1", "Train text", "OPENING_HOURS", "en")])
+    _write_jsonl(val, [_record("v1", "Val text", "VENUE_AREA", "en")])
+    _write_jsonl(
+        heldout, [{"id": 123, "text": "Heldout numeric id", "intent": "PROMOTION"}]
+    )
+
+    code = main(
+        ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
+    )
+    captured = capsys.readouterr()
+    combined = captured.out + captured.err
+
+    assert code == 1
+    assert "INVALID_ID heldout:1 id must be a string" in captured.out
+    assert "Heldout numeric id" not in combined
+
+
+def test_heldout_duplicate_id_reports_violation(tmp_path, capsys) -> None:
+    train = tmp_path / "train.jsonl"
+    val = tmp_path / "val.jsonl"
+    heldout = tmp_path / "heldout.jsonl"
+    _write_jsonl(train, [_record("t1", "Train text", "OPENING_HOURS", "en")])
+    _write_jsonl(val, [_record("v1", "Val text", "VENUE_AREA", "en")])
+    _write_jsonl(
+        heldout,
+        [
+            _heldout("ho-dup", "First heldout", "PROMOTION"),
+            _heldout("ho-dup", "Second heldout", "MENU_INFORMATION"),
+        ],
+    )
+
+    code = main(
+        ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
+    )
+    captured = capsys.readouterr()
+    combined = captured.out + captured.err
+
+    assert code == 1
+    assert "HELDOUT_VIOLATION heldout=ho-dup kind=ID_COLLISION" in captured.out
+    assert "HELDOUT_STATUS violations=1" in captured.out
+    assert "First heldout" not in combined
+    assert "Second heldout" not in combined
+
+
+def test_heldout_label_conflict_different_intent_prints_heldout_id_only(
+    tmp_path, capsys
+) -> None:
+    train = tmp_path / "train.jsonl"
+    val = tmp_path / "val.jsonl"
+    heldout = tmp_path / "heldout.jsonl"
+    secret_text = "same text different intent"
+
+    _write_jsonl(train, [_record("t1", secret_text, "PROMOTION", "en")])
+    _write_jsonl(val, [_record("v1", "Other text", "VENUE_AREA", "en")])
+    _write_jsonl(heldout, [_heldout("ho-0008", secret_text, "OPENING_HOURS")])
+
+    code = main(
+        ["--train", str(train), "--val", str(val), "--heldout", str(heldout)]
+    )
+    captured = capsys.readouterr()
+    combined = captured.out + captured.err
+
+    assert code == 1
+    assert "HELDOUT_VIOLATION heldout=ho-0008 kind=LABEL_CONFLICT" in captured.out
+    assert "t1" not in captured.out
+    assert secret_text not in combined

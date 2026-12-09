@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **PROTOCOL ONLY — NOT EXECUTED; live benchmark DEFERRED to Phase 10.6 (PM decision D3)** |
+| Status | **HISTORICAL PROTOCOL (2026-11-30) — EXECUTED IN PHASE 10.6** (reopened by PM 2026-12-08; see [Phase 10.6 Benchmark Report](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/benchmark_report.md)) |
 | Phase | 10.5 (chat telemetry and cost/latency evidence) |
 | Artifact | C3 benchmark protocol |
 | Companion artifact | `docs/evidence/phase10_5_chat_telemetry.sql` (Evidence D queries) |
@@ -54,12 +54,12 @@ For the same 11 synthetic user messages, on the same machine and in the same run
 
 | Fact | Status |
 |---|---|
-| Whether the synthetic prompts overlap the classifier's training data | **UNVERIFIED** — owner/ML must check before running |
+| Whether the synthetic prompts overlap the classifier's training data | **HISTORICAL (2026-11-30): UNVERIFIED** — later checked in Phase 10.6 (`NO_OVERLAP_AT_THRESHOLD`, 4,513 records, external `val_v2.jsonl` deviation; see `docs/evidence/phase10_6/overlap_report.json`) |
 | Groq live availability, quota, and rate limits for `openai/gpt-oss-20b` | **UNVERIFIED** |
 | Groq latency stability during the run window | **UNVERIFIED** |
 | Official Groq USD rates, effective dates, and pricing version | **UNVERIFIED / NOT APPROVED** |
 | Whether the local environment reproduces production network conditions | **UNVERIFIED** |
-| Gemini live adapter behavior | **UNVERIFIED** — Gemini has not passed a live adapter smoke; do not mix it into this benchmark |
+| Gemini live adapter behavior | **HISTORICAL (2026-11-30): UNVERIFIED** — later executed in Phase 10.6 dual-provider pilot (`gemini-3.5-flash-lite`, `VALID=true`; see `docs/evidence/phase10_6/benchmark_report.md`) |
 
 Groq reference rates reported by the PM and checked on 2026-11-30, with no effective date and NOT verified by the owner (input USD 0.075 / 1M, output USD 0.30 / 1M,
 source `https://console.groq.com/docs/models`) are a **candidate only**. They have no approved
@@ -124,9 +124,13 @@ configuration change, is an owner decision.
 sent back-to-back from one IP.
 
 - Send requests **sequentially**, never concurrently.
-- Pace hybrid calls at least **7 seconds apart, measured from the end of the previous response** (limiter refill
-  of about one token per 6 s is UNVERIFIED until checked in the limiter code) (11 calls need at least 60 s of pacing, plus call
-  time), or split them into batches that respect the one-minute window.
+- Pace every provider request (hybrid and H2) **30 seconds apart** (runner constant
+  `PACE_SECONDS = 30`, amendment `bm_pacing_amendment_20261208.md`). Per provider run: 22 requests =
+  21 gaps x 30 s = 630 s (10.5 min) minimum. Groq and Gemini run as separate invocations: 42 gaps =
+  1,260 s (21 min) minimum, excluding API latency. A single 44-request invocation would have 43 gaps
+  = 1,290 s. At about 2 requests per minute the 10/min chat limiter is not approached. 30 s lowers
+  rate-limit risk but does not guarantee freedom from 429: a 429 or any non-2xx status stops and
+  invalidates that provider run, with no retry.
 - Do not change the rate-limit setting to make the benchmark faster; doing so changes the system
   under test.
 - If Groq returns `429`, stop the run. Honor `Retry-After`, record the failure, and restart the
@@ -169,7 +173,7 @@ Design notes:
   That is a legitimate outcome and must be recorded, not "fixed" by editing prompts after seeing
   results. If prompts are edited, the whole run is invalid.
 
-**Prompt approval is an owner/PM decision. PM decision D6: the 11-prompt set is NOT frozen until the full text has been reviewed and overlap with train/validation/heldout data has been checked (currently UNVERIFIED).** The set must be frozen before the run and identified by a
+**Prompt approval is an owner/PM decision. Historical PM decision D6 (2026-11-30): the 11-prompt set was NOT frozen until overlap was checked (later reopened by PM on 2026-12-08 and frozen as `docs/evidence/phase10_6/benchmark_prompts_FROZEN_v1.json`, SHA-256 `1013d19288cb0928b1b817e3a5c5f8c84fa592f7c3cea670b24a63de8cafcc76`).** The set must be frozen before the run and identified by a
 hash or fixture file so both arms provably use the same text.
 
 ---
@@ -268,13 +272,12 @@ for each prompt P01..P11 in order:
 ```
 
 Rationale: pairing reduces drift from provider load or network changes over the run. Wait at least
-7 seconds (after the previous response ends) before each hybrid call so the 10/min limiter is not hit.
+30 seconds (runner constant `PACE_SECONDS = 30`; see 2.3 and 12.2) between consecutive provider
+requests so provider rate limits are not hit.
 
-Before the scored loop, perform **one untimed warm-up** using a non-scored prompt (for example,
-"Halo, apa kabar?"). The warm-up is excluded from all results and MUST NOT add a row to the scored venue/window:
-send it to a different venue id or before the recorded window opens, otherwise the "exactly 11 rows" check fails.
-Whether a warm-up is used is an owner
-decision; if it is skipped, record that cold-start effects are included.
+No warm-up request (PM decision, 8 Dec 2026): the scored loop starts at P01 with no preceding
+provider call. Cold-start effects are therefore included in the first prompt. Pacing applies only
+between scored requests.
 
 ### 5.3 Hybrid arm (11 calls)
 
@@ -479,7 +482,7 @@ show its own query outputs; do not reuse this protocol as evidence of database r
 | 3 | Approve the 11-prompt draft set and freeze its hash | Draft; NOT frozen (PM D6); full-text review and overlap check pending |
 | 4 | Approve sample size 11 (pilot) | Proposed; no larger run approved |
 | 5 | All-LLM harness | **H2 APPROVED (PM D5)**; H1 not selected |
-| 6 | Decide whether to run one untimed warm-up | Undecided |
+| 6 | Decide whether to run one untimed warm-up | **Decided (PM):** no warm-up request |
 | 7 | Confirm prompt/classifier training-data overlap | **UNVERIFIED** |
 | 8 | Supply official rate rows, source URLs, effective dates, pricing version | Not supplied; pricing UNSET (PM D7) |
 | 9 | Pre-V14 rows without `llm_model` | **Decided (PM D8):** keep NULL; separate unknown/pre-V14 group, excluded from priced groups |
@@ -530,3 +533,51 @@ Recorded after PM review of the Phase 10.5 finalization. Where an earlier sectio
   cost is a lower bound.
 - Account-specific Groq quota is UNKNOWN and must be checked by the owner in the Groq console before any run.
   No quota figure is asserted here.
+
+## 12. Addendum — PM decision `PM-NV-10.6-DUAL-PROVIDER-20261207` (7 December 2026)
+
+This addendum supersedes the single-provider arm layout in §2, §5, and §7 for the dual-provider pilot
+only. It does not change §4.1: there is still exactly one primary latency metric for the Hybrid arm.
+
+### 12.1 Four arms
+
+| Arm | Path | Requests |
+|---|---|---:|
+| `GROQ_HYBRID` | 11 frozen prompts through the NightVenue API, provider Groq | 11 |
+| `GROQ_H2` | 11 direct Groq provider requests | 11 |
+| `GEMINI_HYBRID` | 11 frozen prompts through the NightVenue API, provider Gemini | 11 |
+| `GEMINI_H2` | 11 direct Gemini provider requests | 11 |
+
+### 12.2 Budget and execution policy
+
+- Maximum provider calls: Groq 22, Gemini 22, combined 44. Hybrid rows that resolve LOCAL or
+  `ADVANCED_AI_REQUIRED` consume no provider call, so the real count may be lower.
+- Sequential execution only; 30-second pacing between consecutive requests (`PACE_SECONDS = 30`;
+  amendment `bm_pacing_amendment_20261208.md`). Per provider run: 22 requests, 21 gaps = 630 s
+  minimum; two separate provider runs = 42 gaps = 1,260 s minimum, excluding API latency.
+- No warm-up request. No automatic retry: the first non-success status stops the run and invalidates it.
+- One pinned model per provider (`openai/gpt-oss-20b` for Groq; `gemini-3.5-flash-lite` for Gemini), set only for the benchmark process.
+- Groq runs first and its capture is validated before Gemini starts. The runner exposes
+  `--providers GROQ|GEMINI|BOTH`; `BOTH` preserves the single 44-call form and is not the default
+  execution path for the pilot.
+
+### 12.3 Reporting rules
+
+- Groq and Gemini are reported separately. No cross-provider ranking, combined score, or winner.
+- Hybrid `llm_ms` (API-side LLM span) and H2 direct-call latency are different measurements. They must
+  not be presented as apples-to-apples, and no delta between them is computed.
+- Pricing remains UNSET. No cost, rate, or savings figure is reported.
+
+### 12.4 Evidence semantics
+
+Three signals stay separate and none substitutes for another:
+
+| Signal | Definition | Proves |
+|---|---|---|
+| `context_built` | `context_sha256 IS NOT NULL` | The venue context string was built and fingerprinted. Not an HTTP attempt. |
+| `provider_selected_proxy` | `llm_provider IS NOT NULL` | The provider was selected. A proxy, not proof of a completed request. |
+| `context_parity` | Every required Hybrid fingerprint is non-null and equals the H2 venue-context fingerprint | The Hybrid and H2 arms used the same frozen context. |
+
+A local-only response is excluded from context parity. A missing fingerprint for an expected LLM
+benchmark request invalidates parity.
+

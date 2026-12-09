@@ -6,7 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
+import java.util.HexFormat;
 import java.util.Optional;
 
 @Service
@@ -113,6 +117,7 @@ public class ChatService {
         String llmModel = null;
         String pricingVersion = null;
         BigDecimal estimatedCostUsd = null;
+        String contextSha256 = null;
 
         if (outcome.available()) {
             ChatClassification classification = outcome.classification();
@@ -140,6 +145,7 @@ public class ChatService {
                             context,
                             strippedMessage,
                             llmProperties.getMaxOutputTokens());
+                    contextSha256 = sha256Hex(llmRequest.venueContext());
                     LlmOutcome llmOutcome = llmFallbackExecutor.generate(creds, llmRequest);
                     llmProvider = toStoredLlmProvider(
                             llmOutcome.provider() == null ? creds.provider() : llmOutcome.provider());
@@ -204,7 +210,8 @@ public class ChatService {
                     estimatedCostUsd,
                     clock.instant(),
                     llmModel,
-                    pricingVersion
+                    pricingVersion,
+                    contextSha256
             ));
         } catch (DataAccessException ignored) {
             // No cause on purpose: ApiExceptionHandler resolves handlers through the cause chain
@@ -222,5 +229,15 @@ public class ChatService {
     private static int clampElapsedMs(long startNanos) {
         long elapsed = Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L);
         return (int) Math.min(Integer.MAX_VALUE, elapsed);
+    }
+
+    private static String sha256Hex(String value) {
+        if (value == null) return null;
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException ignored) {
+            return null;
+        }
     }
 }

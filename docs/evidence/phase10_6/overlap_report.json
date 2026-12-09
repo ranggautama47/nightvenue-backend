@@ -1,0 +1,43 @@
+{
+  "generated_at_utc": "2026-12-07T08:52:00Z",
+  "engine": "benchmark_overlap_check_v2.py (existing fail-closed checker, run() function, file unmodified)",
+  "invocation": "run_overlap_engine.py -> v2.run(fixture, real_corpus, required=real_corpus, expected=11)",
+  "fixture": "benchmark_prompts_FROZEN_v1.json",
+  "fixture_sha256": "1013d19288cb0928b1b817e3a5c5f8c84fa592f7c3cea670b24a63de8cafcc76",
+  "prompts": 11,
+  "thresholds": { "near": 0.85, "review_informational": 0.6 },
+  "metrics": "jaccard over character 3-grams OR word-frequency cosine",
+  "required_set_complete": true,
+  "corpus_loaded": {
+    "train_v2.jsonl": 887,
+    "val_v2.jsonl": 380,
+    "heldout_v1": 400,
+    "heldout_v2": 400,
+    "train.jsonl": 576,
+    "train_additions_r1.jsonl": 143,
+    "train_additions_r2.jsonl": 36,
+    "train_additions_r3.jsonl": 72,
+    "train_additions_r4.jsonl": 60,
+    "val.jsonl": 288,
+    "val_accept.jsonl": 300,
+    "val_accept_b2.jsonl": 296,
+    "candidate_train_v1.jsonl": 931,
+    "candidate_oos_v1.jsonl": 44
+  },
+  "total_records": 4513,
+  "exact_count": 0,
+  "near_count": 0,
+  "review_count_informational": 112,
+  "result": "NO_OVERLAP_AT_THRESHOLD",
+  "exit_code": 0,
+  "deviation": {
+    "item": "val_v2.jsonl location",
+    "status": "OUTSIDE_REPOSITORY",
+    "source_path": "C:/Users/rangg/nv_backup_phase10_2/val_v2.jsonl",
+    "source_sha256": "827d5c10d10bb8f027b20b568de3f7b93e4cfd5f6462e0a765c5b56c3f0d65b0",
+    "evidence": "Never tracked in git; only copy is the phase-10.2 backup. The checker expects it under ml-service/data/chat.",
+    "effect": "This run covers the checker's full required set by explicit path. The v2 CLI path still exits 2 until the file is placed at the expected path.",
+    "action_required": "PM/Owner decides whether val_v2.jsonl belongs in ml-service/data/chat. No file was copied into the repository."
+  },
+  "cli_path_reference": "overlap_11prompts_20261207.json (CLI exit 2, UNVERIFIED, before val_v2 was located)"
+}
