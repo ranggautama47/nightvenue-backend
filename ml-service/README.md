@@ -60,4 +60,4 @@ docker run --rm -e ML_INTERNAL_TOKEN=replace-me nightvenue-ml:local
 
 - CI runs `ruff check .`, `pytest tests/ -q`, exact leakage check (`scripts.check_chat_leakage`), near-duplicate gate (`scripts.ci_near_dup_gate`), Model K build + B2 evaluator reproducibility check, Docker build, and container smoke tests.
 - **Documented near-duplicate exception:** `tr-0723` / `va-0861` (`OUT_OF_SCOPE`, cosine `0.9059`).
-- **Held-out set:** The held-out evaluation set is an independent Phase 10.6 gate and is not part of this repository yet.
+- **Held-out set:** Heldout v1 failed (89/100 routed OOS recall); heldout v2 was evaluated once externally with documented deviations (`PASS_TEKNIS_WITH_DEVIATIONS`). Heldout datasets are not committed to this repository.
