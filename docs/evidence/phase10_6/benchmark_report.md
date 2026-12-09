@@ -1,7 +1,7 @@
 # Phase 10.6 — Dual-Provider Benchmark Report
 
-**Status:** Executed and route-log validated (`VALID=true` for Groq and Gemini)  
-**Phase status:** `Phase 10.6 = ACCEPTED_WITH_DEVIATIONS` (Phase 10 overall remains `IN PROGRESS`)  
+**Status:** Executed and route-log validated (`VALID=true` for Groq and Gemini)
+**Phase status:** `Phase 10.6 = ACCEPTED_WITH_DEVIATIONS` (Phase 10 overall remains `IN PROGRESS`)
 **Protocol reference:** [phase10_5_benchmark_protocol.md](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_5_benchmark_protocol.md)
 
 ---
