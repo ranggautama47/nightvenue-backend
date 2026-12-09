@@ -580,4 +580,3 @@ Three signals stay separate and none substitutes for another:
 
 A local-only response is excluded from context parity. A missing fingerprint for an expected LLM
 benchmark request invalidates parity.
-
