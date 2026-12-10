@@ -348,14 +348,15 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 
 **DoD sub-fase 10.7 — IN PROGRESS**
 
-- [ ] Regresi penuh backend dan seluruh test suite ml-service; hasil aktual mencatat jumlah test, failures, errors, skips, dan exit code.
-- [ ] CI, Docker build, secret scan, dan konfigurasi runtime diperiksa pada kandidat rilis.
-- [ ] Batas keamanan/privasi, failure handling, OpenAPI, dan kontrak endpoint direview terhadap implementasi final.
-- [ ] Demo chat tanpa key berfungsi; bukti jalur LLM berupa transkrip/video tanpa kebocoran key. (NOT DONE — no-key demo dan transcript/video tersanitasi aktual menjadi carry-over Phase 10.7 dan wajib diselesaikan sebelum keseluruhan Phase 10 dinyatakan CLOSED.)
-- [ ] README dan dokumentasi turunan mencerminkan status yang benar; tidak ada klaim benchmark, biaya, akurasi, atau provider yang belum dibuktikan.
-- [ ] No-key demo dijalankan hanya setelah stack lokal dibangun ulang dari source approved terkini, migrasi database tersedia, data venue sintetis dan FAQ diverifikasi, operasi seed/perubahan database mendapat persetujuan Owner, serta capture script lulus safety review; jangan jalankan seeder atau ubah database sebelum persetujuan tersebut.
-- [ ] Transcript aktual yang tersanitasi dan video dari eksekusi demo nyata tersedia dan ditinjau sebelum dikutip sebagai bukti.
-- [ ] PM dan Owner memberi penerimaan akhir Fase 10.
+- [x] Regresi penuh backend dan seluruh test suite ml-service (LOCAL): Backend `1041` tests, `0` failures, `0` errors, `7` opt-in smoke skips, `BUILD SUCCESS` exit `0` (`~/nv_full_107.log`, Surefire fork-shutdown warning tercatat). ML-service: `272` tracked tests passed pada Python `3.10.6`, `ruff` clean (`PASS — LOCAL`; CI Python `3.12.9` parity pending).
+- [ ] CI, Docker build, secret scan, dan konfigurasi runtime diperiksa pada kandidat rilis (`PARTIAL` — `docs/evidence/phase10_7/ci_runs.md` berstatus `NOT RUN`; local `gitleaks` tidak terpasang; Docker rebuild lokal di-waive per ADR-027 namun Docker CI tetap wajib).
+- [ ] Batas keamanan/privasi, failure handling, OpenAPI, dan kontrak endpoint direview terhadap implementasi final (`PARTIAL` — `docs/evidence/phase10_7/security_matrix.md`; static `openapi.yaml` tanpa `springdoc`, `401` doc gap, dan `A14` UNPROVEN).
+- [ ] Demo chat tanpa key berfungsi; bukti jalur LLM berupa transkrip/video tanpa kebocoran key (`NOT RUN` — no-key demo `NOT RUN`; BYOK demo `NOT AUTHORIZED`; `FR-CHAT-12` UI button tetap `OPEN` per ADR-027).
+- [ ] README dan dokumentasi turunan mencerminkan status yang benar; tidak ada klaim benchmark, biaya, akurasi, atau provider yang belum dibuktikan (`PARTIAL` — `ADR-027` `PROPOSED`; rencana rekonsiliasi PRD/Architecture menunggu review Owner).
+- [x] Prekondisi data venue 2 untuk demo diverifikasi read-only (`PASS` — venue 2 `Lantern Quarter`: 12 AVAILABLE tables, 20 active products, 3 active FAQs, 1 active promotion, 0 `chat_route_logs`; tanpa seeder/write).
+- [ ] Prekondisi eksekusi demo aktual: capture script lulus safety review sebelum eksekusi, persetujuan Owner untuk setiap operasi yang mengubah state database, serta catatan bahwa waiver rebuild stack lokal merupakan amandemen eksplisit di bawah `ADR-027` (`PROPOSED`, bukan penghapusan syarat DoD awal). No-key demo tetap `NOT RUN`; BYOK demo tetap `NOT AUTHORIZED`.
+- [ ] Transcript aktual yang tersanitasi dan video dari eksekusi demo nyata tersedia dan ditinjau sebelum dikutip sebagai bukti (`NOT RUN`).
+- [ ] PM dan Owner memberi penerimaan akhir Fase 10 (`NOT RUN`).
 
 **DoD Fase 10 (keseluruhan, dicentang hanya setelah bukti 10.6/10.7 diterima PM)**
 
@@ -364,7 +365,9 @@ Evidence C held-out MAE berasal dari evaluasi offline pada tiga window sintetis 
 - [ ] Alur: rate limit → validasi → classify → lokal / refusal / BYOK / `ADVANCED_AI_REQUIRED`
 - [ ] Fallback Spring maksimal 5 kategori
 - [ ] Key hanya header; tidak disimpan/dicatat (diuji lewat pengecekan log); UI tidak berkata "key tidak keluar dari browser"
-- [x] `chat_route_logs` tanpa isi pesan; **Bukti D**: benchmark pilot 11 prompt dieksekusi 2026-12-09 (Groq `VALID=true`, Gemini `VALID=true`; pricing `UNSET`, tanpa klaim biaya/penghematan; lihat `docs/evidence/phase10_6/benchmark_report.md`).
+- [x] `chat_route_logs` tanpa isi pesan/key/konteks pada skenario yang diuji (dibuktikan `ChatRouteLogRepositoryIntegrationTests` / `ChatLlmGapIntegrationTests`, bukan audit seluruh database).
+- [x] Bukti D (eksekusi benchmark pilot): benchmark pilot 11 prompt dieksekusi 2026-12-09 (Groq `VALID=true`, Gemini `VALID=true`; lihat `docs/evidence/phase10_6/benchmark_report.md` dan keterbatasannya).
+- [ ] Bukti D (biaya/penghematan): pricing tetap `UNSET`, sehingga angka biaya dan persentase penghematan `NOT COMPUTABLE`.
 - [ ] Demo chat tanpa key berfungsi; video + transkrip aktual tersanitasi tersedia (carry-over Phase 10.7; wajib sebelum Phase 10 CLOSED)
 
 Fase 10 tetap IN PROGRESS sampai 10.6 dan 10.7 diterima PM.

@@ -976,3 +976,44 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 2. Tarif resmi (nilai, URL sumber, tanggal efektif, versi) belum diberikan; harga UNSET.
 3. Ambang sisa waktu minimum untuk percobaan fallback belum diputuskan.
 4. Verifikasi live Gemini lewat adapter NightVenue dikerjakan di Phase 10.6.
+
+---
+
+## ADR-027 — Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations
+
+**Status:** `PROPOSED` (pending Owner final acceptance)  
+**Date:** 2026-12-10  
+**Related:** ADR-024, ADR-025, ADR-026, `docs/PHASES.md`, `docs/PRD.md`, `docs/APPLICATION_ARCHITECTURE.md`
+
+### 1. API-level demo scope
+- An API-level demonstration (`POST /api/v1/chat`) is accepted for **backend** Phase 10.7 acceptance only.
+- It does **not** prove the existence or functioning of a frontend UI.
+- `FR-CHAT-12` ("Try Demo Chat" frontend button) remains **OPEN** until a frontend exists and is tested. Owner acceptance of this deferral is required before Phase 10 overall is `CLOSED`.
+
+### 2. OpenAPI implementation
+- The specification at `api/src/main/resources/static/openapi.yaml` is a **hand-written static YAML**; the `springdoc` dependency is absent from `api/pom.xml` and `pom.xml`.
+- Frontend type-diff checks against static `openapi.yaml` do not establish backend implementation/spec parity; PRD `A14` remains **UNPROVEN**.
+- PM has chosen documentation correction rather than introducing `springdoc` in Phase 10.7. Permanent PRD and architecture corrections require Owner review.
+
+### 3. Phase 10.6 harness deviation
+- `BenchmarkH2ContextHarness.java` was not archived in tracked repository history.
+- While context parity was reported in Phase 10.6 benchmark evidence, its generation is not fully reproducible from a clean checkout.
+- Phase 10.6 remains `ACCEPTED_WITH_DEVIATIONS`; no replacement evidence is invented.
+
+### 4. Explicit DoD amendment — local demo stack rebuild
+- **Original DoD wording:** required rebuilding the local stack from approved source.
+- **Amendment (PM-approved; Owner final acceptance pending):** PM waives rebuilding the existing isolated local demo stack (`nv106`) for this demonstration because no tracked runtime build-input difference was found against `4b4ba77` and running image metadata was inspected.
+- **Limitation:** Existing images (`nv106-api`, `nv106-ml-service`) were originally built from a working tree, so exact image provenance is not fully proven; do not describe them as reproducibly built or provenance-verified.
+- **Scope:** This waiver applies **only** to the existing local demo stack. The GitHub Docker CI build (`docker.yml`) remains mandatory.
+
+### 5. Theta and previous ADRs
+- **ADR-024 theta (`0.2663504950761663`):** Remains `MENUNGGU KEPUTUSAN PM` until an explicit PM decision is recorded, `nv_freeze.py` enforces/validates it, and the freeze manifest confirms it.
+- **ADR-025:** `PENDING 1` remains `OPEN` (depends on theta); `PENDING 2–7` remain `OPEN`.
+- **ADR-026:** `PENDING 1` (benchmark execution) is addressed by `docs/evidence/phase10_6/`; `PENDING 4` (Gemini live integration) is addressed by BE-06 and Phase 10.6 pilot; `PENDING 2` (pricing) remains `UNSET`; `PENDING 3` remains `OPEN`.
+
+**Status Update (2026-12-10, historical pending list above preserved):**
+- Benchmark pilot 11 prompt dieksekusi pada 2026-12-09 (`docs/evidence/phase10_6/benchmark_report.md`; Groq `VALID=true`, Gemini `VALID=true`).
+- Frozen prompts (`docs/evidence/phase10_6/benchmark_prompts_FROZEN_v1.json`) dan authoritative overlap engine report (`docs/evidence/phase10_6/overlap_report.json`) tersedia, dengan deviasi eksternal `val_v2.jsonl` tetap dipertahankan.
+- Integrasi live Gemini didukung oleh bukti `BE-06` dan pilot Phase 10.6.
+- Pricing tetap `UNSET`; fallback threshold (`ADR-026 PENDING 3`) tetap `OPEN`.
+- Lihat `ADR-027` (`PROPOSED`) serta bukti `docs/evidence/phase10_6/` dan `docs/evidence/phase10_7/`.
