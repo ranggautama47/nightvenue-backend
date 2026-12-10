@@ -981,8 +981,8 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 
 ## ADR-027 — Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations
 
-**Status:** `PROPOSED` (pending Owner final acceptance)  
-**Date:** 2026-12-10  
+**Status:** `PROPOSED` (pending Owner final acceptance)
+**Date:** 2026-12-10
 **Related:** ADR-024, ADR-025, ADR-026, `docs/PHASES.md`, `docs/PRD.md`, `docs/APPLICATION_ARCHITECTURE.md`
 
 ### 1. API-level demo scope
