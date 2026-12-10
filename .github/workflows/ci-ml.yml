@@ -8,13 +8,6 @@ on:
       - ".github/workflows/ci-ml.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "ml-service/**"
-      - ".github/workflows/ci-ml.yml"
-
-# Path filters note: A PR touching only api/ will not trigger this workflow;
-# GitHub marks it "skipped" (passes) for branch protection. Align required
-# check names in branch protection settings accordingly.
 
 permissions:
   contents: read
