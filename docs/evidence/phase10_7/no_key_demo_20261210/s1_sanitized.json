@@ -1,0 +1,7 @@
+{
+  "route": "LOCAL",
+  "intent": "OPENING_HOURS",
+  "confidence": 0.975509671858584,
+  "modelVersion": "chat-modelk-lr-d98a37b805f0f770",
+  "answer": "Jam operasional: Senin 18:00-02:00 (hingga keesokan harinya), Selasa 18:00-02:00 (hingga keesokan harinya), Rabu 18:00-02:00 (hingga keesokan harinya), Kamis 18:00-02:00 (hingga keesokan harinya), Jumat 18:00-03:00 (hingga keesokan harinya), Sabtu 18:00-03:00 (hingga keesokan harinya), Minggu 18:00-"
+}

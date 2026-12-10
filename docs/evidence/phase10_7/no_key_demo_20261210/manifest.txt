@@ -1,0 +1,14 @@
+script_sha256=60cd7fa87dc41668a4075be00b4225b3dc03e65cf58c71102c491f4e4c77d526
+utc_timestamp=2026-12-10T08:53:58Z
+git_head=7df113b
+base_url=http://127.0.0.1:18080
+venue_id=2
+prompts_sha256=1013d19288cb0928b1b817e3a5c5f8c84fa592f7c3cea670b24a63de8cafcc76
+prompt_ids=bm-01,bm-10
+http_status_codes=S1:200,S2:200
+expected_routes=S1:LOCAL,S2:ADVANCED_AI_REQUIRED
+actual_routes=S1:LOCAL,S2:ADVANCED_AI_REQUIRED
+baseline_route_log_count=0
+final_route_log_count=2
+new_route_log_ids=24,25
+secret_scan_count=0

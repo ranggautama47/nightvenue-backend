@@ -1,0 +1,7 @@
+{
+  "route": "ADVANCED_AI_REQUIRED",
+  "intent": "ADVANCED_CONVERSATION",
+  "confidence": 0.3240283278575279,
+  "modelVersion": "chat-modelk-lr-d98a37b805f0f770",
+  "answer": "Pertanyaan ini memerlukan asisten AI lanjutan yang belum tersedia saat ini. Anda dapat menanyakan jam buka, alamat, menu, area, minimum spend, promo, status meja, atau reservasi."
+}
