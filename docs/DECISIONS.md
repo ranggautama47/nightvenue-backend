@@ -935,7 +935,7 @@ Phase 10.3 Round B, C, dan D sudah di-commit lokal (`aeb12f7`, `24687ab`, `75cac
 
 **Status Update (2026-12-11, historical PENDING list above preserved):**
 - Item 7 (`401` pada `POST /chat`): 401 declared in `api/src/main/resources/static/openapi.yaml:129` (since `c45de12`, Phase 10.4), so item 7 was already resolved in doc terms before 10.7 but never marked; runtime behavior is tested by `ChatApiIntegrationTests#securityRules` (invalid Bearer -> `401`).
-- A14 UNPROVEN; PENDING 1–6 OPEN.
+- A14 **UNPROVEN / DEFERRED**; PENDING 1–6 OPEN.
 
 ---
 
@@ -1000,7 +1000,7 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 
 ### 2. OpenAPI implementation
 - The specification at `api/src/main/resources/static/openapi.yaml` is a **hand-written static YAML**; the `springdoc` dependency is absent from `api/pom.xml` and `pom.xml`.
-- Frontend type-diff checks against static `openapi.yaml` do not establish backend implementation/spec parity; PRD `A14` remains **UNPROVEN**.
+- Frontend type-diff checks against static `openapi.yaml` do not establish backend implementation/spec parity; PRD `A14` global parity remains **UNPROVEN / DEFERRED** (four local contract tests cover chat only).
 - PM has chosen documentation correction rather than introducing `springdoc` in Phase 10.7. Permanent PRD and architecture corrections require Owner review.
 
 ### 3. Phase 10.6 harness deviation
@@ -1026,6 +1026,12 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 - Pricing tetap `UNSET`; fallback threshold (`ADR-026 PENDING 3`) tetap `OPEN`.
 - Lihat `ADR-027` (`PROPOSED`) serta bukti `docs/evidence/phase10_6/` dan `docs/evidence/phase10_7/`.
 
-**Status Update (2026-12-11):**
+**Status Update (2026-12-11, original):**
 - **No-key API demo (`2026-12-10T08:53:58Z`):** Dieksekusi dengan `demo_no_key_capture_v5.sh` (SHA `60cd7fa87dc41668a4075be00b4225b3dc03e65cf58c71102c491f4e4c77d526`) pada venue 2. S1 (`bm-01`) mengembalikan HTTP 200 `LOCAL`/`OPENING_HOURS` (`s1_sanitized.json` terpotong 300 karakter; jawaban asli penuh belum diverifikasi); S2 (`bm-10`) mengembalikan HTTP 200 `ADVANCED_AI_REQUIRED`/`ADVANCED_CONVERSATION`. Baseline 0 -> final 2 baris (`chat_route_logs` ID 24 & 25), `llm_provider` NULL, `context_sha256 IS NOT NULL` false, secret scan count 0. Arsip bukti: `docs/evidence/phase10_7/no_key_demo_20261210/` (4 file lulus `SHA256SUMS`).
-- **Belum selesai:** BYOK demo tetap `NOT RUN` (dan belum diotorisasi); console transcript dan video tetap `NOT RUN`; `ADR-027` tetap `PROPOSED` menunggu penerimaan akhir Owner.
+- **Belum selesai saat pembaruan awal:** BYOK demo belum dijalankan; console transcript dan video belum tersedia; `ADR-027` tetap `PROPOSED` menunggu penerimaan akhir Owner.
+
+**Status Update (2026-12-11, BYOK evidence sync):**
+- BYOK offline `test_demo_byok_v1.sh`: exit 0, 11 cases (success, success_120b, 9 negative); no curl/psql/docker shim invoked.
+- BYOK live archive `docs/evidence/phase10_7/byok_demo_20261211_144401/`: exit 0, HTTP 200, route `LLM`, provider `GROQ`, winner `openai/gpt-oss-20b`, one new route-log row ID 26, token fields present, 64-hex `context_sha256`, and in-memory/file leak scans 0. All three archive checksum entries verify. Groq console call count was `NOT CHECKED`.
+- Execution is recorded as **executed before written PM GO; submitted for ratification**. Written PM GO text and PM ADR-027 decision text were not supplied. Video filename and SHA-256 were not supplied; the no-key demo has no video.
+- `ADR-027` remains `PROPOSED`; no acceptance or accepted-deviations list is recorded. PRD `A14` global implementation/spec parity remains **UNPROVEN / DEFERRED**.
