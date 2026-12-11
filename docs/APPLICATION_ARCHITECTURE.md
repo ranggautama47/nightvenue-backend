@@ -52,7 +52,7 @@ Versi dipin di Phase 1 (ADR-018) dan dicatat di `CONTEXT.md`. Yang dikunci adala
 | Lapisan | Teknologi |
 |---|---|
 | Frontend | Next.js (App Router), TypeScript strict, Tailwind, shadcn/ui, TanStack Query, Zustand, React Hook Form + Zod; no provider SDK in browser for planned Xendit flow |
-| Backend | Java LTS, Spring Boot, Spring Security, Spring JDBC (`JdbcTemplate`), Flyway, MapStruct, springdoc-openapi, Actuator, rate limit via Redis |
+| Backend | Java LTS, Spring Boot, Spring Security, Spring JDBC (`JdbcTemplate`), Flyway, MapStruct, Actuator, rate limit via Redis; OpenAPI statis manual (`api/src/main/resources/static/openapi.yaml`, tanpa `springdoc` di `api/pom.xml`) |
 | ML | Python, FastAPI, scikit-learn, pandas, joblib |
 | Data | PostgreSQL, Redis |
 | Test | JUnit 5, Mockito, Testcontainers, Vitest, RTL, pytest, k6 |
@@ -123,7 +123,7 @@ DTO in/out (validasi)                                   JdbcTemplate
 | Paginasi | `page`, `size` (maks 100) |
 | Correlation | `X-Request-Id` masuk MDC dan respons |
 | Status | 400 validasi, 401, 403 role, 404 tidak ada / di luar venue, 409 konflik (stok, state, duplikat, shift), 422 aturan bisnis, 429 rate limit |
-| Kontrak | OpenAPI dari springdoc; tipe FE digenerate; CI FE gagal bila berubah tanpa pembaruan |
+| Kontrak | OpenAPI statis manual (`api/src/main/resources/static/openapi.yaml`, tanpa `springdoc`); tipe FE digenerate dari YAML statis sehingga paritas kontrak backend (`A14`) tetap UNPROVEN |
 
 **Permukaan API (indikatif, kontrak final = OpenAPI).** Semua path aplikasi diawali `/api/v1`; FastAPI internal memakai `/ml/*`.
 

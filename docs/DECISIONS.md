@@ -933,6 +933,10 @@ Phase 10.3 Round B, C, dan D sudah di-commit lokal (`aeb12f7`, `24687ab`, `75cac
 - Kegagalan chat tidak menyentuh order atau payment (ADR-011).
 - Regresi penuh (owner-run, `./mvnw -B clean test`): Tests run: 901, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS; 13:32 menit. Test yang di-skip tidak diidentifikasi di sini.
 
+**Status Update (2026-12-11, historical PENDING list above preserved):**
+- Item 7 (`401` pada `POST /chat`): 401 declared in `api/src/main/resources/static/openapi.yaml:129` (since `c45de12`, Phase 10.4), so item 7 was already resolved in doc terms before 10.7 but never marked; runtime behavior is tested by `ChatApiIntegrationTests#securityRules` (invalid Bearer -> `401`).
+- A14 UNPROVEN; PENDING 1–6 OPEN.
+
 ---
 
 ## ADR-026 — Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL
@@ -977,6 +981,10 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 3. Ambang sisa waktu minimum untuk percobaan fallback belum diputuskan.
 4. Verifikasi live Gemini lewat adapter NightVenue dikerjakan di Phase 10.6.
 
+**Status Update (2026-12-11, historical PENDING list above preserved):**
+- Benchmark pilot 11 prompt selesai dieksekusi pada 2026-12-09 (`docs/evidence/phase10_6/benchmark_report.md`; Groq `VALID=true`, Gemini `VALID=true`), dan integrasi live Gemini didukung oleh bukti `BE-06` serta pilot Phase 10.6.
+- Pricing tetap `UNSET`; ambang sisa waktu minimum fallback (`PENDING 3`) tetap `OPEN`.
+
 ---
 
 ## ADR-027 — Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations
@@ -1017,3 +1025,7 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 - Integrasi live Gemini didukung oleh bukti `BE-06` dan pilot Phase 10.6.
 - Pricing tetap `UNSET`; fallback threshold (`ADR-026 PENDING 3`) tetap `OPEN`.
 - Lihat `ADR-027` (`PROPOSED`) serta bukti `docs/evidence/phase10_6/` dan `docs/evidence/phase10_7/`.
+
+**Status Update (2026-12-11):**
+- **No-key API demo (`2026-12-10T08:53:58Z`):** Dieksekusi dengan `demo_no_key_capture_v5.sh` (SHA `60cd7fa87dc41668a4075be00b4225b3dc03e65cf58c71102c491f4e4c77d526`) pada venue 2. S1 (`bm-01`) mengembalikan HTTP 200 `LOCAL`/`OPENING_HOURS` (`s1_sanitized.json` terpotong 300 karakter; jawaban asli penuh belum diverifikasi); S2 (`bm-10`) mengembalikan HTTP 200 `ADVANCED_AI_REQUIRED`/`ADVANCED_CONVERSATION`. Baseline 0 -> final 2 baris (`chat_route_logs` ID 24 & 25), `llm_provider` NULL, `context_sha256 IS NOT NULL` false, secret scan count 0. Arsip bukti: `docs/evidence/phase10_7/no_key_demo_20261210/` (4 file lulus `SHA256SUMS`).
+- **Belum selesai:** BYOK demo tetap `NOT RUN` (dan belum diotorisasi); console transcript dan video tetap `NOT RUN`; `ADR-027` tetap `PROPOSED` menunggu penerimaan akhir Owner.
