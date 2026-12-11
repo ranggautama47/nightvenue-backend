@@ -8,16 +8,6 @@ on:
       - ".github/workflows/ci-api.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "api/**"
-      - ".github/workflows/ci-api.yml"
-
-# Path filters note: These filters are intentional. A PR that touches only
-# ml-service/ will not trigger this workflow, and this check will be marked
-# "skipped" (not "pending"), which GitHub treats as passing for branch
-# protection rules. Configure branch protection to use "ci-api / build-test"
-# as a REQUIRED check only if changes to api/ are present, or use a
-# required-status-checks workaround (e.g. "all-checks" composite job).
 
 permissions:
   contents: read
