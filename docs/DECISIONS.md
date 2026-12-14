@@ -1071,3 +1071,19 @@ evidence, with an explicit governance deviation.
   pending ADR-019.
 - The local rebuild waiver applies only to the existing isolated
   nv106 demo stack.
+
+### PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS
+Date: 2026-12-14
+Decision: ACCEPTED WITH DEVIATIONS
+
+1. Runtime `prod` profile/cookie remains `UNVERIFIED` (hosting undecided per ADR-019).
+2. `A14` global OpenAPI parity remains `UNPROVEN / DEFERRED` (chat-only parity proven via 4 `ChatOpenApiContractTests`).
+3. BYOK live execution (`byok_demo_20261211_144401/`) occurred before written PM GO and is ratified as technical evidence only; does not retroactively authorize execution.
+4. Full console transcript was not created (substitute evidence = sanitized JSON archives + 11s BYOK video `2026-12-11 14-43-49.mp4`).
+5. `FR-CHAT-12` frontend UI button remains `OPEN`.
+6. Pricing remains `UNSET`, Groq console call count remains `NOT CHECKED`, and same-provider live fallback remains `NOT TESTED`.
+
+Acceptance boundary:
+- Status of `ADR-027` remains `PROPOSED` (not `ACCEPTED`).
+- One route-log row does not prove exactly one upstream provider attempt.
+- No production-accuracy, cost, or savings claim is made.
