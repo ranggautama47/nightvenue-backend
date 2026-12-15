@@ -30,3 +30,11 @@ The workflow results are scoped to this PR run set. They do not establish produc
 - Docker workflow run #49 (`49529322722`): SUCCESS.
 - Secret Scan workflow run #49 (`49529322942`): SUCCESS.
 - API and ML push workflows were not triggered because their path filters exclude documentation-only changes. Their existing code-validation evidence remains PR #22 API #46 and ML #17 above.
+
+
+## Final acceptance commit
+
+- Main commit: `3d5c44e01ae59ad0eda513165532214a6c69538b` (pushed to `origin/main`).
+- Docker workflow run #50 (`49592718632`): SUCCESS (API and ML image builds).
+- Secret Scan workflow run #50 (`49592718372`): SUCCESS.
+- API and ML push workflows were not triggered because their path filters exclude documentation-only changes; existing PR #22 API #46 and ML #17 remain the code-validation evidence.
