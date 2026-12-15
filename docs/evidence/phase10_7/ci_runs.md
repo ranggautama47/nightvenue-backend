@@ -23,3 +23,10 @@
 | `secret-scan.yml` | PR #22 | #47 | `59b82eb` | `SUCCESS` | Gitleaks | `PASS` |
 
 The workflow results are scoped to this PR run set. They do not establish production runtime configuration or global OpenAPI implementation/spec parity (`A14` remains **UNPROVEN / DEFERRED**).
+
+## Documentation-only main release
+
+- Main commit: `890c84989b00627279961131723026f6bfb624f3`.
+- Docker workflow run #49 (`49529322722`): SUCCESS.
+- Secret Scan workflow run #49 (`49529322942`): SUCCESS.
+- API and ML push workflows were not triggered because their path filters exclude documentation-only changes. Their existing code-validation evidence remains PR #22 API #46 and ML #17 above.

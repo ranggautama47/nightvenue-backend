@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **HISTORICAL PROTOCOL (2026-11-30) — EXECUTED IN PHASE 10.6** (reopened by PM 2026-12-08; see [Phase 10.6 Benchmark Report](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/benchmark_report.md)) |
+| Status | **HISTORICAL PROTOCOL (2026-11-30) — EXECUTED IN PHASE 10.6** (reopened by PM 2026-12-08; see [Phase 10.6 Benchmark Report](./phase10_6/benchmark_report.md)) |
 | Phase | 10.5 (chat telemetry and cost/latency evidence) |
 | Artifact | C3 benchmark protocol |
 | Companion artifact | `docs/evidence/phase10_5_chat_telemetry.sql` (Evidence D queries) |

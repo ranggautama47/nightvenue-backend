@@ -1,8 +1,8 @@
 # Phase 10.6 — Dual-Provider Benchmark Report
 
 **Status:** Executed and route-log validated (`VALID=true` for Groq and Gemini)
-**Phase status:** `Phase 10.6 = ACCEPTED_WITH_DEVIATIONS` (Phase 10 overall remains `IN PROGRESS`)
-**Protocol reference:** [phase10_5_benchmark_protocol.md](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_5_benchmark_protocol.md)
+**Phase status:** `Phase 10.6 = ACCEPTED_WITH_DEVIATIONS` (historical Phase 10 overall status at report date; final status recorded 2026-12-15 is `CLOSED WITH ACCEPTED DEVIATIONS`)
+**Protocol reference:** [phase10_5_benchmark_protocol.md](../phase10_5_benchmark_protocol.md)
 
 ---
 
@@ -15,13 +15,13 @@ This report records the execution of the Phase 10.6 dual-provider benchmark (Gro
 
 ## 2. Frozen Prompt Identity and Hash
 
-- **File:** [benchmark_prompts_FROZEN_v1.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/benchmark_prompts_FROZEN_v1.json)
+- **File:** [benchmark_prompts_FROZEN_v1.json](./benchmark_prompts_FROZEN_v1.json)
 - **SHA-256:** `1013d19288cb0928b1b817e3a5c5f8c84fa592f7c3cea670b24a63de8cafcc76`
 - **Sample size:** 11 prompts (one per `ChatIntent`).
 
 ## 3. Overlap Result and External `val_v2.jsonl` Deviation
 
-- **Authoritative engine report:** [overlap_report.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/overlap_report.json)
+- **Authoritative engine report:** [overlap_report.json](./overlap_report.json)
 - **SHA-256:** `c099b8dd4be10ade5c444c6743e93d03a69ae811d68c8370dc7fd653c1b4a5bb`
 - **Result:** `NO_OVERLAP_AT_THRESHOLD`
   - `exact_count`: `0`
@@ -49,18 +49,18 @@ This report records the execution of the Phase 10.6 dual-provider benchmark (Gro
 
 - **Run ID:** `dual_129b1594a6bc`
 - **Window:** 2026-12-09 02:40:28–02:51:14 UTC
-- **Capture:** [groq/capture.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/groq/capture.json) — SHA-256: `baa55e4434e403c3955f6757e2a29a9407b953671b93b78b93da92b61b14db5e` (`complete=true`, 22 operations, all HTTP 200, all H2 `model_usage=VERIFIED`)
-- **Route logs:** [groq/routelogs.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/groq/routelogs.json) — SHA-256: `beca3152453f207c0c8fec245a35461436450a7af512b6b264068b4b034ea174` (11 rows; 0 missing fields; 0 LLM rows without tokens; 0 LLM rows with NULL context)
-- **Validation:** [groq/validated.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/groq/validated.json) — SHA-256: `cb65d5251927da2be5f6b56f979207756f65644b56961d8663ac12360534f8c65` (`valid=true`)
+- **Capture:** [groq/capture.json](./groq/capture.json) — SHA-256: `baa55e4434e403c3955f6757e2a29a9407b953671b93b78b93da92b61b14db5e` (`complete=true`, 22 operations, all HTTP 200, all H2 `model_usage=VERIFIED`)
+- **Route logs:** [groq/routelogs.json](./groq/routelogs.json) — SHA-256: `beca3152453f207c0c8fec245a35461436450a7af512b6b264068b4b034ea174` (11 rows; 0 missing fields; 0 LLM rows without tokens; 0 LLM rows with NULL context)
+- **Validation:** [groq/validated.json](./groq/validated.json) — SHA-256: `cb65d5251927da2be5f6b56f979207756f65644b56961d8663ac12360534f8c65` (`valid=true`)
 - **Owner-reported corroboration:** Groq Console reported 12 API calls (owner-reported corroboration, not a machine-generated capture field).
 
 ## 7. Gemini Capture, Route Logs, Validation, and Hashes
 
 - **Run ID:** `dual_1e97d909e54b`
 - **Window:** 2026-12-09 03:08:58–03:19:42 UTC
-- **Capture:** [gemini/capture.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/gemini/capture.json) — SHA-256: `2fc1d4bd0782354f2b947a2b5d327986948af988336dfd77285d900f50422a9a` (`complete=true`, 22 operations, all HTTP 200, all H2 `model_usage=VERIFIED`)
-- **Route logs:** [gemini/routelogs.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/gemini/routelogs.json) — SHA-256: `51014500b33ae688f2046561cfcb3e9aecea3a1d7f76ee01353a15df6c8980d7` (11 rows; 0 missing fields; 0 LLM rows without tokens; 0 LLM rows with NULL context)
-- **Validation:** [gemini/validated.json](file:///c:/Users/rangg/Documents/studikasus_hollywings/nightvenue-backend/docs/evidence/phase10_6/gemini/validated.json) — SHA-256: `c5bd24dab993cb7acbf2aa57c49db8b844c63a77b04d8218e25dd47b6cad0023` (`valid=true`)
+- **Capture:** [gemini/capture.json](./gemini/capture.json) — SHA-256: `2fc1d4bd0782354f2b947a2b5d327986948af988336dfd77285d900f50422a9a` (`complete=true`, 22 operations, all HTTP 200, all H2 `model_usage=VERIFIED`)
+- **Route logs:** [gemini/routelogs.json](./gemini/routelogs.json) — SHA-256: `51014500b33ae688f2046561cfcb3e9aecea3a1d7f76ee01353a15df6c8980d7` (11 rows; 0 missing fields; 0 LLM rows without tokens; 0 LLM rows with NULL context)
+- **Validation:** [gemini/validated.json](./gemini/validated.json) — SHA-256: `c5bd24dab993cb7acbf2aa57c49db8b844c63a77b04d8218e25dd47b6cad0023` (`valid=true`)
 - **Console check:** Gemini Console usage was not independently checked.
 
 ## 8. Context Parity

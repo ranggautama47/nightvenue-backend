@@ -29,9 +29,10 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 021 | Phase 5C VOID dan SERVE | Accepted |
 | 022 | Xendit Payment Requests v3, M3-A/V9 scope, and M4 contract notes | **Approved with binding notes** |
 | 023 | Runbook operasional: diagnostik read-only untuk payment QRIS Xendit yang belum tuntas (M5-C) | Accepted |
-| 024 | Model K untuk Chat Intent Classifier dan Validasi B2 | Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: MENUNGGU KEPUTUSAN PM. |
+| 024 | Model K untuk Chat Intent Classifier dan Validasi B2 | Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: `0.2663504950761663` (keputusan PM 2026-12-15; lihat status update di akhir ADR ini). |
 | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
 | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
+| 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
 
 ---
 
@@ -845,7 +846,7 @@ Approved commit order: M3-A only; V9 plus `PaymentSchemaMigrationTests`; then do
 ## ADR-024 — Model K untuk Chat Intent Classifier dan Validasi B2
 
 ### Status
-Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: MENUNGGU KEPUTUSAN PM.
+Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: `0.2663504950761663` (keputusan PM 2026-12-15; lihat status update di akhir ADR ini).
 
 ### Context
 Phase 10 membutuhkan classifier intent untuk 11 kelas: `OPENING_HOURS`, `VENUE_AREA`, `MENU_INFORMATION`, `BOTTLE_KEEPING`, `MINIMUM_SPEND`, `PROMOTION`, `TABLE_AVAILABILITY`, `RESERVATION`, `GENERAL_VENUE_INFORMATION`, `ADVANCED_CONVERSATION`, `OUT_OF_SCOPE`. Classifier harus dapat dilatih ulang secara deterministik, dikemas ke dalam Docker image, dan diverifikasi dengan evaluator resmi di CI (fase 10.2). Dataset pelatihan kanonik: `train_v2.jsonl` (887 records; SHA-256: `41177db35fac9331e9e0ded94cb298c21f7521d47d6db571db6fdc9b4928f3b6`). Validation set B2 untuk seleksi theta: `val_accept_b2.jsonl` (296 records; SHA-256: `b8bcd2f611f7ca6e84ad8745c288edc8b019137ec12b4c32b387ac3abd1f71ef`). Held-out evaluation set merupakan gerbang independen Fase 10.6 dan belum ada di repositori ini.
@@ -1093,10 +1094,10 @@ Acceptance boundary:
 Date: 2026-12-15
 Decision: ACCEPTED WITH DEVIATIONS
 
-This is the PM disposition for the three remaining Phase 10 overall DoD items. It is separate from, and does not replace or amend, the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block above. Phase 10 and Phase 10.7 remain `IN PROGRESS`; neither is marked `CLOSED`.
+This is the PM disposition for the three remaining Phase 10 overall DoD items. It is separate from, and does not replace or amend, the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block above. Phase 10 and Phase 10.7 are `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15.
 
 1. **Canonical theta and heldout histories — ACCEPTED WITH DEVIATIONS.** Canonical Spring theta is exactly `0.2663504950761663` (Python 3.12.9/CI), consistent with Spring BigDecimal configuration and candidate metadata. Python 3.10.6 `0.2663504950761665` remains documented as a platform-specific floating-point reproduction difference; neither value is rounded and historical B2 metrics are unchanged. The external heldout v2 freeze manifest present in the workspace records theta `0.2663504950761663`, frozen model `chat-modelk-lr-d98a37b805f0f770`, and artifact hashes. Heldout v1 remains `FAIL`, 89/100. Heldout v2 is a separate evaluation history created after the v1 failure; the previously accepted results are pooled 187/200 and routed OOS 98/100. v2 is accepted as technical evidence with a provenance deviation because its underlying artifact is external to the tracked repository. This does not establish production accuracy or a fully reproducible blind test.
-2. **BYOK frontend security — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Frontend implementation and security wording are not claimed complete, implemented, or tested. `FR-CHAT-11` and `FR-CHAT-12` remain `OPEN`. BYOK keys are transmitted to the NightVenue backend and then forwarded to the selected provider; no claim is made that the key never leaves the browser. Owner acceptance recorded in ADR-027 is the specific 2026-12-12 sign-off of the deviations recorded there; it is not frontend completion or a frontend security PASS. ADR-027 retains its formal status `PROPOSED`.
+2. **BYOK frontend security — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Frontend implementation and security wording are not claimed complete, implemented, or tested. `FR-CHAT-11` and `FR-CHAT-12` remain `OPEN`. BYOK keys are transmitted to the NightVenue backend and then forwarded to the selected provider; no claim is made that the key never leaves the browser. Owner explicitly agreed to the Phase 10 and 10.7 closure on 2026-12-15; this does not constitute frontend completion or a frontend security PASS. ADR-027 retains its formal status `PROPOSED`.
 3. **Pricing and savings — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Pricing remains `UNSET`; cost and savings remain `NOT COMPUTABLE`. No cost, savings percentage, or ROI claim is permitted or made.
 
 ## PM FINAL DISPOSITION — PHASE 10 OVERALL DEMO EVIDENCE
@@ -1111,3 +1112,14 @@ This disposition applies to the Phase 10 overall demo DoD. It is separate from t
 - A no-key video is unavailable. A complete console transcript was not created.
 - The historical BYOK video reference (`2026-12-11 14-43-49.mp4`, SHA-256 `245558326fe1104687bbf4c25014c63aedd6c333647ac11d356839bbf528696a`) remains in the records. The Stage 3A.4 audit could not locate the actual file in the searched workspace and did not reverify it.
 - These limitations are accepted as a Phase 10 overall scope deviation. They are not a technical PASS for the missing video or transcript requirements. No missing artifact is represented as available.
+
+## PM AND OWNER FINAL ACCEPTANCE — PHASE 10 AND PHASE 10.7
+Date: 2026-12-15
+Decision: Phase 10 and Phase 10.7 are CLOSED WITH ACCEPTED DEVIATIONS.
+
+PM final acceptance was granted and the Owner explicitly agreed to this final Phase 10 and Phase 10.7 acceptance on 2026-12-15. The accepted deviations are recorded above and below, including the external heldout v2 artifact provenance; incomplete demo evidence (no-key S1 response truncated to 300 characters, complete original response unverified, no-key video unavailable, complete console transcript unavailable, and historical BYOK video not located or reverified); and the Phase 10.7 BYOK pre-GO execution ratified as evidence only. These limitations are not technical PASS claims.
+
+FR-CHAT-11 and FR-CHAT-12 remain OPEN and are deferred to future frontend work. Pricing remains UNSET; costs and savings are NOT COMPUTABLE. Production prod profile/cookie behavior remains UNVERIFIED. A14 global OpenAPI parity remains UNPROVEN / DEFERRED; chat-only parity is covered by four local contract tests. ADR-027 remains formally PROPOSED.
+
+### ADR-024 status update — 2026-12-15
+Canonical Spring theta is 0.2663504950761663 (Python 3.12.9/CI), consistent with Spring BigDecimal configuration, candidate metadata, and the external heldout v2 freeze manifest. Python 3.10.6 0.2663504950761665 remains a platform-specific floating-point reproduction difference; neither value is rounded. Earlier ADR-024 decision history and values are retained above. This update does not claim the heldout artifacts are repository-contained or fully reproducible.
