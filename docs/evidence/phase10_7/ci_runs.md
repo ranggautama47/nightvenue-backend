@@ -9,4 +9,17 @@
 | `docker.yml` | PR #21 | #45 | `405c9a5` | `SUCCESS` | GHCR login skipped on PR, expected | `PASS` |
 | `secret-scan.yml` | PR #21 | #45 | `405c9a5` | `SUCCESS` | | `PASS` |
 
+## PR #22 (Final Merged Candidate)
+
+- **PR:** [#22](https://github.com/ranggautama47/nightvenue-backend/pull/22) (merged 2026-12-15)
+- **Head SHA:** `59b82eb8d0e7d132d2d5e3fe530d1419c6fe7146`
+- **Merge SHA:** `102d5f3afe4f3c89f43e60c54f995b13b45566b9`
+
+| Workflow | Trigger | Run | Commit | Result | Notes | Status |
+|---|---|---:|---|---|---|---|
+| `ci-api.yml` | PR #22 | #46 | `59b82eb` | `SUCCESS` | Compile, Tests, Package, Docker build verification | `PASS` |
+| `ci-ml.yml` | PR #22 | #17 | `59b82eb` | `SUCCESS` | Ruff, pytest, exact leakage, near-dup gate, Model K smoke, B2 reproducibility, container smoke | `PASS` |
+| `docker.yml` | PR #22 | #47 | `59b82eb` | `SUCCESS` | API & ML image builds; GHCR login skipped on PR, expected | `PASS` |
+| `secret-scan.yml` | PR #22 | #47 | `59b82eb` | `SUCCESS` | Gitleaks | `PASS` |
+
 The workflow results are scoped to this PR run set. They do not establish production runtime configuration or global OpenAPI implementation/spec parity (`A14` remains **UNPROVEN / DEFERRED**).

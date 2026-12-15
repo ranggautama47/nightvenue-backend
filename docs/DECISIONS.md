@@ -1001,7 +1001,7 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 ### 2. OpenAPI implementation
 - The specification at `api/src/main/resources/static/openapi.yaml` is a **hand-written static YAML**; the `springdoc` dependency is absent from `api/pom.xml` and `pom.xml`.
 - Frontend type-diff checks against static `openapi.yaml` do not establish backend implementation/spec parity; PRD `A14` global parity remains **UNPROVEN / DEFERRED** (four local contract tests cover chat only).
-- PM has chosen documentation correction rather than introducing `springdoc` in Phase 10.7. Permanent PRD and architecture corrections require Owner review.
+- PM has chosen documentation correction rather than introducing `springdoc` in Phase 10.7. Permanent PRD and architecture corrections were reviewed by the Owner; formal ADR-027 acceptance remains pending.
 
 ### 3. Phase 10.6 harness deviation
 - `BenchmarkH2ContextHarness.java` was not archived in tracked repository history.
@@ -1088,3 +1088,26 @@ Acceptance boundary:
 - Status of `ADR-027` remains `PROPOSED` (not `ACCEPTED`).
 - One route-log row does not prove exactly one upstream provider attempt.
 - No production-accuracy, cost, or savings claim is made.
+
+## PM FINAL DISPOSITION — PHASE 10 OVERALL REMAINING ITEMS
+Date: 2026-12-15
+Decision: ACCEPTED WITH DEVIATIONS
+
+This is the PM disposition for the three remaining Phase 10 overall DoD items. It is separate from, and does not replace or amend, the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block above. Phase 10 and Phase 10.7 remain `IN PROGRESS`; neither is marked `CLOSED`.
+
+1. **Canonical theta and heldout histories — ACCEPTED WITH DEVIATIONS.** Canonical Spring theta is exactly `0.2663504950761663` (Python 3.12.9/CI), consistent with Spring BigDecimal configuration and candidate metadata. Python 3.10.6 `0.2663504950761665` remains documented as a platform-specific floating-point reproduction difference; neither value is rounded and historical B2 metrics are unchanged. The external heldout v2 freeze manifest present in the workspace records theta `0.2663504950761663`, frozen model `chat-modelk-lr-d98a37b805f0f770`, and artifact hashes. Heldout v1 remains `FAIL`, 89/100. Heldout v2 is a separate evaluation history created after the v1 failure; the previously accepted results are pooled 187/200 and routed OOS 98/100. v2 is accepted as technical evidence with a provenance deviation because its underlying artifact is external to the tracked repository. This does not establish production accuracy or a fully reproducible blind test.
+2. **BYOK frontend security — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Frontend implementation and security wording are not claimed complete, implemented, or tested. `FR-CHAT-11` and `FR-CHAT-12` remain `OPEN`. BYOK keys are transmitted to the NightVenue backend and then forwarded to the selected provider; no claim is made that the key never leaves the browser. Owner acceptance recorded in ADR-027 is the specific 2026-12-12 sign-off of the deviations recorded there; it is not frontend completion or a frontend security PASS. ADR-027 retains its formal status `PROPOSED`.
+3. **Pricing and savings — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Pricing remains `UNSET`; cost and savings remain `NOT COMPUTABLE`. No cost, savings percentage, or ROI claim is permitted or made.
+
+## PM FINAL DISPOSITION — PHASE 10 OVERALL DEMO EVIDENCE
+Date: 2026-12-15
+Decision: ACCEPTED WITH DEVIATION
+Owner: Explicitly agreed to this Phase 10 overall demo deviation on 2026-12-15.
+
+This disposition applies to the Phase 10 overall demo DoD. It is separate from the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block and does not change Phase 10.7's recorded disposition. `ADR-027` remains `PROPOSED`.
+
+- The existing no-key API archive and route-log evidence are accepted as the available demonstration evidence. The no-key archive checksum entries verify 4/4 files; the BYOK archive entries verify 3/3 files. These checksums establish archive file integrity only.
+- The archived no-key S1 response is truncated to 300 characters; the complete original response has not been verified.
+- A no-key video is unavailable. A complete console transcript was not created.
+- The historical BYOK video reference (`2026-12-11 14-43-49.mp4`, SHA-256 `245558326fe1104687bbf4c25014c63aedd6c333647ac11d356839bbf528696a`) remains in the records. The Stage 3A.4 audit could not locate the actual file in the searched workspace and did not reverify it.
+- These limitations are accepted as a Phase 10 overall scope deviation. They are not a technical PASS for the missing video or transcript requirements. No missing artifact is represented as available.

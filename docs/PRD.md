@@ -36,7 +36,7 @@ Perubahan dari v1.0: chatbot hybrid (bukan FAQ default), Business Day kanonik, s
 | A11 | Double-tap | Berlaku: `Idempotency-Key` |
 | A12 | Webhook: sender verification + event uniqueness | Domain distinction remains (ADR-006); Midtrans signature/Status API details are provider-specific historical clauses and do not define the Xendit contract |
 | A13 | Cookie lintas domain | Berlaku (ADR-009) |
-| A14 | Drift kontrak API | UNPROVEN: OpenAPI dikelola manual di `api/src/main/resources/static/openapi.yaml` (tanpa `springdoc` di `api/pom.xml`); tipe FE yang digenerate tidak membuktikan paritas implementasi backend |
+| A14 | Drift kontrak API | UNPROVEN / DEFERRED: OpenAPI dikelola statis manual di `api/src/main/resources/static/openapi.yaml` (tanpa `springdoc` di `api/pom.xml`); tipe FE yang digenerate dan 4 chat contract tests tidak membuktikan paritas implementasi backend global (`A14` ditunda dari cakupan chat-only Phase 10.7) |
 | A15 | Terlalu banyak fase untuk satu developer | **Diubah**: Tier 1 dan Tier 2 jadi target Month-1; urutan potong ditetapkan (ADR-017) |
 | A16 | Hosting demo belum diputuskan | Berlaku: spike Phase 1 (ADR-019) |
 | A17 | Versi framework usang | Berlaku (ADR-018) |

@@ -123,7 +123,7 @@ DTO in/out (validasi)                                   JdbcTemplate
 | Paginasi | `page`, `size` (maks 100) |
 | Correlation | `X-Request-Id` masuk MDC dan respons |
 | Status | 400 validasi, 401, 403 role, 404 tidak ada / di luar venue, 409 konflik (stok, state, duplikat, shift), 422 aturan bisnis, 429 rate limit |
-| Kontrak | OpenAPI statis manual (`api/src/main/resources/static/openapi.yaml`, tanpa `springdoc`); tipe FE digenerate dari YAML statis sehingga paritas kontrak backend (`A14`) tetap UNPROVEN |
+| Kontrak | OpenAPI statis manual (`api/src/main/resources/static/openapi.yaml`, tanpa `springdoc`); tipe FE digenerate dari YAML statis dan 4 chat contract tests tidak membuktikan paritas global, sehingga paritas kontrak backend (`A14`) tetap UNPROVEN dan DEFERRED dari cakupan chat-only Phase 10.7 |
 
 **Permukaan API (indikatif, kontrak final = OpenAPI).** Semua path aplikasi diawali `/api/v1`; FastAPI internal memakai `/ml/*`.
 
