@@ -1038,7 +1038,8 @@ Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapa
 - Video: `2026-12-11 14-43-49.mp4`, SHA-256 `245558326fe1104687bbf4c25014c63aedd6c333647ac11d356839bbf528696a`, stored outside the repository, terminal-only. Owner watched the full video and confirmed no key is visible.
 - Owner sign-off (verbatim, 2026-12-12): "Saya (Rangga, Owner) sudah membaca ADR-027 dan menerima deviasi yang tercatat di dalamnya, 2026-12-12."
 
-### Deviations awaiting PM acceptance
+### Historical deviations submitted for PM acceptance (resolved 2026-12-14)
+Status akhir tiap deviasi dicatat pada blok `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` di bawah.
 - Runtime prod profile/cookie: `UNVERIFIED` (hosting undecided per ADR-019).
 - `A14` global: `DEFERRED` (chat-only parity proven; global parity separate scope).
 - BYOK executed before written PM GO (ratified as evidence only).
