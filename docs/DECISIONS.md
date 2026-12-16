@@ -33,6 +33,7 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
 | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
 | 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
+| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED** |
 
 ---
 
@@ -1123,3 +1124,86 @@ FR-CHAT-11 and FR-CHAT-12 remain OPEN and are deferred to future frontend work. 
 
 ### ADR-024 status update — 2026-12-15
 Canonical Spring theta is 0.2663504950761663 (Python 3.12.9/CI), consistent with Spring BigDecimal configuration, candidate metadata, and the external heldout v2 freeze manifest. Python 3.10.6 0.2663504950761665 remains a platform-specific floating-point reproduction difference; neither value is rounded. Earlier ADR-024 decision history and values are retained above. This update does not claim the heldout artifacts are repository-contained or fully reproducible.
+
+---
+
+## ADR-028 — Phase 12 Chat UX & Domain Conversation
+
+**Status:** `PROPOSED` (documentation proposal only; no implementation is authorized)
+**Date:** 2026-12-16
+**Related:** ADR-011, ADR-012, ADR-013, ADR-016, ADR-024, ADR-025, ADR-026, ADR-027, `docs/PHASES.md`, `docs/PRD.md`
+
+### 1. Context
+Phase 10 introduced hybrid chat: Model K classification in FastAPI, Spring Boot as routing authority, local PostgreSQL-backed answers, optional BYOK LLM escalation, and deterministic Spring fallback. The current local path answers nine local intents but does not support entity-specific area/category answers or bounded one-turn conversational continuity. A local FAQ implementation already exists for selected intents; the remaining FAQ gap is its absence from the BYOK LLM context. Phase 11 is `NOT STARTED` and is the default implementation gate for Phase 12. Phase 10 remains `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15; its history, accepted deviations, pricing `UNSET`, `FR-CHAT-11/12` OPEN, and ADR-027 status are not changed by this ADR.
+
+### 2. Goals and scope
+The goal is to improve the NightVenue customer chatbot, prioritizing the path without an external API key. The proposed scope consists of exactly three sequential PRs (PR1, PR2, PR3 below). Everything in this ADR is a proposal pending Owner/PM decision; no section is an accepted decision. This documentation change does not authorize implementation of any PR.
+
+### 3. Proposed architectural decisions
+- Preserve Model K, canonical theta `0.2663504950761663`, the FastAPI classification contract, and Spring Boot as the system of record and routing authority.
+- Add deterministic whole-token/whole-phrase matching for active venue area names and active product category names. Area is a distinct, non-blank `venue_tables.area` value belonging to active tables, not an independent database entity.
+- `VIP` must never match `VVIP`, and `VVIP` must never match `VIP`. Multi-word names such as `Main Floor` must be supported.
+- A unique match returns only the corresponding database-backed answer; an ambiguous match requests clarification; no match preserves safe existing behavior.
+- `lastIntent` is proposed as an untrusted client hint. Only valid local `ChatIntent` values may be considered; invalid and non-local values are ignored. There is no persistent conversation memory.
+- Preserve the existing local FAQ implementation. Add retrieval of all active FAQs for the target venue to `LlmContextBuilder` for BYOK context only, in deterministic order; no semantic relevance algorithm is proposed.
+- Reorder BYOK context to venue profile, address and opening hours, active promotions, active FAQs, active tables, active products. The current code places tables and products before promotions; the reorder is intentional.
+- Replace `break` with skip-and-continue truncation while preserving the configured 4,000-code-point budget.
+All of the above remain proposals until the approval gates in section 12 are met.
+
+### 4. PR1–PR3
+| PR | Proposed branch | Proposed scope |
+|----|-----------------|----------------|
+| PR1 | `feature/phase12-chat-area-category` | Pass the customer message into local answer handling; active area/category matching with token/phrase boundaries; VIP/VVIP distinction; multi-word names; unique match only; clarification on ambiguity; safe no-match behavior; VVIP inserted explicitly in tests; D1 recorded as unresolved. |
+| PR2 | `feature/phase12-chat-context-ux` | Deterministic clarification; proposed optional `quickReplies` and `lastIntent`; safe validation of client-supplied intent; bounded one-turn context; static OpenAPI update only after the API design is approved; D2–D5 unresolved; BR-24 not weakened. |
+| PR3 | `feature/phase12-chat-llm-context` | Preserve local FAQ behavior; retrieve all active FAQs for the target venue in deterministic order for BYOK context; explicit context reorder; preserve 4,000-code-point budget; skip-and-continue truncation; update context tests. This PR improves BYOK context only, not the no-key path. |
+
+### 5. API compatibility considerations
+Current contract: `POST /api/v1/chat` uses `ChatRequest` (`venueId`, `message`, both required) and `ChatResponse` (`answer`, `route`, `intent`, `confidence`, `modelVersion`), documented in the hand-written static `api/src/main/resources/static/openapi.yaml`. The existing `ChatOpenApiContractTests` treats every Java record component of `ChatRequest` as required, so an explicit design/test decision is required before an optional `lastIntent` can be implemented; this issue is not fixed by this ADR.
+
+Proposed API candidates, none approved: `venueId` and `message` remain required; `lastIntent` is optional and validated; `quickReplies` is a non-null array, empty when no suggestions apply; `effectiveIntent` is a candidate only until D5 is approved. `intent` continues to mean the original Model K classifier prediction. The meaning of `chat_route_logs.intent` is unchanged and no database migration is proposed. Serialization semantics for `effectiveIntent` remain an open decision under D5.
+
+### 6. BR-24/OOS safety
+BR-24 is not amended by this ADR. `OUT_OF_SCOPE` never calls an LLM, and no LLM call is allowed for any context-resolution exception. D3 remains unresolved: Option A permits only qualifying low-confidence `OUT_OF_SCOPE` continuations to resolve locally with all safety conditions and an explicit narrow BR-24 amendment; Option B never overrides any `OUT_OF_SCOPE` prediction. Any future narrow BR-24 amendment requires explicit approval, and its tests must be written and executed before merge, not before implementation.
+
+### 7. Privacy and telemetry
+Do not persist user messages, API keys, or raw conversation context. No database migration is proposed. Persistence of effective intent is not proposed without a separate approval. If effective intent is not persisted separately, that limitation must be documented rather than implied to be covered by `chat_route_logs.intent`.
+
+### 8. Baseline evaluation
+A separate 30–50 customer-question set must be created and frozen before PR1. It is separate from Model K heldout data and must not be used to tune Model K, classifier training, or theta. Minimum fields: input message, venue fixture, expected intent, expected area/category where applicable, expected factual result, and expected clarification behavior. Failure categories: wrong intent; wrong area/category; missing FAQ information; missing clarification; unsupported or invented factual answer. Creator, labeler, freezer, evaluator, and acceptance owner are `PENDING PM` (D8). No accuracy percentage, savings figure, or evaluation result is asserted before an actual evaluation.
+
+### 9. Explicit exclusions
+- Model K retraining or threshold changes.
+- Changes to FastAPI, `ml-service`, or the classifier contract.
+- NER, Transformer, PAX, DAY_TIME, or additional ML models.
+- Employee/internal inventory chat.
+- Semantic cache.
+- Ollama or local LLM hosting.
+- Database schema changes and Flyway migrations.
+- Order, payment, and authentication changes.
+- Persistent multi-turn conversation memory.
+
+### 10. D1–D8 decision register
+| ID | Decision | Status |
+|----|----------|--------|
+| D1 | Inactive-category retrieval fix: include in PR1 or separate approved bug-fix PR | PENDING PM |
+| D2 | Optional `lastIntent` contract and contract-test redesign | PENDING PM |
+| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | PENDING PM |
+| D4 | Explicit continuation evidence and token threshold N; no numeric N without baseline evidence | PENDING PM |
+| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | PENDING PM |
+| D6 | Phase numbering and deferred-feature heading | PENDING PM |
+| D7 | Phase 12 writer/reviewer assignment; author ≠ reviewer | PENDING PM |
+| D8 | Baseline question-set ownership and evaluation | PENDING PM |
+
+Recommendations, if recorded elsewhere, are proposals and must not be presented as approved decisions.
+
+### 11. Consequences and limitations
+PR1 and PR2 are intended to improve the no-key customer experience; PR3 affects only optional BYOK context. No production accuracy, cost-saving, or hallucination-free guarantee is implied. Baseline and post-change evaluation must use the same frozen question set. Backward compatibility for existing clients is required; missing optional fields must behave as before. Implementation remains inside the current Spring Boot/PostgreSQL architecture.
+
+### 12. Approval gates
+1. Phase 11 completion and acceptance by default.
+2. ADR-028 acceptance.
+3. D1–D8 decisions resolved and recorded.
+4. A frozen customer-question baseline.
+5. Explicit PM/Owner GO for each PR.
+6. Independent reviewer assignment; author ≠ reviewer.
+Documentation proposal approval does not equal implementation approval.

@@ -20,11 +20,12 @@ Setiap fase: satu atau lebih PR; penulis ≠ reviewer; test hijau; output test d
 | 7    | Bottle keeping                             |  1   | Kritis     | IN PROGRESS — pending owner full regression |
 
 | 8 | Cashier shift | 1 | Kritis | IN PROGRESS — implementation and targeted tests completed; full regression and PR approval pending |
-| 9 | ML forecasting | 2 | Kritis (evaluasi) | NOT STARTED |
+| 9 | ML forecasting | 2 | Kritis (evaluasi) | IN PROGRESS — implementation merged to main; remote CI and final PM acceptance unverified |
 | 10 | Hybrid chat | 2 | Kritis (privasi key) | CLOSED WITH ACCEPTED DEVIATIONS |
 | 11 | Bukti, hardening, README | — | PM + Owner | NOT STARTED |
+| 12 | Chat UX & Domain Conversation | 2 | Kritis | PROPOSED — NOT STARTED |
 
-Status di atas merujuk checklist tiap fase; status Fase 8 dan Fase 9 mengikuti baris tabel dan tidak diubah oleh pembaruan ini. Fase 10 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATIONS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM; sub-fase 10.3 merged ke `main` lewat PR #17 (merge `6814c01`); sub-fase 10.4 merged lewat PR #18 (merge `66f3347`); sub-fase 10.5 merged lewat PR #19 (merge `0cd5b7c8`). Heldout v1 10.6-B dievaluasi sekali dan gagal routed OOS recall 89/100; remediation training/validation sudah selesai, sedangkan heldout v2 sudah dibuat dan dievaluasi satu kali di luar repositori (PASS_TEKNIS_WITH_DEVIATIONS). Sub-fase 10.6 berstatus ACCEPTED_WITH_DEVIATIONS; sub-fase 10.7 ditutup dengan ACCEPTED WITH DEVIATIONS. Fase 11: NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
+Status di atas merujuk checklist tiap fase. Status Fase 8 tidak diubah oleh pembaruan ini. Ringkasan Fase 9 direkonsiliasi pada 2026-12-16 dengan bagian detail: status `IN PROGRESS` dipertahankan, sedangkan remote CI verification dan final PM acceptance tetap `UNVERIFIED`. Fase 10 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATIONS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM; sub-fase 10.3 merged ke `main` lewat PR #17 (merge `6814c01`); sub-fase 10.4 merged lewat PR #18 (merge `66f3347`); sub-fase 10.5 merged lewat PR #19 (merge `0cd5b7c8`). Heldout v1 10.6-B dievaluasi sekali dan gagal routed OOS recall 89/100; remediation training/validation sudah selesai, sedangkan heldout v2 sudah dibuat dan dievaluasi satu kali di luar repositori (PASS_TEKNIS_WITH_DEVIATIONS). Sub-fase 10.6 berstatus ACCEPTED_WITH_DEVIATIONS; sub-fase 10.7 ditutup dengan ACCEPTED WITH DEVIATIONS. Fase 11: NOT STARTED. Fase 12: PROPOSED — NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
 
 Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase 6–8; M4 = Fase 9–11.
 
@@ -203,7 +204,7 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 - [x] Reviewer tidak boleh pemilik shift (403) - Evidence: `ShiftService.reviewShift` (enforces caller != cashier_id); `ShiftReviewIntegrationTests.shiftOwnerCannotReviewTheirOwnShift`, `ShiftReviewIntegrationTests.adminCannotReviewOwnShift`, `ShiftConcurrencyIntegrationTests.s6_ownerManagerSelfReviewVsOtherManager`; database constraint `ck_cashier_shifts_reviewed_by_not_owner`.
 - [x] `expected_cash` dari `payments.shift_id`; variance dihitung; catatan wajib bila ≠ 0 - Evidence: `ShiftRepository.sumPaidCash`; `ShiftService.submitShift`; `ShiftService.reviewShift`; `ShiftSubmitIntegrationTests.submitsExpectedCashAndWritesAudit`, `ShiftSubmitIntegrationTests.sumsOnlyCashPaidOnThisShiftAndSupportsAllVarianceSigns`, `ShiftReviewIntegrationTests.reconcilesManagerReviewByCalculatingPaidCashAfterLock`, `ShiftReviewIntegrationTests.nonzeroVarianceRequiresReviewNote`.
 - [x] Job cutoff memaksa `MANAGER_REVIEW` + audit - Note: implemented in Phase 6 as `ShiftRepository.markStaleShiftForReview` (`ShiftRepository.java:48-58`, conditional update `OPEN` → `MANAGER_REVIEW` with `forced_review_at`); `ShiftIntegrationTests.staleOpenMovesToManagerReview_withForcedReviewAudit_thenOpensAtomically`, `staleShiftInAnotherVenueResolvedAgainstItsOwnVenue`, `staleShiftOfAnotherVenueFlipsByItsOwnVenueThenNewShiftOpens`); this is a service method, not a scheduled job; Phase 8 retains submit/review/variance/RECONCILED. Phase 8 independent scheduled cutoff implemented: `ShiftCutoffService`, `ShiftCutoffScheduler`, `ShiftCutoffSchedulingConfiguration`; flag `nightvenue.shift.cutoff.enabled`; evidence: `ShiftCutoffIntegrationTests`, `ShiftCutoffSchedulingConfigurationTests`, `ShiftConcurrencyIntegrationTests.s4_submitVsRunCutoffOnStaleShift`, `ShiftConcurrencyIntegrationTests.s5_runCutoffVsOpenShift`, `ShiftConcurrencyIntegrationTests.s8_parallelRunCutoffThreeStaleShifts`.
-- [ ] Migrasi menambah `payments.shift_id` dengan aman terhadap data yang ada - Note: implemented in Phase 6 (evidence: V8 migration adds `shift_id BIGINT REFERENCES cashier_shifts(id) ON DELETE RESTRICT` at `V8__payment_and_shift_foundation.sql:25`, with constraint `ck_payments_shift_method` enforcing `shift_id` for CASH and NULL for others at `:47-48`); Phase 8 retains submit/review/variance/RECONCILED.
+- [x] Migrasi menambah `payments.shift_id` dengan aman terhadap data yang ada - Note: delivered in Phase 6, not newly implemented in Phase 8. Evidence: `V8__payment_and_shift_foundation.sql:25` creates `payments` with `shift_id BIGINT REFERENCES cashier_shifts(id) ON DELETE RESTRICT`, and `:46-49` defines `ck_payments_shift_method` (CASH requires `shift_id`, non-CASH requires NULL). Karena V8 membuat tabel `payments` dalam migrasi yang sama, tidak ada dataset `payments` sebelumnya yang perlu di-backfill; klausul keamanan terhadap data lama terpenuhi oleh konstruksi skema, bukan oleh ALTER. Referensi pendukung: `ShiftRepository.sumPaidCash` (`ShiftRepository.java:42-45`) dan uji submit/review/variance yang dikutip di atas. Phase 8 retains submit/review/variance/RECONCILED.
 
 ### Fase 9 — ML forecasting (Tier 2)
 
@@ -216,7 +217,7 @@ Regression evidence measured at baseline `ec3cd9e` on 2026-11-13 (owner-verified
 - [ ] Timeout 10 dtk; kegagalan ML → 503 untuk fitur ini saja — NOT VERIFIED: `MlClient` configures 10,000 ms connect/read timeouts, but its read timeout only bounds waiting for response headers, not the full response body. Forecast failure tests assert 503 and no forecast persistence, but do not call an unrelated feature after an ML failure.
 - [x] Token internal; port ML tidak dipublikasikan
 
-Status Phase 9: IN PROGRESS — implementation committed through 9e; documentation (9d) and local regression verification complete; remote push, GitHub Actions verification, and final PM acceptance pending.
+Status Phase 9: IN PROGRESS — implementation committed through 9e; documentation (9d) and local regression verification complete. Remote branch `feature/phase9-ml-forecasting` exists on origin and its commits are ancestors of `main`. Remote CI verification and final PM acceptance are not recorded in repository evidence; both remain UNVERIFIED.
 
 **Bukti implementasi dan tes terarah** (hash commit diverifikasi Owner):
 
@@ -229,7 +230,7 @@ Status Phase 9: IN PROGRESS — implementation committed through 9e; documentati
 - 9c-3c Round A — `6bbae68`; `ForecastIntegrationTests`: 13; run terarah gabungan: 34 tes, BUILD SUCCESS.
 - 9c-3c Round B — `caac2e4`; 11 tes dalam 6 kelas, BUILD SUCCESS.
 
-Verifikasi lokal (Owner): Maven 784 tes, 0 gagal, 0 error, 1 skip (`XenditSmokeTest`, opt-in dengan `-Dxendit.smoke=true` dan `XENDIT_SECRET_KEY` non-blank); Ruff lulus; pytest 27 passed. Tidak ada perubahan pada `ml-service` setelah `0d5a573`. Branch belum di-push; GitHub Actions belum diverifikasi.
+Verifikasi lokal (Owner): Maven 784 tes, 0 gagal, 0 error, 1 skip (`XenditSmokeTest`, opt-in dengan `-Dxendit.smoke=true` dan `XENDIT_SECRET_KEY` non-blank); Ruff lulus; pytest 27 passed. Tidak ada perubahan pada `ml-service` setelah `0d5a573`. Remote branch `feature/phase9-ml-forecasting` tersedia di origin; seluruh commit implementasi 9a–9e (`270461d`, `88d7f55`, `0225286`, `d5735c9`, `f5c615e`, `72a4fe1`, `6bbae68`, `caac2e4`, `0d5a573`) tercapai dari `main` (`git merge-base --is-ancestor` TRUE untuk kesembilannya) dan branch remote tidak memiliki commit di luar `main`. Bukti GitHub Actions dan penerimaan akhir PM tidak ditemukan di repositori; status keduanya UNVERIFIED.
 
 **Evidence C** (`ml-service/reports/evidence_c_forecast_evaluation.md`): evaluasi offline pada data sintetis; seed `20260101`, 126 hari mulai `2026-01-01`. Horizon 7 hari; training hari 1–84, validation 85–105, held-out 106–126; origin validation 84, 91, 98 dan held-out 105, 112, 119. Angka MAE di bawah adalah mean daily MAE Regression / Baseline / Selected:
 
@@ -385,9 +386,86 @@ Fase 10 dan sub-fase 10.7 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATION
 - [ ] Deploy publik + health check pasca-deploy
 - [ ] Audit lintas-berkas akhir; narasi README oleh Owner + PM, agent menyuplai bukti
 
+### Fase 12 — Chat UX & Domain Conversation (Tier 2)
+
+**Status: PROPOSED — NOT STARTED (2026-12-16).**
+
+Ini adalah usulan scope, bukan pekerjaan yang diotorisasi. ADR-028 tetap `PROPOSED`.
+Phase 11 (`NOT STARTED`) adalah gerbang implementasi default. Setiap PR memerlukan
+otorisasi implementasi eksplisit dari PM/Owner. D1–D8 tetap `PENDING PM`.
+Perubahan dokumentasi ini tidak mengotorisasi implementasi PR1, PR2, atau PR3.
+
+**Tujuan**: meningkatkan chatbot pelanggan NightVenue dengan memprioritaskan jalur tanpa
+API key eksternal. Phase 10 tetap `CLOSED WITH ACCEPTED DEVIATIONS` per 2026-12-15;
+riwayat dan deviasinya tidak diubah oleh fase ini.
+
+**FR pendamping (usulan, belum disetujui; PRD tidak diubah oleh dokumen ini)**: FR-CHAT-13..16.
+
+**Prasyarat implementasi**
+1. Phase 11 selesai dan diterima (default).
+2. ADR-028 diterima.
+3. D1–D8 diputuskan dan dicatat.
+4. Set baseline 30–50 pertanyaan pelanggan dibekukan sebelum PR1.
+5. Otorisasi PM/Owner eksplisit per PR.
+6. Reviewer independen ditunjuk; penulis ≠ reviewer.
+
+**Baseline evaluasi (D8 — PENDING PM)**
+Buat dan bekukan set 30–50 pertanyaan pelanggan yang terpisah dari heldout Model K.
+Set ini tidak boleh dipakai untuk tuning Model K, training classifier, atau theta.
+Field minimal: input message, venue fixture, expected intent, expected area/category
+(bila ada), expected factual result, expected clarification behavior.
+Kategori kegagalan: wrong intent; wrong area/category; missing FAQ information;
+missing clarification; unsupported atau invented factual answer.
+Pembuat, pelabel, pembeku, evaluator, dan pemilik penerimaan tetap `PENDING PM` (D8).
+Jangan mengklaim hasil pengukuran, persentase akurasi, atau angka penghematan sebelum
+evaluasi benar-benar dijalankan.
+
+**PR1 — Domain Area & Category Matching** (usulan)
+Branch: `feature/phase12-chat-area-category`
+- Teruskan pesan pelanggan ke penanganan jawaban lokal; definisi normalisasi harus dibekukan sebelum uji ditulis.
+- Cocokkan nama area aktif dan nama kategori produk aktif dengan batas token/frasa utuh.
+- Area adalah nilai `venue_tables.area` distinct dan non-blank pada meja aktif; bukan entitas database independen.
+- Dukung satu kata dan multi-kata (`VIP`, `VVIP`, `Main Floor`). `VIP` tidak boleh mencocokkan `VVIP`, dan sebaliknya.
+- Satu kecocokan unik hanya mengembalikan data database yang bersesuaian.
+- Kecocokan ambigu meminta klarifikasi; tanpa kecocokan mempertahankan perilaku lokal yang aman.
+- Uji harus menyisipkan data VVIP secara eksplisit; seed demo tidak diasumsikan memuat VVIP.
+- D1: inspeksi kode menemukan `ChatRepository.findActiveProductsWithCategory(...)` memfilter `p.is_active` tetapi tidak `c.is_active`, sementara `product_categories.is_active` tersedia. Dua resolusi: (A) sertakan koreksi predicate `c.is_active = true` minimal di PR1; (B) buat PR bug-fix terpisah yang disetujui. D1 `PENDING PM`; pengecualian kategori nonaktif belum menjadi requirement PR1 yang disetujui.
+- Tidak ada perubahan Model K, FastAPI, skema database, atau Flyway.
+
+**PR2 — Clarification, Quick Replies & One-Turn Context** (usulan)
+Branch: `feature/phase12-chat-context-ux`
+- Klarifikasi deterministik; `quickReplies` adalah list non-null pada respons; nilainya kosong (`[]`) bila tidak ada saran (usulan, belum disetujui PM); `lastIntent` sebagai field request opsional yang diusulkan; validasi intent yang dikirim klien; konteks satu giliran yang terbatas; pembaruan OpenAPI statis setelah desain API disetujui.
+- D2: contract test saat ini memperlakukan setiap record component sebagai required, sehingga diperlukan keputusan desain/test sebelum `lastIntent` opsional dapat diimplementasikan.
+- D3: OOS Option A (hanya kelanjutan OOS confidence rendah yang memenuhi seluruh syarat keamanan dapat diselesaikan secara lokal dengan amandemen BR-24 sempit yang eksplisit) atau Option B (tidak pernah mengganti prediksi OOS). Tidak ada panggilan LLM untuk pengecualian resolusi konteks apa pun.
+- D4: bukti kelanjutan eksplisit dan threshold token N. N belum dipilih; harus berasal dari baseline yang dibekukan. Contoh follow-up: "kalau yang VIP?", "enam orang", "sabtu gimana?". Dua contoh terakhir tidak memuat kecocokan entitas area/kategori; PAX dan DAY_TIME berada di luar scope dan tidak boleh ditambahkan diam-diam.
+- D5: `effectiveIntent` masih kandidat; `intent` tetap prediksi classifier awal; makna `chat_route_logs.intent` tidak berubah; persistensi effective intent tidak diusulkan tanpa persetujuan terpisah; semantik serialisasi masih harus diputuskan.
+- BR-24 tidak dilemahkan. Bila amandemen sempit di masa depan disetujui, uji untuk amandemen itu harus ditulis dan dijalankan sebelum merge, bukan sebelum implementasi.
+
+**PR3 — BYOK LLM Context Improvement** (usulan)
+Branch: `feature/phase12-chat-llm-context`
+- Pertahankan perilaku FAQ lokal yang ada; ambil semua FAQ aktif milik venue target untuk konteks LLM dengan urutan deterministik; jangan menambahkan algoritma relevansi semantik.
+- Urutan prioritas yang diusulkan: venue profile; alamat dan jam buka; promo aktif; FAQ aktif; meja aktif; produk aktif. Kode saat ini menempatkan meja dan produk sebelum promo; reorder ini disengaja dan terdokumentasi.
+- Pertahankan budget 4.000 code point yang terkonfigurasi. Usulan: skip-and-continue, bukan berhenti pada item pertama yang tidak muat. Perbarui uji konteks yang ada.
+- PR ini hanya meningkatkan konteks BYOK; dengan sendirinya tidak meningkatkan jalur jawaban tanpa key.
+
+**Register keputusan Phase 12 (semua PENDING PM)**
+
+| ID | Keputusan | Status |
+|----|-----------|--------|
+| D1 | Koreksi retrieval kategori nonaktif: PR1 atau PR bug-fix terpisah | PENDING PM |
+| D2 | `lastIntent` opsional dan desain ulang contract test | PENDING PM |
+| D3 | Kebijakan OOS: Option A atau Option B | PENDING PM |
+| D4 | Bukti kelanjutan dan threshold token N | PENDING PM |
+| D5 | `effectiveIntent` dan semantik serialisasi | PENDING PM |
+| D6 | Penomoran fase dan heading fitur ditunda | PENDING PM |
+| D7 | Penulis/reviewer Phase 12 | PENDING PM |
+| D8 | Kepemilikan dan evaluasi set baseline | PENDING PM |
+
+Rekomendasi boleh dicatat sebagai usulan, bukan keputusan yang disetujui.
+
 ---
 
-## 3. Ditunda (Fase 12+, butuh persetujuan PM)
+## 3. Fitur Ditunda (di luar scope fase aktif; memerlukan persetujuan PM)
 
 Reservasi, recipe versioning, last call, void anomaly, reaktivasi botol email, simulasi what-if, loyalty, transfer stok, password recovery, refund, laporan penjualan, split per item, VOID per item, re-issue QR token.
 
@@ -397,6 +475,7 @@ Reservasi, recipe versioning, last call, void anomaly, reaktivasi botol email, s
 
 1. Tier 1 **tidak pernah** dipotong.
 2. Potong Tier 2 dari belakang: Fase 10 sebelum Fase 9.
+   Usulan perubahan (PENDING PM, D6): Fase 12 dipotong sebelum Fase 9. Usulan ini belum berlaku sampai D6 diputuskan PM; status Fase 10 tetap `CLOSED WITH ACCEPTED DEVIATIONS`.
 3. Bukti A dan B tidak boleh dilewati.
 4. Bila ragu, potong fitur, bukan test.
 
