@@ -1,6 +1,7 @@
 package com.nightvenue.api.chat;
 
 import com.nightvenue.api.businessday.BusinessDateService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -22,6 +23,15 @@ import java.util.Optional;
 @Service
 public class ChatAnswerService {
 
+    /** Picks one wording variant for a given seed; must be deterministic. */
+    @FunctionalInterface
+    interface VariantSelector {
+        int select(String seed, int variants);
+    }
+
+    private static final VariantSelector DETERMINISTIC_VARIANT =
+            (seed, variants) -> Math.floorMod(seed.hashCode(), variants);
+
     private static final String NO_DATA = "Informasi ini belum tersedia untuk venue ini saat ini.";
     private static final int MAX_ITEMS_PER_CATEGORY = 5;
     private static final int MAX_ITEMS_TOTAL = 30;
@@ -29,13 +39,23 @@ public class ChatAnswerService {
     private final ChatRepository chatRepository;
     private final ChatVenueTimeRepository venueTimeRepository;
     private final BusinessDateService businessDateService;
+    private final VariantSelector variantSelector;
 
+    @Autowired
     public ChatAnswerService(ChatRepository chatRepository,
                              ChatVenueTimeRepository venueTimeRepository,
                              BusinessDateService businessDateService) {
+        this(chatRepository, venueTimeRepository, businessDateService, DETERMINISTIC_VARIANT);
+    }
+
+    ChatAnswerService(ChatRepository chatRepository,
+                      ChatVenueTimeRepository venueTimeRepository,
+                      BusinessDateService businessDateService,
+                      VariantSelector variantSelector) {
         this.chatRepository = chatRepository;
         this.venueTimeRepository = venueTimeRepository;
         this.businessDateService = businessDateService;
+        this.variantSelector = variantSelector;
     }
 
     // -------------------------------------------------------------------------
@@ -43,13 +63,17 @@ public class ChatAnswerService {
     // -------------------------------------------------------------------------
 
     public String answerLocal(long venueId, PublicVenueProfile venue, ChatIntent intent) {
+        return answerLocal(venueId, venue, intent, "");
+    }
+
+    public String answerLocal(long venueId, PublicVenueProfile venue, ChatIntent intent, String message) {
         if (intent == null || !intent.isLocal()) {
             throw new IllegalArgumentException("Intent is not local: " + intent);
         }
         return switch (intent) {
             case OPENING_HOURS       -> buildOpeningHours(venue);
             case VENUE_AREA          -> buildVenueArea(venueId, venue);
-            case MINIMUM_SPEND       -> buildMinimumSpend(venueId, venue);
+            case MINIMUM_SPEND       -> buildMinimumSpend(venueId, venue, message);
             case MENU_INFORMATION    -> buildMenu(venueId, venue);
             case PROMOTION           -> buildPromotion(venueId, venue);
             case TABLE_AVAILABILITY  -> buildTableAvailability(venueId, venue);
@@ -61,13 +85,17 @@ public class ChatAnswerService {
     }
 
     public String answerFallback(long venueId, PublicVenueProfile venue, ChatFallbackCategory category) {
+        return answerFallback(venueId, venue, category, "");
+    }
+
+    public String answerFallback(long venueId, PublicVenueProfile venue, ChatFallbackCategory category, String message) {
         if (category == null) {
             throw new IllegalArgumentException("Category must not be null");
         }
         return switch (category) {
             case OPENING_HOURS        -> buildOpeningHours(venue);
             case VENUE_ADDRESS        -> buildVenueAddress(venue);
-            case MINIMUM_SPEND        -> buildMinimumSpend(venueId, venue);
+            case MINIMUM_SPEND        -> buildMinimumSpend(venueId, venue, message);
             case VENUE_AREA           -> buildVenueArea(venueId, venue);
             case BOTTLE_KEEPING_POLICY -> buildFaq(venueId, venue, ChatIntent.BOTTLE_KEEPING);
         };
@@ -113,10 +141,23 @@ public class ChatAnswerService {
         return "Area yang tersedia di " + venueName(venue) + ": " + String.join(", ", areas) + ".";
     }
 
-    private String buildMinimumSpend(long venueId, PublicVenueProfile venue) {
+    private String buildMinimumSpend(long venueId, PublicVenueProfile venue, String message) {
         List<PublicTableInfo> tables = chatRepository.findActivePublicTables(venueId);
         if (tables.isEmpty()) return NO_DATA;
 
+        if (message != null && !message.isBlank()) {
+            ChatAreaMatcher.Match match = ChatAreaMatcher.match(message, tables);
+            if (match instanceof ChatAreaMatcher.Matched matched) {
+                return renderAreaMinimumSpend(venueId, message, matched.area());
+            }
+            if (match instanceof ChatAreaMatcher.Ambiguous ambiguous) {
+                return clarification(ambiguous.displayNames());
+            }
+        }
+        return buildVenueWideMinimumSpend(tables, venue);
+    }
+
+    private String buildVenueWideMinimumSpend(List<PublicTableInfo> tables, PublicVenueProfile venue) {
         // group by area, first-seen order
         Map<String, long[]> areaMinMax = new LinkedHashMap<>();
         for (PublicTableInfo t : tables) {
@@ -146,6 +187,54 @@ public class ChatAnswerService {
         }
         sb.append(".");
         return sb.toString();
+    }
+
+    private String renderAreaMinimumSpend(long venueId, String message, ChatAreaMatcher.AreaFacts area) {
+        List<String> variants = areaMinimumSpendVariants(area);
+        String seed = venueId + "|" + ChatAreaMatcher.normalize(message) + "|"
+                + ChatAreaMatcher.normalize(area.displayName()) + "|"
+                + area.hasZeroMinimumSpend() + "|" + area.minPositiveSpend() + "|" + area.maxPositiveSpend();
+        int index = Math.floorMod(variantSelector.select(seed, variants.size()), variants.size());
+        return variants.get(index);
+    }
+
+    private List<String> areaMinimumSpendVariants(ChatAreaMatcher.AreaFacts area) {
+        String name = area.displayName();
+        if (area.allValuesZero()) {
+            return List.of(
+                "Area " + name + " tidak menerapkan minimum spend.",
+                "Untuk area " + name + ", tidak ada minimum spend yang berlaku.",
+                "Di area " + name + " tidak berlaku minimum spend.");
+        }
+        if (area.hasZeroMinimumSpend()) {
+            String amount = area.positiveValuesIdentical()
+                    ? formatRupiah(area.minPositiveSpend())
+                    : "berkisar " + formatRupiah(area.minPositiveSpend())
+                            + " sampai " + formatRupiah(area.maxPositiveSpend());
+            return List.of(
+                "Sebagian meja di area " + name + " tidak memiliki minimum spend."
+                        + " Untuk meja yang menerapkan minimum spend, nilainya " + amount + ".",
+                "Di area " + name + " ada meja tanpa minimum spend, sementara meja yang lain"
+                        + " memiliki minimum spend " + amount + ".",
+                "Tidak semua meja di area " + name + " punya minimum spend. Yang punya, nilainya " + amount + ".");
+        }
+        if (area.positiveValuesIdentical()) {
+            String amount = formatRupiah(area.minPositiveSpend());
+            return List.of(
+                "Minimum spend area " + name + " " + amount + ".",
+                "Untuk area " + name + ", minimum spend-nya " + amount + ".",
+                "Area " + name + " memiliki minimum spend " + amount + ".");
+        }
+        String range = formatRupiah(area.minPositiveSpend()) + " sampai " + formatRupiah(area.maxPositiveSpend());
+        return List.of(
+            "Minimum spend area " + name + " berkisar " + range + ".",
+            "Untuk area " + name + ", minimum spend berada di rentang " + range + ".",
+            "Area " + name + " punya minimum spend yang berbeda-beda, dari " + range + ".");
+    }
+
+    private String clarification(List<String> displayNames) {
+        return "Saya menemukan beberapa area yang cocok: " + String.join(", ", displayNames)
+                + ". Area mana yang Anda maksud?";
     }
 
     private String buildMenu(long venueId, PublicVenueProfile venue) {

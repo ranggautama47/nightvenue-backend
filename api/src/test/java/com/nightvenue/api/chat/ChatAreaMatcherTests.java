@@ -1,0 +1,160 @@
+package com.nightvenue.api.chat;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ChatAreaMatcherTests {
+
+    private static List<PublicTableInfo> tables(String... areaAndSpend) {
+        java.util.List<PublicTableInfo> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < areaAndSpend.length; i += 2) {
+            rows.add(new PublicTableInfo(areaAndSpend[i], Long.parseLong(areaAndSpend[i + 1]), "AVAILABLE"));
+        }
+        return rows;
+    }
+
+    @Test
+    void uniqueVipMatchResolvesFacts() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "Minimum spend VIP berapa?", tables("VIP", "5000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        ChatAreaMatcher.AreaFacts facts = ((ChatAreaMatcher.Matched) match).area();
+        assertEquals("VIP", facts.displayName());
+        assertFalse(facts.hasZeroMinimumSpend());
+        assertEquals(5_000_000L, facts.minPositiveSpend());
+        assertEquals(5_000_000L, facts.maxPositiveSpend());
+        assertTrue(facts.positiveValuesIdentical());
+    }
+
+    @Test
+    void vipNeverMatchesVvip() {
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match("minimum spend VVIP berapa?", tables("VIP", "5000000")));
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match("minimum spend VIP berapa?", tables("VVIP", "5000000")));
+    }
+
+    @Test
+    void vipDoesNotMatchVipLoungeWhenOnlyVipLoungeStored() {
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match("minimum spend VIP berapa?", tables("VIP Lounge", "5000000")));
+    }
+
+    @Test
+    void vipLoungeWinsForOverlappingExactPhraseWhenBothExist() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "minimum spend VIP Lounge berapa?", tables("VIP", "1000000", "VIP Lounge", "7000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        assertEquals("VIP Lounge", ((ChatAreaMatcher.Matched) match).area().displayName());
+        assertEquals(7_000_000L, ((ChatAreaMatcher.Matched) match).area().minPositiveSpend());
+    }
+
+    @Test
+    void plainVipStillMatchesWhenBothExist() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "minimum spend VIP berapa?", tables("VIP", "1000000", "VIP Lounge", "7000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        assertEquals("VIP", ((ChatAreaMatcher.Matched) match).area().displayName());
+        assertEquals(1_000_000L, ((ChatAreaMatcher.Matched) match).area().minPositiveSpend());
+    }
+
+    @Test
+    void mainFloorMatchesAsCompleteMultiWordPhrase() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "minimum spend main floor berapa?", tables("Main Floor", "0"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        assertEquals("Main Floor", ((ChatAreaMatcher.Matched) match).area().displayName());
+    }
+
+    @Test
+    void caseAndPunctuationAreNormalized() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "Minimum spend, VIP?!", tables("VIP", "5000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        assertEquals("VIP", ((ChatAreaMatcher.Matched) match).area().displayName());
+    }
+
+    @Test
+    void leadingTrailingAndRepeatedWhitespaceAreNormalized() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "   minimum    spend     VIP   ", tables("VIP", "5000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        assertEquals("VIP", ((ChatAreaMatcher.Matched) match).area().displayName());
+    }
+
+    @Test
+    void unicodeNormalizationApplies() {
+        ChatAreaMatcher.Match fullWidth = ChatAreaMatcher.match(
+                "minimum spend \uFF36\uFF29\uFF30", tables("VIP", "5000000"));
+        assertInstanceOf(ChatAreaMatcher.Matched.class, fullWidth);
+
+        ChatAreaMatcher.Match combining = ChatAreaMatcher.match(
+                "minimum spend Cafe\u0301", tables("Caf\u00e9", "5000000"));
+        assertInstanceOf(ChatAreaMatcher.Matched.class, combining);
+        assertEquals("Caf\u00e9", ((ChatAreaMatcher.Matched) combining).area().displayName());
+    }
+
+    @Test
+    void normalizedDuplicateNamesAggregateIntoOneCandidate() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "minimum spend VIP berapa?", tables("VIP", "1000000", "vip ", "3000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        ChatAreaMatcher.AreaFacts facts = ((ChatAreaMatcher.Matched) match).area();
+        assertEquals("VIP", facts.displayName());
+        assertEquals(1_000_000L, facts.minPositiveSpend());
+        assertEquals(3_000_000L, facts.maxPositiveSpend());
+    }
+
+    @Test
+    void separatelyMentionedDistinctAreasAreAmbiguous() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "minimum spend VIP atau Main Floor berapa?", tables("VIP", "5000000", "Main Floor", "0"));
+
+        assertInstanceOf(ChatAreaMatcher.Ambiguous.class, match);
+        assertEquals(List.of("Main Floor", "VIP"),
+                ((ChatAreaMatcher.Ambiguous) match).displayNames());
+    }
+
+    @Test
+    void sameAreaMentionedTwiceIsNotAmbiguous() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "minimum spend VIP, berapa VIP lagi?", tables("VIP", "5000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Matched.class, match);
+        assertEquals("VIP", ((ChatAreaMatcher.Matched) match).area().displayName());
+    }
+
+    @Test
+    void equalLengthOverlappingPhrasesAreAmbiguous() {
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(
+                "minimum spend VIP Bar VIP", tables("VIP Bar", "5000000", "Bar VIP", "7000000"));
+
+        assertInstanceOf(ChatAreaMatcher.Ambiguous.class, match);
+        assertEquals(List.of("Bar VIP", "VIP Bar"),
+                ((ChatAreaMatcher.Ambiguous) match).displayNames());
+    }
+
+    @Test
+    void blankMessageNullAreasAndEmptyTablesProduceNoMatch() {
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match("   ", tables("VIP", "5000000")));
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match(null, tables("VIP", "5000000")));
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match("minimum spend VIP", List.of()));
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match("minimum spend VIP", tables(null, "5000000")));
+        assertInstanceOf(ChatAreaMatcher.NoMatch.class,
+                ChatAreaMatcher.match("minimum spend !!!", tables("VIP", "5000000")));
+    }
+}

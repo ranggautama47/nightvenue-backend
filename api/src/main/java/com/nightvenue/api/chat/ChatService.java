@@ -123,7 +123,7 @@ public class ChatService {
             ChatClassification classification = outcome.classification();
             route = routingPolicy.route(classification);
             answer = switch (route) {
-                case LOCAL -> answerService.answerLocal(venueId, venue, classification.intent());
+                case LOCAL -> answerService.answerLocal(venueId, venue, classification.intent(), strippedMessage);
                 case REFUSED -> answerService.refusalAnswer();
                 case ADVANCED_AI_REQUIRED -> answerService.advancedAiRequiredAnswer();
                 default -> throw new IllegalStateException("Unexpected route for classifier outcome");
@@ -185,7 +185,7 @@ public class ChatService {
             Optional<ChatFallbackCategory> category = fallbackMatcher.match(strippedMessage);
             route = routingPolicy.routeOnClassifierFailure(category.isPresent());
             answer = switch (route) {
-                case FALLBACK -> answerService.answerFallback(venueId, venue, category.orElseThrow());
+                case FALLBACK -> answerService.answerFallback(venueId, venue, category.orElseThrow(), strippedMessage);
                 case ADVANCED_AI_REQUIRED -> answerService.advancedAiRequiredAnswer();
                 default -> throw new IllegalStateException("Unexpected route on classifier failure");
             };

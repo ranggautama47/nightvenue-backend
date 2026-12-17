@@ -116,7 +116,7 @@ class ChatTelemetryServiceTests {
         when(classifierClient.classify("jam buka"))
                 .thenReturn(new ChatClassifierOutcome(
                         new ChatClassification(ChatIntent.OPENING_HOURS, THETA, "v1"), 5));
-        when(answerService.answerLocal(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS))
+        when(answerService.answerLocal(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka"))
                 .thenReturn("18:00-02:00");
 
         ChatResponse response = service.handle(VENUE_ID, "jam buka", GEMINI_CREDS);
