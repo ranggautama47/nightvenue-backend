@@ -115,6 +115,7 @@ class ChatApiIntegrationTests {
     private void cleanupFixtures() {
         jdbc.update("DELETE FROM chat_route_logs WHERE venue_id IN (SELECT id FROM venues WHERE code LIKE ?)", FIXTURE_PREFIX + "%");
         jdbc.update("DELETE FROM venue_faqs WHERE venue_id IN (SELECT id FROM venues WHERE code LIKE ?)", FIXTURE_PREFIX + "%");
+        jdbc.update("DELETE FROM venue_tables WHERE venue_id IN (SELECT id FROM venues WHERE code LIKE ?)", FIXTURE_PREFIX + "%");
         jdbc.update("DELETE FROM venues WHERE code LIKE ?", FIXTURE_PREFIX + "%");
     }
 
@@ -397,6 +398,89 @@ class ChatApiIntegrationTests {
             appender.stop();
             root.setLevel(originalLevel);
         }
+    }
+
+    @Test
+    void localMinimumSpendResolvesAreaFromTheOriginalMessage() throws Exception {
+        insertTable(activeVenueId, "T01", "VIP", 5_000_000, "AVAILABLE", true);
+        insertTable(activeVenueId, "T02", "Main Floor", 0, "AVAILABLE", true);
+        stub.respond(200, "{\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.9,\"modelVersion\":\"k-v1\"}");
+
+        mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"Minimum spend VIP berapa?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("LOCAL"))
+                .andExpect(jsonPath("$.intent").value("MINIMUM_SPEND"))
+                .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("VIP"),
+                        org.hamcrest.Matchers.containsString("Rp 5.000.000"),
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Main Floor")))));
+
+        var row = jdbc.queryForMap("SELECT * FROM chat_route_logs WHERE venue_id = ?", activeVenueId);
+        assertEquals("LOCAL", row.get("route"));
+        assertNull(row.get("llm_provider"));
+        assertNull(row.get("llm_ms"));
+    }
+
+    @Test
+    void fallbackMinimumSpendResolvesAreaWhenClassifierIsDown() throws Exception {
+        insertTable(activeVenueId, "T01", "VIP", 5_000_000, "AVAILABLE", true);
+        insertTable(activeVenueId, "T02", "Main Floor", 0, "AVAILABLE", true);
+        stub.respond(503, "down");
+
+        mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"minimum spend vip berapa?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("FALLBACK"))
+                .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("VIP"),
+                        org.hamcrest.Matchers.containsString("Rp 5.000.000"),
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Main Floor")))));
+
+        var row = jdbc.queryForMap("SELECT * FROM chat_route_logs WHERE venue_id = ?", activeVenueId);
+        assertEquals("FALLBACK", row.get("route"));
+        assertNull(row.get("llm_provider"));
+        assertNull(row.get("llm_ms"));
+    }
+
+    @Test
+    void inactiveTableIsExcludedByTheExistingRepositoryQuery() throws Exception {
+        insertTable(activeVenueId, "T01", "Ghost", 9_000_000, "AVAILABLE", false);
+        insertTable(activeVenueId, "T02", "VIP", 5_000_000, "AVAILABLE", true);
+        stub.respond(200, "{\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.9,\"modelVersion\":\"k-v1\"}");
+
+        mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"minimum spend Ghost berapa?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("LOCAL"))
+                .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("VIP"),
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Ghost")))));
+    }
+
+    @Test
+    void activeOutOfServiceTableKeepsExistingBehaviour() throws Exception {
+        insertTable(activeVenueId, "T01", "Service", 1_000_000, "OUT_OF_SERVICE", true);
+        stub.respond(200, "{\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.9,\"modelVersion\":\"k-v1\"}");
+
+        mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"minimum spend Service berapa?\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("LOCAL"))
+                .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("Service"),
+                        org.hamcrest.Matchers.containsString("Rp 1.000.000"))));
+    }
+
+    private void insertTable(long venueId, String code, String area, long minimumSpend, String status, boolean active) {
+        jdbc.update("""
+                INSERT INTO venue_tables (venue_id, code, area, capacity, minimum_spend, status, is_active, version)
+                VALUES (?, ?, ?, 4, ?, ?, ?, 0)
+                """, venueId, code, area, minimumSpend, status, active);
     }
 
     private long insertVenue(String code, boolean active, String name, String address) {

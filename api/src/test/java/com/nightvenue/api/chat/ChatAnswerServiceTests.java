@@ -487,6 +487,209 @@ class ChatAnswerServiceTests {
     }
 
     // -------------------------------------------------------------------------
+    // MINIMUM_SPEND — area-specific slice (Phase 12 PR1)
+    // -------------------------------------------------------------------------
+
+    private ChatAnswerService serviceWithVariant(int variantIndex) {
+        BusinessDateService bds = new BusinessDateService(FIXED_CLOCK);
+        return new ChatAnswerService(chatRepo, timeRepo, bds, (seed, variants) -> variantIndex);
+    }
+
+    @Test
+    void minimumSpendAreaMatchReturnsOnlyThatArea() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "Minimum spend VIP berapa?");
+
+        assertTrue(result.contains("VIP"), "Must name the matched area");
+        assertTrue(result.contains("Rp 5.000.000"), "Must render the matched area amount");
+        assertFalse(result.contains("Main Floor"), "Must not mention unmatched areas");
+    }
+
+    @Test
+    void minimumSpendAllZeroAreaNeverShowsRupiahZero() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend main floor");
+
+        assertTrue(result.contains("Main Floor"));
+        assertFalse(result.contains("Rp 0"), "Must not show Rp 0 as a price");
+        assertTrue(result.contains("minimum spend"));
+    }
+
+    @Test
+    void minimumSpendAllZeroVariantsAreExact() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+        assertEquals("Area Main Floor tidak menerapkan minimum spend.",
+                serviceWithVariant(0).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend main floor"));
+        assertEquals("Untuk area Main Floor, tidak ada minimum spend yang berlaku.",
+                serviceWithVariant(1).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend main floor"));
+        assertEquals("Di area Main Floor tidak berlaku minimum spend.",
+                serviceWithVariant(2).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend main floor"));
+    }
+
+    @Test
+    void minimumSpendEqualPositiveVariantsAreExact() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE")
+        ));
+        assertEquals("Minimum spend area VIP Rp 5.000.000.",
+                serviceWithVariant(0).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Untuk area VIP, minimum spend-nya Rp 5.000.000.",
+                serviceWithVariant(1).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Area VIP memiliki minimum spend Rp 5.000.000.",
+                serviceWithVariant(2).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+    }
+
+    @Test
+    void minimumSpendPositiveRangeVariantsAreExact() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP", 3_000_000, "AVAILABLE")
+        ));
+        assertEquals("Minimum spend area VIP berkisar Rp 1.000.000 sampai Rp 3.000.000.",
+                serviceWithVariant(0).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Untuk area VIP, minimum spend berada di rentang Rp 1.000.000 sampai Rp 3.000.000.",
+                serviceWithVariant(1).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Area VIP punya minimum spend yang berbeda-beda, dari Rp 1.000.000 sampai Rp 3.000.000.",
+                serviceWithVariant(2).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+    }
+
+    @Test
+    void minimumSpendMixedZeroAndSinglePositiveVariantsAreExact() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP", 2_000_000, "AVAILABLE")
+        ));
+        assertEquals("Sebagian meja di area VIP tidak memiliki minimum spend. Untuk meja yang menerapkan minimum spend, nilainya Rp 2.000.000.",
+                serviceWithVariant(0).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Di area VIP ada meja tanpa minimum spend, sementara meja yang lain memiliki minimum spend Rp 2.000.000.",
+                serviceWithVariant(1).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Tidak semua meja di area VIP punya minimum spend. Yang punya, nilainya Rp 2.000.000.",
+                serviceWithVariant(2).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+    }
+
+    @Test
+    void minimumSpendMixedZeroAndMultiplePositiveVariantsAreExact() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP", 3_000_000, "AVAILABLE")
+        ));
+        assertEquals("Sebagian meja di area VIP tidak memiliki minimum spend. Untuk meja yang menerapkan minimum spend, nilainya berkisar Rp 1.000.000 sampai Rp 3.000.000.",
+                serviceWithVariant(0).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Di area VIP ada meja tanpa minimum spend, sementara meja yang lain memiliki minimum spend berkisar Rp 1.000.000 sampai Rp 3.000.000.",
+                serviceWithVariant(1).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertEquals("Tidak semua meja di area VIP punya minimum spend. Yang punya, nilainya berkisar Rp 1.000.000 sampai Rp 3.000.000.",
+                serviceWithVariant(2).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+    }
+
+    @Test
+    void minimumSpendMixedUsesPositiveLowerBoundAndNeverShowsRupiahZero() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP", 3_000_000, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip");
+
+        assertFalse(result.contains("Rp 0"), "Zero must not be the displayed lower bound");
+        assertTrue(result.contains("Rp 1.000.000"));
+        assertTrue(result.contains("Rp 3.000.000"));
+    }
+
+    @Test
+    void minimumSpendWithoutAreaKeepsExactLegacyOutput() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE")
+        ));
+        String expected = "Minimum spend di Moon Harbor: Main Floor Rp 0; VIP Rp 5.000.000.";
+
+        assertEquals(expected,
+                service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend berapa?"));
+        assertEquals(expected,
+                service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "   "));
+        assertEquals(expected,
+                service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND));
+    }
+
+    @Test
+    void minimumSpendAmbiguousAreaReturnsDeterministicClarification() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "minimum spend VIP atau Main Floor berapa?");
+
+        assertEquals("Saya menemukan beberapa area yang cocok: Main Floor, VIP. Area mana yang Anda maksud?", result);
+        assertEquals(result,
+                service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                        "minimum spend VIP atau Main Floor berapa?"));
+    }
+
+    @Test
+    void minimumSpendSelectorCanForceEachVariantAndIsDeterministic() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE")
+        ));
+        String first = serviceWithVariant(0).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip");
+        String second = serviceWithVariant(1).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip");
+        String third = serviceWithVariant(2).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip");
+
+        assertNotEquals(first, second);
+        assertNotEquals(second, third);
+        assertNotEquals(first, third);
+
+        String repeated = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip");
+        assertEquals(repeated,
+                service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend vip"));
+        assertTrue(List.of(first, second, third).contains(repeated),
+                "Default selector must pick one of the three controlled variants");
+    }
+
+    @Test
+    void fallbackMinimumSpendWithMessageResolvesArea() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+        String result = service.answerFallback(VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND,
+                "minimum spend vip berapa?");
+
+        assertTrue(result.contains("VIP"));
+        assertTrue(result.contains("Rp 5.000.000"));
+        assertFalse(result.contains("Main Floor"), "Must not mention the unmatched area");
+    }
+
+    @Test
+    void fallbackMinimumSpendWithoutMessageKeepsLegacyOutput() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE")
+        ));
+        assertEquals("Minimum spend di Moon Harbor: VIP Rp 5.000.000.",
+                service.answerFallback(VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND));
+    }
+
+    @Test
+    void nonMinimumSpendIntentIgnoresTheMessage() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.VENUE_AREA, "VIP");
+
+        assertTrue(result.contains("VIP"));
+        assertTrue(result.contains("Main Floor"));
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 
