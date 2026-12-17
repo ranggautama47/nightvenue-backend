@@ -1,1128 +1,1128 @@
-  # DECISIONS — Architecture Decision Records NightVenue
+# DECISIONS — Architecture Decision Records NightVenue
 
-  Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
+Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 
-  **Aturan membuka ulang keputusan** (dari PM sync): hanya untuk (1) celah keamanan, (2) risiko korupsi data, (3) batasan deployment yang mustahil, (4) kegagalan performa yang *terukur*, (5) requirement yang saling bertentangan. Alasan seperti "framework lain lebih keren" tidak valid. ADR baru diajukan tertulis ke PM sebelum diimplementasikan.
+**Aturan membuka ulang keputusan** (dari PM sync): hanya untuk (1) celah keamanan, (2) risiko korupsi data, (3) batasan deployment yang mustahil, (4) kegagalan performa yang *terukur*, (5) requirement yang saling bertentangan. Alasan seperti "framework lain lebih keren" tidak valid. ADR baru diajukan tertulis ke PM sebelum diimplementasikan.
 
-  | ADR | Judul | Status |
-  |---|---|---|
-  | 001 | Business Day Cutoff | Accepted |
-  | 002 | Cashier Shift dan Batas Business Day | Accepted |
-  | 003 | Stock-at-Order + atomic conditional UPDATE | Accepted |
-  | 004 | VOID sebagai kompensasi (disposition + exactly-once) | Accepted |
-  | 005 | Model pembayaran: Order 1:N Payment | Accepted; provider-specific clauses partially superseded by approved ADR-022 |
-  | 006 | Webhook: signature vs idempotency | Accepted; provider-specific clauses partially superseded by approved ADR-022 |
-  | 007 | Uang dan kuantitas | Accepted |
-  | 008 | Dua repo, modular monolith Spring, ML di repo backend | Accepted |
-  | 009 | Same-origin lewat Next.js rewrites, refresh token cookie | Accepted |
-  | 010 | Customer terpisah dari user | Accepted |
-  | 011 | Hybrid chat routing | Accepted |
-  | 012 | Spring deterministic fallback (bukan classifier kedua) | Accepted |
-  | 013 | BYOK: jalur key, penyimpanan, teks UI | Accepted |
-  | 014 | Batas FastAPI dan aturan evaluasi ML | Accepted |
-  | 015 | Forecasting dibandingkan baseline | Accepted |
-  | 016 | Kebijakan metrik jujur | Accepted |
-  | 017 | Scope Month-1, deferred scope, urutan potong | Accepted |
-  | 018 | Kebijakan versi framework | Accepted |
-  | 019 | Target hosting backend | **Proposed** (diputuskan setelah spike Phase 1) |
-  | 020 | Verifikasi kepemilikan botol (QR token) | Accepted |
-  | 021 | Phase 5C VOID dan SERVE | Accepted |
-  | 022 | Xendit Payment Requests v3, M3-A/V9 scope, and M4 contract notes | **Approved with binding notes** |
-  | 023 | Runbook operasional: diagnostik read-only untuk payment QRIS Xendit yang belum tuntas (M5-C) | Accepted |
-  | 024 | Model K untuk Chat Intent Classifier dan Validasi B2 | Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: `0.2663504950761663` (keputusan PM 2026-12-15; lihat status update di akhir ADR ini). |
-  | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
-  | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
-  | 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
-  | 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED** |
+| ADR | Judul | Status |
+|---|---|---|
+| 001 | Business Day Cutoff | Accepted |
+| 002 | Cashier Shift dan Batas Business Day | Accepted |
+| 003 | Stock-at-Order + atomic conditional UPDATE | Accepted |
+| 004 | VOID sebagai kompensasi (disposition + exactly-once) | Accepted |
+| 005 | Model pembayaran: Order 1:N Payment | Accepted; provider-specific clauses partially superseded by approved ADR-022 |
+| 006 | Webhook: signature vs idempotency | Accepted; provider-specific clauses partially superseded by approved ADR-022 |
+| 007 | Uang dan kuantitas | Accepted |
+| 008 | Dua repo, modular monolith Spring, ML di repo backend | Accepted |
+| 009 | Same-origin lewat Next.js rewrites, refresh token cookie | Accepted |
+| 010 | Customer terpisah dari user | Accepted |
+| 011 | Hybrid chat routing | Accepted |
+| 012 | Spring deterministic fallback (bukan classifier kedua) | Accepted |
+| 013 | BYOK: jalur key, penyimpanan, teks UI | Accepted |
+| 014 | Batas FastAPI dan aturan evaluasi ML | Accepted |
+| 015 | Forecasting dibandingkan baseline | Accepted |
+| 016 | Kebijakan metrik jujur | Accepted |
+| 017 | Scope Month-1, deferred scope, urutan potong | Accepted |
+| 018 | Kebijakan versi framework | Accepted |
+| 019 | Target hosting backend | **Proposed** (diputuskan setelah spike Phase 1) |
+| 020 | Verifikasi kepemilikan botol (QR token) | Accepted |
+| 021 | Phase 5C VOID dan SERVE | Accepted |
+| 022 | Xendit Payment Requests v3, M3-A/V9 scope, and M4 contract notes | **Approved with binding notes** |
+| 023 | Runbook operasional: diagnostik read-only untuk payment QRIS Xendit yang belum tuntas (M5-C) | Accepted |
+| 024 | Model K untuk Chat Intent Classifier dan Validasi B2 | Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: `0.2663504950761663` (keputusan PM 2026-12-15; lihat status update di akhir ADR ini). |
+| 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
+| 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
+| 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
+| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED** |
 
-  ---
+---
 
-  ## PM Decision — Idempotency-Key on POST /orders (Phase 5A)
+## PM Decision — Idempotency-Key on POST /orders (Phase 5A)
 
-  Approved for Phase 5A. `POST /api/v1/orders` requires a UUID `Idempotency-Key` for both table and walk-in orders. Scope is `ORDER_OPEN`, with identity `(scope, user_id, key)`; the cashier identity comes only from the JWT. The normalized request hash uses `venueId|tableId|customerId`, with null values represented by `-`.
+Approved for Phase 5A. `POST /api/v1/orders` requires a UUID `Idempotency-Key` for both table and walk-in orders. Scope is `ORDER_OPEN`, with identity `(scope, user_id, key)`; the cashier identity comes only from the JWT. The normalized request hash uses `venueId|tableId|customerId`, with null values represented by `-`.
 
-  An identical retry returns HTTP 201 and the original creation-time response snapshot without creating another order, consuming another sequence value, or touching the table. Reusing the key with a different normalized payload returns 422. The snapshot is stored and replayed through the normal response serializer.
+An identical retry returns HTTP 201 and the original creation-time response snapshot without creating another order, consuming another sequence value, or touching the table. Reusing the key with a different normalized payload returns 422. The snapshot is stored and replayed through the normal response serializer.
 
-  Records are retained for at least 24 hours. Cleanup is deferred; after a record is actually removed, replay of an old key is no longer guaranteed. This decision reverses the earlier required-list that omitted order opening and extends item 4 of the Phase 5 Definition of Done in PHASES.md.
+Records are retained for at least 24 hours. Cleanup is deferred; after a record is actually removed, replay of an old key is no longer guaranteed. This decision reverses the earlier required-list that omitted order opening and extends item 4 of the Phase 5 Definition of Done in PHASES.md.
 
-  ---
+---
 
-  ## PM Decision — Tax Base and Financial Calculations (Phase 5B)
+## PM Decision — Tax Base and Financial Calculations (Phase 5B)
 
-  The service-charge and tax calculation base is a NightVenue product rule decided by PM. It is not sourced from PRD/ADR-007 and is not a statement about Indonesian tax law.
+The service-charge and tax calculation base is a NightVenue product rule decided by PM. It is not sourced from PRD/ADR-007 and is not a statement about Indonesian tax law.
 
-  The approved formula is:
+The approved formula is:
 
-  ```text
-  base = subtotal - discount_amount
-  service_charge_amount = applyBps(base, service_charge_bps)
-  tax_amount = applyBps(base, tax_rate_bps)
-  total_due = base + service_charge_amount + tax_amount
-  ```
+```text
+base = subtotal - discount_amount
+service_charge_amount = applyBps(base, service_charge_bps)
+tax_amount = applyBps(base, tax_rate_bps)
+total_due = base + service_charge_amount + tax_amount
+```
 
-  `MoneyMath.applyBps(base, bps)` uses BigDecimal, divides by 10000 with `RoundingMode.HALF_UP`, and converts with `longValueExact()`.
+`MoneyMath.applyBps(base, bps)` uses BigDecimal, divides by 10000 with `RoundingMode.HALF_UP`, and converts with `longValueExact()`.
 
-  ---
+---
 
-  ## ADR-001 — Business Day Cutoff
+## ADR-001 — Business Day Cutoff
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Context
-  Nightlife venues operate beyond calendar midnight. An order at 02:00 may operationally belong to the same venue night that started at 20:00 on the previous calendar date.
+### Context
+Nightlife venues operate beyond calendar midnight. An order at 02:00 may operationally belong to the same venue night that started at 20:00 on the previous calendar date.
 
-  ### Decision
-  Each venue defines `timezone` and `business_day_cutoff_hour` (0–23, default demo `6`).
+### Decision
+Each venue defines `timezone` and `business_day_cutoff_hour` (0–23, default demo `6`).
 
-  A canonical `BusinessDateService` calculates the operational date:
+A canonical `BusinessDateService` calculates the operational date:
 
-  ```text
-  local         = instant.atZone(venue.timezone)
-  business_date = local.toLocalDateTime().minusHours(cutoffHour).toLocalDate()
-  ```
+```text
+local         = instant.atZone(venue.timezone)
+business_date = local.toLocalDateTime().minusHours(cutoffHour).toLocalDate()
+```
 
-  `LocalDateTime` subtracts wall-clock hours across DST transitions; `ZonedDateTime.minusHours` subtracts elapsed hours and can assign the wrong business date.
+`LocalDateTime` subtracts wall-clock hours across DST transitions; `ZonedDateTime.minusHours` subtracts elapsed hours and can assign the wrong business date.
 
-  | Waktu lokal (Asia/Jakarta), cutoff = 6 | business_date |
-  |---|---|
-  | 2026-10-24 02:30 | 2026-10-23 |
-  | 2026-10-24 05:59:59 | 2026-10-23 |
-  | 2026-10-24 06:00:00 | 2026-10-24 |
-  | 2026-10-23 20:00 | 2026-10-23 |
+| Waktu lokal (Asia/Jakarta), cutoff = 6 | business_date |
+|---|---|
+| 2026-10-24 02:30 | 2026-10-23 |
+| 2026-10-24 05:59:59 | 2026-10-23 |
+| 2026-10-24 06:00:00 | 2026-10-24 |
+| 2026-10-23 20:00 | 2026-10-23 |
 
-  Kasus DST (pembuktian mengapa `LocalDateTime` wajib):
+Kasus DST (pembuktian mengapa `LocalDateTime` wajib):
 
-  | Instant (UTC) | Zona venue | cutoff | Waktu lokal | business_date |
-  |---|---|:-:|---|---|
-  | 2026-03-08T10:00:00Z | America/New_York | 6 | 2026-03-08 06:00 EDT (DST mulai 07:00Z) | 2026-03-08 |
+| Instant (UTC) | Zona venue | cutoff | Waktu lokal | business_date |
+|---|---|:-:|---|---|
+| 2026-03-08T10:00:00Z | America/New_York | 6 | 2026-03-08 06:00 EDT (DST mulai 07:00Z) | 2026-03-08 |
 
-  `ZonedDateTime.minusHours(6)` pada kasus ini menghasilkan 2026-03-07 (salah).
+`ZonedDateTime.minusHours(6)` pada kasus ini menghasilkan 2026-03-07 (salah).
 
-  Cutoff `0` berarti sama dengan tanggal kalender. Tidak ada modul lain yang boleh menghitung business date sendiri; waktu "sekarang" selalu dari `Clock` yang diinjeksi (agar boundary dapat diuji).
+Cutoff `0` berarti sama dengan tanggal kalender. Tidak ada modul lain yang boleh menghitung business date sendiri; waktu "sekarang" selalu dari `Clock` yang diinjeksi (agar boundary dapat diuji).
 
-  Records yang butuh pengelompokan hari operasional menyimpan `business_date` **saat dibuat** dan tidak pernah dihitung ulang. Tabel mana yang menyimpan, beserta alasannya per tabel, ada di `DATABASE.md` bagian "Audit business_date".
+Records yang butuh pengelompokan hari operasional menyimpan `business_date` **saat dibuat** dan tidak pernah dihitung ulang. Tabel mana yang menyimpan, beserta alasannya per tabel, ada di `DATABASE.md` bagian "Audit business_date".
 
-  ### Consequences
-  - Laporan, shift reconciliation, forecasting, dan analisis pembayaran memakai Business Date.
-  - Tengah malam kalender tidak otomatis membuat hari operasional baru.
-  - Order yang dibuka sebelum cutoff dan dibayar sesudahnya: `orders.business_date` = saat dibuka, `payments.business_date` = saat dibayar. Keduanya benar menurut definisinya dan dapat berbeda satu hari. Laporan wajib menyebut basis yang dipakai.
-  - Mengubah `business_day_cutoff_hour` venue tidak mengubah record lama.
+### Consequences
+- Laporan, shift reconciliation, forecasting, dan analisis pembayaran memakai Business Date.
+- Tengah malam kalender tidak otomatis membuat hari operasional baru.
+- Order yang dibuka sebelum cutoff dan dibayar sesudahnya: `orders.business_date` = saat dibuka, `payments.business_date` = saat dibayar. Keduanya benar menurut definisinya dan dapat berbeda satu hari. Laporan wajib menyebut basis yang dipakai.
+- Mengubah `business_day_cutoff_hour` venue tidak mengubah record lama.
 
-  Decision is locked.
+Decision is locked.
 
-  ---
+---
 
-  ## ADR-002 — Cashier Shift dan Batas Business Day
+## ADR-002 — Cashier Shift dan Batas Business Day
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Context
-  A cashier may open a shift before midnight and continue working after midnight.
+### Context
+A cashier may open a shift before midnight and continue working after midnight.
 
-  ### Decision
-  One cashier shift belongs to exactly **one Business Date**, inherited from its opening time. Calendar midnight does not split a shift. A shift must not silently remain open beyond the next Business Day cutoff: when the cutoff is reached while the shift is still `OPEN`, status becomes `MANAGER_REVIEW` and reconciliation must be explicitly resolved.
+### Decision
+One cashier shift belongs to exactly **one Business Date**, inherited from its opening time. Calendar midnight does not split a shift. A shift must not silently remain open beyond the next Business Day cutoff: when the cutoff is reached while the shift is still `OPEN`, status becomes `MANAGER_REVIEW` and reconciliation must be explicitly resolved.
 
-  Catatan implementasi (menutup celah yang tidak tertulis di dokumen PM):
+Catatan implementasi (menutup celah yang tidak tertulis di dokumen PM):
 
-  1. **Atribusi kas memakai `payments.shift_id`, bukan `business_date`.** Karena order dan pembayaran bisa melewati cutoff, mengagregasi kas per tanggal akan salah attribusi. `expected_cash = opening_float + SUM(amount) payment CASH berstatus PAID dengan shift_id = shift ini`.
-  2. **Pengecekan cutoff ada di jalur request**, bukan hanya di job. Pembuatan payment menolak (409 `SHIFT_NOT_OPEN`) jika `shift.status != OPEN` atau `shift.business_date != businessDate(now)`. Job terjadwal hanya membalik status OPEN → MANAGER_REVIEW; ia tidak menjadi satu-satunya penjaga.
-  3. Satu cashier hanya boleh punya satu shift `OPEN` (partial unique index).
-  4. Status: `OPEN → SUBMITTED → RECONCILED` (jalur normal) dan `OPEN → MANAGER_REVIEW → RECONCILED` (jalur cutoff). Pada jalur cutoff, kas aktual dimasukkan oleh Manager saat review.
-  5. Variance = `actual_cash − expected_cash`. Catatan review wajib bila variance ≠ 0 atau shift berasal dari jalur cutoff.
-  6. Konsekuensi operasional yang diterima: kasir yang masih bekerja saat cutoff harus submit dan membuka shift baru.
+1. **Atribusi kas memakai `payments.shift_id`, bukan `business_date`.** Karena order dan pembayaran bisa melewati cutoff, mengagregasi kas per tanggal akan salah attribusi. `expected_cash = opening_float + SUM(amount) payment CASH berstatus PAID dengan shift_id = shift ini`.
+2. **Pengecekan cutoff ada di jalur request**, bukan hanya di job. Pembuatan payment menolak (409 `SHIFT_NOT_OPEN`) jika `shift.status != OPEN` atau `shift.business_date != businessDate(now)`. Job terjadwal hanya membalik status OPEN → MANAGER_REVIEW; ia tidak menjadi satu-satunya penjaga.
+3. Satu cashier hanya boleh punya satu shift `OPEN` (partial unique index).
+4. Status: `OPEN → SUBMITTED → RECONCILED` (jalur normal) dan `OPEN → MANAGER_REVIEW → RECONCILED` (jalur cutoff). Pada jalur cutoff, kas aktual dimasukkan oleh Manager saat review.
+5. Variance = `actual_cash − expected_cash`. Catatan review wajib bila variance ≠ 0 atau shift berasal dari jalur cutoff.
+6. Konsekuensi operasional yang diterima: kasir yang masih bekerja saat cutoff harus submit dan membuka shift baru.
 
-  ### Consequences
-  - Midnight does not split reports.
-  - Shift yang tidak selesai menjadi exception operasional yang terlihat.
-  - Review manager dapat diaudit.
+### Consequences
+- Midnight does not split reports.
+- Shift yang tidak selesai menjadi exception operasional yang terlihat.
+- Review manager dapat diaudit.
 
-  Cakupan Month-1: shift hanya merekonsiliasi **kas** (CASH). Tip, cover charge, dan bottle service sebagai alur uang tersendiri **tidak dimodelkan**. Alasan nightlife untuk shift reconciliation tetap berlaku sebagai narasi, tetapi README tidak boleh mengklaim fitur yang tidak ada.
+Cakupan Month-1: shift hanya merekonsiliasi **kas** (CASH). Tip, cover charge, dan bottle service sebagai alur uang tersendiri **tidak dimodelkan**. Alasan nightlife untuk shift reconciliation tetap berlaku sebagai narasi, tetapi README tidak boleh mengklaim fitur yang tidak ada.
 
-  ### Addendum v2.1 (ADR-002)
-  Aturan CASH berlaku untuk **semua role**: setiap payment CASH harus teratribusi ke shift `OPEN` milik pemrosesnya. Manager/Admin yang menerima tunai membuka shift sendiri ("role ≠ mode kerja"). Review shift tidak boleh dilakukan oleh pemilik shift (BR-30).
+### Addendum v2.1 (ADR-002)
+Aturan CASH berlaku untuk **semua role**: setiap payment CASH harus teratribusi ke shift `OPEN` milik pemrosesnya. Manager/Admin yang menerima tunai membuka shift sendiri ("role ≠ mode kerja"). Review shift tidak boleh dilakukan oleh pemilik shift (BR-30).
 
-  ---
+---
 
-  ## ADR-003 — Stock-at-Order dan atomic conditional UPDATE
+## ADR-003 — Stock-at-Order dan atomic conditional UPDATE
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Context
-  Minuman dibuat sebelum tagihan dibayar. Memotong stok saat pembayaran sukses membuka celah antara validasi dan pemotongan (oversell). Bahan seperti es dan vodka adalah baris panas; optimistic locking menghasilkan retry berantai.
+### Context
+Minuman dibuat sebelum tagihan dibayar. Memotong stok saat pembayaran sukses membuka celah antara validasi dan pemotongan (oversell). Bahan seperti es dan vodka adalah baris panas; optimistic locking menghasilkan retry berantai.
 
-  ### Decision
-  - Stok dipotong **saat item diterima ke order** (status `ORDERED`), dalam transaksi DB yang sama dengan insert item. "Order" pada istilah Stock-at-Order berarti penerimaan item ke tab, karena tab nightlife dibuka lalu ditambah bertahap.
-  - Pemotongan memakai `UPDATE inventory_items SET quantity = quantity - :need WHERE id = :id AND quantity >= :need`. `rows = 0` → 409 `INSUFFICIENT_STOCK` dan seluruh transaksi rollback.
-  - Bahan diproses terurut `ingredient_id ASC` untuk mencegah deadlock.
-  - Setiap perubahan menulis `inventory_transactions` (`balance_after`, `business_date`).
-  - Lokasi yang dipotong: satu lokasi `BAR` per venue (BR-26).
-  - Tidak ada Redis distributed lock tanpa bukti pengukuran.
+### Decision
+- Stok dipotong **saat item diterima ke order** (status `ORDERED`), dalam transaksi DB yang sama dengan insert item. "Order" pada istilah Stock-at-Order berarti penerimaan item ke tab, karena tab nightlife dibuka lalu ditambah bertahap.
+- Pemotongan memakai `UPDATE inventory_items SET quantity = quantity - :need WHERE id = :id AND quantity >= :need`. `rows = 0` → 409 `INSUFFICIENT_STOCK` dan seluruh transaksi rollback.
+- Bahan diproses terurut `ingredient_id ASC` untuk mencegah deadlock.
+- Setiap perubahan menulis `inventory_transactions` (`balance_after`, `business_date`).
+- Lokasi yang dipotong: satu lokasi `BAR` per venue (BR-26).
+- Tidak ada Redis distributed lock tanpa bukti pengukuran.
 
-  ### Consequences
-  - Webhook pembayaran tidak punya efek samping inventory.
-  - Wajib ada jalur kompensasi (ADR-004).
-  - Optimistic `@Version` tetap dipakai untuk entitas jarang bentrok.
+### Consequences
+- Webhook pembayaran tidak punya efek samping inventory.
+- Wajib ada jalur kompensasi (ADR-004).
+- Optimistic `@Version` tetap dipakai untuk entitas jarang bentrok.
 
-  ### Addendum v2.1 (ADR-003): urutan operasi
-  `order_items` di-INSERT lebih dulu dalam transaksi yang sama sehingga `order_item_id` ada untuk `reference_id` ledger; kegagalan stok me-rollback seluruh transaksi termasuk order item. Baris order dikunci (`FOR UPDATE`) di awal. Pasangan (item, bahan) diurutkan menurut `inventory_items.id` ASC lalu `order_item_id` ASC agar satu ledger row tetap menunjuk satu item. Urutan lock global: `orders` → `payments` → `inventory_items` (ID menaik).
+### Addendum v2.1 (ADR-003): urutan operasi
+`order_items` di-INSERT lebih dulu dalam transaksi yang sama sehingga `order_item_id` ada untuk `reference_id` ledger; kegagalan stok me-rollback seluruh transaksi termasuk order item. Baris order dikunci (`FOR UPDATE`) di awal. Pasangan (item, bahan) diurutkan menurut `inventory_items.id` ASC lalu `order_item_id` ASC agar satu ledger row tetap menunjuk satu item. Urutan lock global: `orders` → `payments` → `inventory_items` (ID menaik).
 
-  ---
+---
 
-  ## ADR-004 — VOID sebagai kompensasi
+## ADR-004 — VOID sebagai kompensasi
 
-  ### Status
-  Accepted. Memperhalus teks PM sync pada satu titik (lihat "Koreksi").
+### Status
+Accepted. Memperhalus teks PM sync pada satu titik (lihat "Koreksi").
 
-  ### Context
-  Stock-at-Order mengharuskan jalur pengembalian. Namun alasan Stock-at-Order adalah minuman *sudah dibuat* sebelum dibayar. Mengembalikan semua bahan ke stok pada setiap VOID akan mencatat stok untuk minuman yang sudah dituang.
+### Context
+Stock-at-Order mengharuskan jalur pengembalian. Namun alasan Stock-at-Order adalah minuman *sudah dibuat* sebelum dibayar. Mengembalikan semua bahan ke stok pada setiap VOID akan mencatat stok untuk minuman yang sudah dituang.
 
-  ### Decision
-  `POST /api/v1/orders/{orderId}/void` dengan `reason` wajib dan `disposition`:
+### Decision
+`POST /api/v1/orders/{orderId}/void` dengan `reason` wajib dan `disposition`:
 
-  | Status item saat void | disposition | Efek stok |
-  |---|---|---|
-  | `ORDERED` (belum disajikan) | `RESTORED` (default) | Dikembalikan lewat `VOID_RETURN` |
-  | `ORDERED` | `WASTED` (hanya Manager/Admin) | Tidak dikembalikan; dicatat sebagai waste di `void_logs` |
-  | `SERVED` | selalu `WASTED` | Tidak dikembalikan |
+| Status item saat void | disposition | Efek stok |
+|---|---|---|
+| `ORDERED` (belum disajikan) | `RESTORED` (default) | Dikembalikan lewat `VOID_RETURN` |
+| `ORDERED` | `WASTED` (hanya Manager/Admin) | Tidak dikembalikan; dicatat sebagai waste di `void_logs` |
+| `SERVED` | selalu `WASTED` | Tidak dikembalikan |
 
-  Aturan:
-  1. **Pengembalian dihitung dari ledger**, bukan dari recipe saat ini: baris `SALE_DEDUCT` milik item dibalik (`VOID_RETURN` dengan delta lawan). Perubahan recipe di antara order dan void tidak memengaruhi hasil.
-  2. **Exactly-once**: `void_logs.order_item_id` unik, dan transisi status order memakai conditional UPDATE (`WHERE status = 'OPEN'`) sebagai gerbang sebelum stok disentuh. Request VOID kedua → 409, stok tidak berubah.
-  3. Payment guard for PENDING/PAID transactions: deferred to Phase 6. Not implemented in Phase 5C. Order yang sudah dibayar belum punya jalur VOID; koreksi = refund (deferred).
+Aturan:
+1. **Pengembalian dihitung dari ledger**, bukan dari recipe saat ini: baris `SALE_DEDUCT` milik item dibalik (`VOID_RETURN` dengan delta lawan). Perubahan recipe di antara order dan void tidak memengaruhi hasil.
+2. **Exactly-once**: `void_logs.order_item_id` unik, dan transisi status order memakai conditional UPDATE (`WHERE status = 'OPEN'`) sebagai gerbang sebelum stok disentuh. Request VOID kedua → 409, stok tidak berubah.
+3. Payment guard for PENDING/PAID transactions: deferred to Phase 6. Not implemented in Phase 5C. Order yang sudah dibayar belum punya jalur VOID; koreksi = refund (deferred).
 
-  Update 2026-11-13: guard implemented in Phase 6; see ADR-021 addendum.
-  4. Void di atas `venues.void_manager_approval_threshold` oleh CASHIER → 403 `MANAGER_APPROVAL_REQUIRED`; Manager/Admin yang mengeksekusi. Nilai ambang adalah konfigurasi (angka seed hanya contoh demo).
-  5. Month-1 mengimplementasikan VOID **seluruh order**. Skema (`order_items.status = VOIDED`, `void_logs` per item) sudah siap untuk item-level VOID; keterbatasan ini didokumentasikan di README.
-  6. Seluruh langkah dalam satu transaksi, ditutup dengan baris di `audit_logs`.
+Update 2026-11-13: guard implemented in Phase 6; see ADR-021 addendum.
+4. Void di atas `venues.void_manager_approval_threshold` oleh CASHIER → 403 `MANAGER_APPROVAL_REQUIRED`; Manager/Admin yang mengeksekusi. Nilai ambang adalah konfigurasi (angka seed hanya contoh demo).
+5. Month-1 mengimplementasikan VOID **seluruh order**. Skema (`order_items.status = VOIDED`, `void_logs` per item) sudah siap untuk item-level VOID; keterbatasan ini didokumentasikan di README.
+6. Seluruh langkah dalam satu transaksi, ditutup dengan baris di `audit_logs`.
 
-  ### Consequences
-  - Tidak ada double-restock, dibuktikan test.
-  - Keputusan RESTORED vs WASTED ada di tangan staf, bukan ditebak sistem; ini asumsi yang harus dijelaskan owner.
+### Consequences
+- Tidak ada double-restock, dibuktikan test.
+- Keputusan RESTORED vs WASTED ada di tangan staf, bukan ditebak sistem; ini asumsi yang harus dijelaskan owner.
 
-  ### Koreksi terhadap teks PM sync
-  Teks PM: "restore recipe ingredients" tanpa syarat. Itu bertentangan dengan alasannya sendiri (minuman dibuat sebelum dibayar). Diperbaiki dengan `disposition` dan pengembalian berbasis ledger.
+### Koreksi terhadap teks PM sync
+Teks PM: "restore recipe ingredients" tanpa syarat. Itu bertentangan dengan alasannya sendiri (minuman dibuat sebelum dibayar). Diperbaiki dengan `disposition` dan pengembalian berbasis ledger.
 
-  ---
+---
 
-  ## ADR-005 — Model pembayaran
+## ADR-005 — Model pembayaran
 
-  ### Status
-  Accepted. Provider-specific clauses are **partially superseded** by approved ADR-022 only; the payment-domain decisions below remain in force.
+### Status
+Accepted. Provider-specific clauses are **partially superseded** by approved ADR-022 only; the payment-domain decisions below remain in force.
 
-  ### Decision
-  - Historical v2.1 provider-specific decision, retained for audit: canonical methods were `CASH`, `CARD_EDC`, and `QRIS_MIDTRANS`; only QRIS used a webhook; Midtrans was behind `PaymentGateway` alongside a fake test implementation. This provider choice is partially superseded by approved ADR-022 and does not change legacy V8 rows. Note: `PaymentGateway` and `XenditPaymentRequestsV3Adapter` as named here were never implemented; the actual QRIS entry point is `QrisPaymentCreator` → `XenditClient` (raw RestClient, no SDK) — see ADR-022 addendum.
-  - Legacy method `QRIS_MIDTRANS` remains valid. The Xendit method/provider mapping follows the schema decisions approved in ADR-022 / V9. The domain rules in this ADR remain unchanged.
-  - Status payment: `PENDING, PAID, FAILED, EXPIRED, CANCELLED, REFUNDED`. `REFUNDED` dicadangkan untuk fitur refund yang deferred.
-  - **Order → Payment adalah 1:N** secara permanen. Order `PAID` saat `SUM(PAID) >= total_due` dan syarat minimum spend terpenuhi. Pembayaran dengan nominal (split by amount) didukung backend sejak Month-1; UI split-bill dan `payment_allocations` (split per item) deferred.
-  - `amount` payment ≤ sisa tagihan saat dibuat (422 bila melebihi). Kembalian tunai adalah urusan UI.
-  - Settlement yang datang untuk order `VOIDED` tetap dicatat (`payments.status = PAID`), order tidak berubah, dan `audit_logs` menerima aksi `PAYMENT_ON_CLOSED_ORDER` untuk ditangani manual (BR-21).
-  - The historical Midtrans provider choice is partially superseded by approved ADR-022; preserve legacy Midtrans rows and behavior.
+### Decision
+- Historical v2.1 provider-specific decision, retained for audit: canonical methods were `CASH`, `CARD_EDC`, and `QRIS_MIDTRANS`; only QRIS used a webhook; Midtrans was behind `PaymentGateway` alongside a fake test implementation. This provider choice is partially superseded by approved ADR-022 and does not change legacy V8 rows. Note: `PaymentGateway` and `XenditPaymentRequestsV3Adapter` as named here were never implemented; the actual QRIS entry point is `QrisPaymentCreator` → `XenditClient` (raw RestClient, no SDK) — see ADR-022 addendum.
+- Legacy method `QRIS_MIDTRANS` remains valid. The Xendit method/provider mapping follows the schema decisions approved in ADR-022 / V9. The domain rules in this ADR remain unchanged.
+- Status payment: `PENDING, PAID, FAILED, EXPIRED, CANCELLED, REFUNDED`. `REFUNDED` dicadangkan untuk fitur refund yang deferred.
+- **Order → Payment adalah 1:N** secara permanen. Order `PAID` saat `SUM(PAID) >= total_due` dan syarat minimum spend terpenuhi. Pembayaran dengan nominal (split by amount) didukung backend sejak Month-1; UI split-bill dan `payment_allocations` (split per item) deferred.
+- `amount` payment ≤ sisa tagihan saat dibuat (422 bila melebihi). Kembalian tunai adalah urusan UI.
+- Settlement yang datang untuk order `VOIDED` tetap dicatat (`payments.status = PAID`), order tidak berubah, dan `audit_logs` menerima aksi `PAYMENT_ON_CLOSED_ORDER` untuk ditangani manual (BR-21).
+- The historical Midtrans provider choice is partially superseded by approved ADR-022; preserve legacy Midtrans rows and behavior.
 
-  **Preserved domain decisions:** Order 1:N Payment, split-payment-by-amount rules, amount reservation, order-row locking, concurrency invariants, settlement-on-VOIDED audit behavior, and the rule that external calls run outside locked database transactions.
+**Preserved domain decisions:** Order 1:N Payment, split-payment-by-amount rules, amount reservation, order-row locking, concurrency invariants, settlement-on-VOIDED audit behavior, and the rule that external calls run outside locked database transactions.
 
-  ### Consequences
-  Skema tidak perlu diubah ketika split-bill UI dibangun.
+### Consequences
+Skema tidak perlu diubah ketika split-bill UI dibangun.
 
-  ### Addendum v2.1 (ADR-005): konkurensi payment
-  - `amount ≤ total_due − SUM(PAID) − SUM(PENDING)`; PENDING menahan sisa.
-  - Pembuatan payment diserialkan lewat `SELECT ... FOR UPDATE` pada baris order. `Idempotency-Key` tidak menggantikan ini (hanya melindungi request identik).
-  - Historical v2.1 provider-specific flow, retained for audit: Midtrans was called between TX1 and TX2; a definite call failure was recorded as `FAILED`, and a PENDING payment without a provider reference was scheduled for expiry.
-  - The TX1/provider-call/TX2 shape remains a domain boundary, but provider-specific failure handling is superseded by approved ADR-022. An ambiguous Xendit Create must never trigger an automatic second Create: keep business status `PENDING`, keep the reservation active and BR-20 VOID protection active, and represent recovery separately. `PENDING_MANUAL_REVIEW` is not a payment business status. The operator/reconciliation procedure is OPEN.
+### Addendum v2.1 (ADR-005): konkurensi payment
+- `amount ≤ total_due − SUM(PAID) − SUM(PENDING)`; PENDING menahan sisa.
+- Pembuatan payment diserialkan lewat `SELECT ... FOR UPDATE` pada baris order. `Idempotency-Key` tidak menggantikan ini (hanya melindungi request identik).
+- Historical v2.1 provider-specific flow, retained for audit: Midtrans was called between TX1 and TX2; a definite call failure was recorded as `FAILED`, and a PENDING payment without a provider reference was scheduled for expiry.
+- The TX1/provider-call/TX2 shape remains a domain boundary, but provider-specific failure handling is superseded by approved ADR-022. An ambiguous Xendit Create must never trigger an automatic second Create: keep business status `PENDING`, keep the reservation active and BR-20 VOID protection active, and represent recovery separately. `PENDING_MANUAL_REVIEW` is not a payment business status. The operator/reconciliation procedure is OPEN.
 
-  ---
+---
 
-  ## ADR-006 — Webhook: signature vs idempotency
+## ADR-006 — Webhook: signature vs idempotency
 
-  ### Status
-  Accepted. The distinction between sender verification and event deduplication remains in force. Midtrans-specific signature, status API, and event-key clauses are **partially superseded** by approved ADR-022 only.
+### Status
+Accepted. The distinction between sender verification and event deduplication remains in force. Midtrans-specific signature, status API, and event-key clauses are **partially superseded** by approved ADR-022 only.
 
-  ### Decision
-  Dua mekanisme menyelesaikan dua masalah berbeda dan keduanya wajib; exact provider authentication and event-key contracts remain provider-specific:
+### Decision
+Dua mekanisme menyelesaikan dua masalah berbeda dan keduanya wajib; exact provider authentication and event-key contracts remain provider-specific:
 
-  | Mekanisme | Masalah yang diselesaikan | Tidak menyelesaikan |
-  |---|---|---|
-  | Verifikasi `signature_key` (SHA-512 dari `order_id + status_code + gross_amount + serverKey`) | Pengirim palsu / payload dimodifikasi | Pengiriman ulang notifikasi yang sah |
-  | Unique `(provider, event_key)` di `payment_events` | Notifikasi sah yang terkirim berkali-kali | Pengirim palsu |
+| Mekanisme | Masalah yang diselesaikan | Tidak menyelesaikan |
+|---|---|---|
+| Verifikasi `signature_key` (SHA-512 dari `order_id + status_code + gross_amount + serverKey`) | Pengirim palsu / payload dimodifikasi | Pengiriman ulang notifikasi yang sah |
+| Unique `(provider, event_key)` di `payment_events` | Notifikasi sah yang terkirim berkali-kali | Pengirim palsu |
 
-  The historical Midtrans Status API confirmation and signature formula are not Xendit contracts. Provider status confirmation, callback verification, and event-key shape for Xendit remain OPEN until verified. The state-machine principle that rejects backward transitions (for example, settlement followed by pending → `IGNORED_STALE`) remains applicable.
+The historical Midtrans Status API confirmation and signature formula are not Xendit contracts. Provider status confirmation, callback verification, and event-key shape for Xendit remain OPEN until verified. The state-machine principle that rejects backward transitions (for example, settlement followed by pending → `IGNORED_STALE`) remains applicable.
 
-  Note (2026-11-13): code-level callback-token verification (x-callback-token), Status API verification and event-key construction are implemented (ADR-022 addendum). The OPEN status above now refers to unvalidated provider-side event semantics and real provider behavior, not to missing code.
+Note (2026-11-13): code-level callback-token verification (x-callback-token), Status API verification and event-key construction are implemented (ADR-022 addendum). The OPEN status above now refers to unvalidated provider-side event semantics and real provider behavior, not to missing code.
 
-  The historical `event_key = transaction_id + ':' + transaction_status + ':' + status_code` is Midtrans-specific and is not adopted for Xendit without provider-contract verification.
+The historical `event_key = transaction_id + ':' + transaction_status + ':' + status_code` is Midtrans-specific and is not adopted for Xendit without provider-contract verification.
 
-  ### Consequences
-  Satu panggilan eksternal tambahan per webhook. Panggilan HTTP dilakukan di luar transaksi DB yang memegang lock.
+### Consequences
+Satu panggilan eksternal tambahan per webhook. Panggilan HTTP dilakukan di luar transaksi DB yang memegang lock.
 
-  ### Addendum v2.1 (ADR-006): semantik `payment_events`
-  `payment_events` = satu record kanonik per `event_key` (hasil dedup), bukan log setiap pengiriman. Duplikat memakai `INSERT ... ON CONFLICT DO NOTHING` (bukan menangkap exception, karena transaksi PostgreSQL batal pada pelanggaran unique). Enum `result`: `PROCESSED`, `IGNORED_STALE`, `REJECTED`. `IGNORED_DUPLICATE` dihapus. Duplikat teramati lewat log terstruktur; tabel receipt ditunda.
+### Addendum v2.1 (ADR-006): semantik `payment_events`
+`payment_events` = satu record kanonik per `event_key` (hasil dedup), bukan log setiap pengiriman. Duplikat memakai `INSERT ... ON CONFLICT DO NOTHING` (bukan menangkap exception, karena transaksi PostgreSQL batal pada pelanggaran unique). Enum `result`: `PROCESSED`, `IGNORED_STALE`, `REJECTED`. `IGNORED_DUPLICATE` dihapus. Duplikat teramati lewat log terstruktur; tabel receipt ditunda.
 
-  ---
+---
 
-  ## ADR-007 — Uang dan kuantitas
+## ADR-007 — Uang dan kuantitas
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Uang: `BIGINT` rupiah. Kuantitas bahan: `NUMERIC(14,3)` di DB, `BigDecimal` di Java. `double`/`float` dilarang. Pajak/service dalam basis point; pembulatan satu fungsi terpusat dengan unit test.
+### Decision
+Uang: `BIGINT` rupiah. Kuantitas bahan: `NUMERIC(14,3)` di DB, `BigDecimal` di Java. `double`/`float` dilarang. Pajak/service dalam basis point; pembulatan satu fungsi terpusat dengan unit test.
 
-  ---
+---
 
-  ## ADR-008 — Dua repo, modular monolith, ML di repo backend
+## ADR-008 — Dua repo, modular monolith, ML di repo backend
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  `nightvenue-frontend` dan `nightvenue-backend` (berisi `api/`, `ml-service/`, `infra/`). Tidak ada repo ketiga. Spring Boot adalah modular monolith package-by-feature; tidak ada microservice Java.
+### Decision
+`nightvenue-frontend` dan `nightvenue-backend` (berisi `api/`, `ml-service/`, `infra/`). Tidak ada repo ketiga. Spring Boot adalah modular monolith package-by-feature; tidak ada microservice Java.
 
-  ### Consequences
-  Kontrak FE–BE lewat OpenAPI: tipe TypeScript digenerate dari spesifikasi backend dan CI frontend gagal bila berubah tanpa pembaruan.
+### Consequences
+Kontrak FE–BE lewat OpenAPI: tipe TypeScript digenerate dari spesifikasi backend dan CI frontend gagal bila berubah tanpa pembaruan.
 
-  ---
+---
 
-  ## ADR-009 — Same-origin dan token
+## ADR-009 — Same-origin dan token
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Browser hanya memanggil origin frontend; Next.js `rewrites` meneruskan `/api/*` ke Spring Boot. Access token JWT pendek disimpan di memori. Refresh token acak, hash-nya di Redis dengan rotasi, dikirim sebagai cookie `httpOnly; Secure; SameSite=Lax`. Reuse refresh token → seluruh sesi user dicabut.
+### Decision
+Browser hanya memanggil origin frontend; Next.js `rewrites` meneruskan `/api/*` ke Spring Boot. Access token JWT pendek disimpan di memori. Refresh token acak, hash-nya di Redis dengan rotasi, dikirim sebagai cookie `httpOnly; Secure; SameSite=Lax`. Reuse refresh token → seluruh sesi user dicabut.
 
-  ### Consequences
-  Menghindari cookie lintas-situs. Seluruh panggilan API frontend harus lewat proxy.
+### Consequences
+Menghindari cookie lintas-situs. Seluruh panggilan API frontend harus lewat proxy.
 
-  ### Addendum Phase 3 — Refresh Token Rotation and Reuse Policy
+### Addendum Phase 3 — Refresh Token Rotation and Reuse Policy
 
-  **Kebijakan reuse: STRICT.** Reuse refresh token (token yang sudah dipakai dan dirotasi dipakai lagi) mencabut **seluruh** sesi user (semua family), bukan hanya family tempat reuse terjadi. Alasan: token baru tidak dapat dikembalikan ke client karena hanya hash yang disimpan server.
+**Kebijakan reuse: STRICT.** Reuse refresh token (token yang sudah dipakai dan dirotasi dipakai lagi) mencabut **seluruh** sesi user (semua family), bukan hanya family tempat reuse terjadi. Alasan: token baru tidak dapat dikembalikan ke client karena hanya hash yang disimpan server.
 
-  **Penyimpanan tombstone:** Token lama yang sudah dirotasi **tidak langsung dihapus**. Statusnya diubah menjadi `USED` dengan TTL sisa dari token asli. Ini memungkinkan deteksi reuse sampai TTL habis. Tanpa tombstone, reuse tidak dapat dibedakan dari token random yang tidak dikenal.
+**Penyimpanan tombstone:** Token lama yang sudah dirotasi **tidak langsung dihapus**. Statusnya diubah menjadi `USED` dengan TTL sisa dari token asli. Ini memungkinkan deteksi reuse sampai TTL habis. Tanpa tombstone, reuse tidak dapat dibedakan dari token random yang tidak dikenal.
 
-  **Atomicity rotasi:** Operasi rotasi (validasi token lama → tandai USED → buat token baru → perpanjang family TTL) **WAJIB atomik** menggunakan Redis Lua script. Pola GET→DEL→SET biasa rentan race condition pada concurrent refresh (dua tab, retry otomatis). `MULTI/EXEC` tidak cukup karena tidak mendukung conditional write berdasarkan hasil read.
+**Atomicity rotasi:** Operasi rotasi (validasi token lama → tandai USED → buat token baru → perpanjang family TTL) **WAJIB atomik** menggunakan Redis Lua script. Pola GET→DEL→SET biasa rentan race condition pada concurrent refresh (dua tab, retry otomatis). `MULTI/EXEC` tidak cukup karena tidak mendukung conditional write berdasarkan hasil read.
 
-  **Resolusi IP untuk rate limiting:** Karena arsitektur Next.js rewrite, Spring melihat IP proxy. Gunakan `server.forward-headers-strategy=native` dengan `server.tomcat.remoteip.internal-proxies` dari env `APP_TRUSTED_PROXIES`. Dilarang membaca `X-Forwarded-For` secara manual atau menggunakan `ForwardedHeaderFilter` (tidak punya daftar proxy tepercaya, bisa di-spoof client).
+**Resolusi IP untuk rate limiting:** Karena arsitektur Next.js rewrite, Spring melihat IP proxy. Gunakan `server.forward-headers-strategy=native` dengan `server.tomcat.remoteip.internal-proxies` dari env `APP_TRUSTED_PROXIES`. Dilarang membaca `X-Forwarded-For` secara manual atau menggunakan `ForwardedHeaderFilter` (tidak punya daftar proxy tepercaya, bisa di-spoof client).
 
-  **Konsekuensi operasional:** Dua request refresh paralel dengan token sama (dua tab, retry otomatis) menyebabkan yang kalah memicu reuse → seluruh sesi user dicabut. Frontend **WAJIB** single-flight refresh (queue request, jangan paralel). Keterbatasan ini didokumentasikan di `APPLICATION_ARCHITECTURE.md`.
+**Konsekuensi operasional:** Dua request refresh paralel dengan token sama (dua tab, retry otomatis) menyebabkan yang kalah memicu reuse → seluruh sesi user dicabut. Frontend **WAJIB** single-flight refresh (queue request, jangan paralel). Keterbatasan ini didokumentasikan di `APPLICATION_ARCHITECTURE.md`.
 
-  ---
+---
 
-  ## ADR-010 — Customer terpisah dari user
+## ADR-010 — Customer terpisah dari user
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Tabel `customers` dengan `user_id` nullable, agar tamu walk-in dapat memiliki botol tanpa akun login. Verifikasi usia disimpan sebagai flag + pemeriksa + waktu; **nomor identitas tidak disimpan**.
+### Decision
+Tabel `customers` dengan `user_id` nullable, agar tamu walk-in dapat memiliki botol tanpa akun login. Verifikasi usia disimpan sebagai flag + pemeriksa + waktu; **nomor identitas tidak disimpan**.
 
-  ---
+---
 
-  ## ADR-011 — Hybrid chat routing
+## ADR-011 — Hybrid chat routing
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Context
-  Chat harus tetap menjadi fitur utama (bukan FAQ statis), dapat dicoba recruiter tanpa API key, dan tidak membakar token untuk pertanyaan berulang.
+### Context
+Chat harus tetap menjadi fitur utama (bukan FAQ statis), dapat dicoba recruiter tanpa API key, dan tidak membakar token untuk pertanyaan berulang.
 
-  ### Decision
-  ```text
-  Spring /api/v1/chat → rate limit → validasi input → FastAPI /ml/chat/classify
-    intent lokal & confidence >= θ   → jawab dari PostgreSQL (0 token LLM)
-    OUT_OF_SCOPE & confidence >= θ   → penolakan template (0 token LLM)
-    ADVANCED_CONVERSATION atau confidence < θ
-          → ada BYOK? LLM dengan konteks tepercaya + validasi output
-          → tidak ada? ADVANCED_AI_REQUIRED
-    FastAPI tidak tersedia → ADR-012
-  ```
-  Sebelas intent: `OPENING_HOURS, VENUE_AREA, MENU_INFORMATION, BOTTLE_KEEPING, MINIMUM_SPEND, PROMOTION, TABLE_AVAILABILITY, RESERVATION, GENERAL_VENUE_INFORMATION, ADVANCED_CONVERSATION, OUT_OF_SCOPE`.
+### Decision
+```text
+Spring /api/v1/chat → rate limit → validasi input → FastAPI /ml/chat/classify
+  intent lokal & confidence >= θ   → jawab dari PostgreSQL (0 token LLM)
+  OUT_OF_SCOPE & confidence >= θ   → penolakan template (0 token LLM)
+  ADVANCED_CONVERSATION atau confidence < θ
+        → ada BYOK? LLM dengan konteks tepercaya + validasi output
+        → tidak ada? ADVANCED_AI_REQUIRED
+  FastAPI tidak tersedia → ADR-012
+```
+Sebelas intent: `OPENING_HOURS, VENUE_AREA, MENU_INFORMATION, BOTTLE_KEEPING, MINIMUM_SPEND, PROMOTION, TABLE_AVAILABILITY, RESERVATION, GENERAL_VENUE_INFORMATION, ADVANCED_CONVERSATION, OUT_OF_SCOPE`.
 
-  Aturan:
-  - θ dipilih dari **validation set** dan dicatat di sini setelah Phase 9. Nilai awal development hanya placeholder konfigurasi, bukan klaim.
-  - Classifier adalah mekanisme routing, **bukan batas keamanan**. Batas keamanan: konteks LLM hanya data publik venue, LLM tidak punya tool tulis, output divalidasi, rate limit.
-  - Karena reservasi deferred: `RESERVATION` dijawab dengan teks kebijakan, dan `TABLE_AVAILABILITY` menjawab **status meja saat ini**, bukan ketersediaan tanggal mendatang.
-  - Pemetaan intent → sumber data ada di `APPLICATION_ARCHITECTURE.md`.
+Aturan:
+- θ dipilih dari **validation set** dan dicatat di sini setelah Phase 9. Nilai awal development hanya placeholder konfigurasi, bukan klaim.
+- Classifier adalah mekanisme routing, **bukan batas keamanan**. Batas keamanan: konteks LLM hanya data publik venue, LLM tidak punya tool tulis, output divalidasi, rate limit.
+- Karena reservasi deferred: `RESERVATION` dijawab dengan teks kebijakan, dan `TABLE_AVAILABILITY` menjawab **status meja saat ini**, bukan ketersediaan tanggal mendatang.
+- Pemetaan intent → sumber data ada di `APPLICATION_ARCHITECTURE.md`.
 
-  ### Consequences
-  Dua jalur kode, keduanya wajib diuji. Chat tidak memengaruhi transaksi: kegagalan chat tidak boleh menyentuh order/payment.
+### Consequences
+Dua jalur kode, keduanya wajib diuji. Chat tidak memengaruhi transaksi: kegagalan chat tidak boleh menyentuh order/payment.
 
-  ---
+---
 
-  ## ADR-012 — Spring deterministic fallback
+## ADR-012 — Spring deterministic fallback
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Bila FastAPI timeout/tidak tersedia, Spring memakai aturan regex/keyword **maksimal lima kategori**: jam buka, alamat venue, minimum spend, area venue, kebijakan bottle keeping. Dilarang: classifier Java kedua berisi 10–15 intent atau tiruan NLP. Tidak cocok → ada BYOK ? LLM : `ADVANCED_AI_REQUIRED`.
+### Decision
+Bila FastAPI timeout/tidak tersedia, Spring memakai aturan regex/keyword **maksimal lima kategori**: jam buka, alamat venue, minimum spend, area venue, kebijakan bottle keeping. Dilarang: classifier Java kedua berisi 10–15 intent atau tiruan NLP. Tidak cocok → ada BYOK ? LLM : `ADVANCED_AI_REQUIRED`.
 
-  ---
+---
 
-  ## ADR-013 — BYOK
+## ADR-013 — BYOK
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  - Penyimpanan di browser: `sessionStorage` default; opsi "Ingat di perangkat ini" → `localStorage` dengan peringatan. Tidak ada klaim bahwa penyimpanan browser aman atau terenkripsi.
-  - Key dikirim di header `X-AI-Key` (+ `X-AI-Provider: GEMINI|GROQ`) ke Spring Boot, diteruskan ke provider untuk request itu saja. **Key transit melalui server NightVenue.**
-  - Server tidak menyimpan, tidak mencatat, dan tidak memasukkan key ke error telemetry. Test wajib membuktikan key tidak muncul di log, DB, atau respons.
-  - Teks UI yang akurat: *"Your API key is sent to NightVenue's backend for the current AI request and forwarded to the selected provider. NightVenue does not persist the key server-side."* Kalimat "key never leaves the browser" **dilarang** karena salah.
-  - `LlmProvider` adalah interface dengan dua implementasi (Gemini, Groq).
+### Decision
+- Penyimpanan di browser: `sessionStorage` default; opsi "Ingat di perangkat ini" → `localStorage` dengan peringatan. Tidak ada klaim bahwa penyimpanan browser aman atau terenkripsi.
+- Key dikirim di header `X-AI-Key` (+ `X-AI-Provider: GEMINI|GROQ`) ke Spring Boot, diteruskan ke provider untuk request itu saja. **Key transit melalui server NightVenue.**
+- Server tidak menyimpan, tidak mencatat, dan tidak memasukkan key ke error telemetry. Test wajib membuktikan key tidak muncul di log, DB, atau respons.
+- Teks UI yang akurat: *"Your API key is sent to NightVenue's backend for the current AI request and forwarded to the selected provider. NightVenue does not persist the key server-side."* Kalimat "key never leaves the browser" **dilarang** karena salah.
+- `LlmProvider` adalah interface dengan dua implementasi (Gemini, Groq).
 
-  ---
+---
 
-  ## ADR-014 — Batas FastAPI dan evaluasi ML
+## ADR-014 — Batas FastAPI dan evaluasi ML
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  FastAPI hanya: `POST /ml/chat/classify`, `POST /ml/forecast/inventory`, dan `GET /health`. Dilarang: auth, checkout, payment, mutasi inventory/bottle, aturan bisnis transaksional. Hanya dapat dijangkau dari jaringan Docker dengan `X-Internal-Token`. Kegagalan FastAPI tidak boleh menghentikan transaksi inti.
+### Decision
+FastAPI hanya: `POST /ml/chat/classify`, `POST /ml/forecast/inventory`, dan `GET /health`. Dilarang: auth, checkout, payment, mutasi inventory/bottle, aturan bisnis transaksional. Hanya dapat dijangkau dari jaringan Docker dengan `X-Internal-Token`. Kegagalan FastAPI tidak boleh menghentikan transaksi inti.
 
-  Evaluasi classifier (TF-IDF + Logistic Regression atau sekelas): training set, validation set, held-out test set, distribusi kelas, baseline keyword classifier, accuracy, precision/recall/F1 per kelas, confusion matrix, keterbatasan. **Aturan kebocoran**: set uji tidak boleh klon template dari set latih (hanya beda nama venue); wajib berisi parafrase tak terlihat dan campuran bahasa. Set uji sebaiknya ditulis terpisah dari set latih (idealnya oleh orang/agent berbeda). Dokumen menyebut: *"Evaluated using synthetic / hand-labeled portfolio data."*
+Evaluasi classifier (TF-IDF + Logistic Regression atau sekelas): training set, validation set, held-out test set, distribusi kelas, baseline keyword classifier, accuracy, precision/recall/F1 per kelas, confusion matrix, keterbatasan. **Aturan kebocoran**: set uji tidak boleh klon template dari set latih (hanya beda nama venue); wajib berisi parafrase tak terlihat dan campuran bahasa. Set uji sebaiknya ditulis terpisah dari set latih (idealnya oleh orang/agent berbeda). Dokumen menyebut: *"Evaluated using synthetic / hand-labeled portfolio data."*
 
-  Model dilatih offline, artefak (`joblib`) dibangun ke image; hanya memuat artefak buatan sendiri.
+Model dilatih offline, artefak (`joblib`) dibangun ke image; hanya memuat artefak buatan sendiri.
 
-  ---
+---
 
-  ## ADR-015 — Forecasting dan baseline
+## ADR-015 — Forecasting dan baseline
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Model (regresi dengan fitur hari-dalam-minggu + tren) dibandingkan dengan baseline sederhana (rata-rata hari-yang-sama, moving average, atau minggu lalu). Respons memuat `modelMae` dan `baselineMae` dan model terpilih. Minimal 28 hari data, selain itu 422. Data konsumsi diagregasi per `business_date` dari ledger (`SALE_DEDUCT` dan `VOID_RETURN`). Data historis bersifat sintetis dan harus dilabeli demikian.
+### Decision
+Model (regresi dengan fitur hari-dalam-minggu + tren) dibandingkan dengan baseline sederhana (rata-rata hari-yang-sama, moving average, atau minggu lalu). Respons memuat `modelMae` dan `baselineMae` dan model terpilih. Minimal 28 hari data, selain itu 422. Data konsumsi diagregasi per `business_date` dari ledger (`SALE_DEDUCT` dan `VOID_RETURN`). Data historis bersifat sintetis dan harus dilabeli demikian.
 
-  ### Addendum v2.1 (ADR-015): rumus konsumsi
-  `net_consumption = -(SUM(delta WHERE type IN ('SALE_DEDUCT','VOID_RETURN')))`. Contoh: −10 dan +4 → 6.
+### Addendum v2.1 (ADR-015): rumus konsumsi
+`net_consumption = -(SUM(delta WHERE type IN ('SALE_DEDUCT','VOID_RETURN')))`. Contoh: −10 dan +4 → 6.
 
-  ---
+---
 
-  ## ADR-016 — Kebijakan metrik jujur
+## ADR-016 — Kebijakan metrik jujur
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Tidak ada angka kinerja, akurasi, atau penghematan di README atau dokumen sebelum diukur oleh test/benchmark NightVenue sendiri. Angka contoh dari DeepSeek (12,847 request; p95 342 ms; akurasi 87,3%; hemat 99,5%) adalah contoh *format bukti*, bukan hasil, dan tidak boleh disalin.
+### Decision
+Tidak ada angka kinerja, akurasi, atau penghematan di README atau dokumen sebelum diukur oleh test/benchmark NightVenue sendiri. Angka contoh dari DeepSeek (12,847 request; p95 342 ms; akurasi 87,3%; hemat 99,5%) adalah contoh *format bukti*, bukan hasil, dan tidak boleh disalin.
 
-  Bukti wajib: A (konkurensi inventory), B (idempotensi webhook), C (evaluasi ML), D (analisis biaya hybrid chat). Detail di `PRD.md` bagian 10.
+Bukti wajib: A (konkurensi inventory), B (idempotensi webhook), C (evaluasi ML), D (analisis biaya hybrid chat). Detail di `PRD.md` bagian 10.
 
-  ---
+---
 
-  ## ADR-017 — Scope Month-1, deferred, urutan potong
+## ADR-017 — Scope Month-1, deferred, urutan potong
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  - **Tier 1 — Nightlife Transaction Core** dan **Tier 2 — AI/ML Differentiator** adalah target Month-1.
-  - **Deferred** (tidak boleh menghambat Tier 1/2, tidak boleh masuk diam-diam): reservasi, recipe versioning, last call, void anomaly detection, reaktivasi botol via email, simulasi what-if jam sibuk.
-  - **Deferred tambahan (tidak tercantum di dokumen PM; default Claude, perlu konfirmasi Owner di PRD OD-7)**: loyalty, transfer stok gudang→bar, password recovery, refund, laporan penjualan, split-bill per item (`payment_allocations`), VOID per item.
-  - **Urutan potong** bila terlambat: Tier 1 tidak boleh dipotong; Tier 2 dipotong dari belakang (Phase 10 sebelum Phase 9). Bukti A dan B (Phase 11) tidak boleh dilewati walau Tier 2 belum lengkap.
-  - 30 hari adalah target siklus engineering pertama, bukan alasan memalsukan logika transaksi.
+### Decision
+- **Tier 1 — Nightlife Transaction Core** dan **Tier 2 — AI/ML Differentiator** adalah target Month-1.
+- **Deferred** (tidak boleh menghambat Tier 1/2, tidak boleh masuk diam-diam): reservasi, recipe versioning, last call, void anomaly detection, reaktivasi botol via email, simulasi what-if jam sibuk.
+- **Deferred tambahan (tidak tercantum di dokumen PM; default Claude, perlu konfirmasi Owner di PRD OD-7)**: loyalty, transfer stok gudang→bar, password recovery, refund, laporan penjualan, split-bill per item (`payment_allocations`), VOID per item.
+- **Urutan potong** bila terlambat: Tier 1 tidak boleh dipotong; Tier 2 dipotong dari belakang (Phase 10 sebelum Phase 9). Bukti A dan B (Phase 11) tidak boleh dilewati walau Tier 2 belum lengkap.
+- 30 hari adalah target siklus engineering pertama, bukan alasan memalsukan logika transaksi.
 
-  ### Addendum v2.1 (ADR-017): dua tingkat kesiapan
-  `CORE_PORTFOLIO_READY` = Tier 1 + Bukti A/B + deployment + README + understanding gate. `FULL_NIGHTVENUE_READY` = core + Tier 2 + Bukti C/D. Memotong Tier 2 tidak membatalkan status core.
+### Addendum v2.1 (ADR-017): dua tingkat kesiapan
+`CORE_PORTFOLIO_READY` = Tier 1 + Bukti A/B + deployment + README + understanding gate. `FULL_NIGHTVENUE_READY` = core + Tier 2 + Bukti C/D. Memotong Tier 2 tidak membatalkan status core.
 
-  ---
+---
 
-  ## ADR-018 — Kebijakan versi framework
+## ADR-018 — Kebijakan versi framework
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Versi lama dalam draft (Next.js 14, Spring Boot 3.3, Python 3.11) tidak dipakai tanpa verifikasi. Phase 1 memilih rilis stabil yang saat itu masih didukung (utamakan LTS, hindari release candidate dan major yang deprecated), mencatat dan mem-pin versinya di `CONTEXT.md`. Setelah Phase 1, upgrade major memerlukan review eksplisit.
+### Decision
+Versi lama dalam draft (Next.js 14, Spring Boot 3.3, Python 3.11) tidak dipakai tanpa verifikasi. Phase 1 memilih rilis stabil yang saat itu masih didukung (utamakan LTS, hindari release candidate dan major yang deprecated), mencatat dan mem-pin versinya di `CONTEXT.md`. Setelah Phase 1, upgrade major memerlukan review eksplisit.
 
-  ---
+---
 
-  ## ADR-019 — Target hosting backend
+## ADR-019 — Target hosting backend
 
-  ### Status
-  **Proposed.** Tidak dikunci dari asumsi free-tier lama.
+### Status
+**Proposed.** Tidak dikunci dari asumsi free-tier lama.
 
-  ### Decision
-  Phase 1 menjalankan spike ke 1–2 kandidat dan mencatat RAM, cold start, biaya, dukungan Spring + FastAPI + PostgreSQL + Redis eksternal, secret, health check, dan kebutuhan outbound provider. Referensi outbound Midtrans adalah historis. Xendit Create integration (M3-B) is implemented in code (ADR-022) but live provider traffic — including the Xendit sandbox smoke test — requires separate provider-traffic authorization; the hosting target for that outbound traffic is still undecided. Hasil menggantikan status ADR ini. Frontend: Vercel kecuali ada blocker nyata. Demo publik wajib untuk portfolio; fallback bila hosting gagal: video demo + panduan menjalankan lokal.
+### Decision
+Phase 1 menjalankan spike ke 1–2 kandidat dan mencatat RAM, cold start, biaya, dukungan Spring + FastAPI + PostgreSQL + Redis eksternal, secret, health check, dan kebutuhan outbound provider. Referensi outbound Midtrans adalah historis. Xendit Create integration (M3-B) is implemented in code (ADR-022) but live provider traffic — including the Xendit sandbox smoke test — requires separate provider-traffic authorization; the hosting target for that outbound traffic is still undecided. Hasil menggantikan status ADR ini. Frontend: Vercel kecuali ada blocker nyata. Demo publik wajib untuk portfolio; fallback bila hosting gagal: video demo + panduan menjalankan lokal.
 
-  ---
+---
 
-  ## ADR-020 — Verifikasi kepemilikan botol
+## ADR-020 — Verifikasi kepemilikan botol
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  Saat deposit, server membuat token acak 128-bit, menyimpan **hash SHA-256**-nya (`bottle_vaults.qr_token_hash`), dan mengembalikan token mentah **sekali** untuk dicetak sebagai QR pada label. "Redemption" berarti menuang dari vault. Redeem mensyaratkan: (1) token QR valid, (2) `orders.customer_id` = pemilik vault, (3) `ownerConfirmed = true` dari kasir. Setiap redemption mencatat pelaku dan konfirmasi di `bottle_vault_transactions`.
+### Decision
+Saat deposit, server membuat token acak 128-bit, menyimpan **hash SHA-256**-nya (`bottle_vaults.qr_token_hash`), dan mengembalikan token mentah **sekali** untuk dicetak sebagai QR pada label. "Redemption" berarti menuang dari vault. Redeem mensyaratkan: (1) token QR valid, (2) `orders.customer_id` = pemilik vault, (3) `ownerConfirmed = true` dari kasir. Setiap redemption mencatat pelaku dan konfirmasi di `bottle_vault_transactions`.
 
-  ### Consequences
-  Ini bukti penguasaan label + pencocokan data, **bukan autentikasi kuat**: siapa pun yang memegang label dan dikonfirmasi kasir dapat redeem. Keterbatasan ditulis di README. Penerbitan ulang token untuk label hilang deferred.
+### Consequences
+Ini bukti penguasaan label + pencocokan data, **bukan autentikasi kuat**: siapa pun yang memegang label dan dikonfirmasi kasir dapat redeem. Keterbatasan ditulis di README. Penerbitan ulang token untuk label hilang deferred.
 
-  ### Addendum v2.1 (ADR-020): deposit exactly-once
-  `bottle_vaults.source_order_item_id` UNIQUE; deposit memakai `Idempotency-Key`; produk botol wajib `quantity = 1` per order item di Month-1 (satu botol fisik = satu order item). Unit-level deposit ditunda.
+### Addendum v2.1 (ADR-020): deposit exactly-once
+`bottle_vaults.source_order_item_id` UNIQUE; deposit memakai `Idempotency-Key`; produk botol wajib `quantity = 1` per order item di Month-1 (satu botol fisik = satu order item). Unit-level deposit ditunda.
 
-  ### Phase 7 addendum (dated 2026-11-14)
-  Keputusan implementasi Phase 7 Bottle Keeping (D1-D13):
-  1. D1: Customer pemilik botol diambil strictly dari order.customer_id pada order berstatus PAID. Walk-in order tanpa customerId (null) ditolak dan tidak dapat melakukan deposit pada versi ini. Request body deposit tidak memuat customerId.
-  2. D2: Snapshot idempotency BOTTLE_DEPOSIT dan BOTTLE_REDEEM tidak pernah menyimpan raw token. Replay deposit mengembalikan data vault dan penanda bahwa token sudah pernah diterbitkan. Penerbitan ulang token (token re-issue) ditunda.
-  3. D3: voidOrder mengunci baris order terlebih dahulu. Jika order memiliki order_item dengan item_type = 'BOTTLE_REDEMPTION', void langsung ditolak dengan HTTP 409 Conflict sebelum proses restore atau mutasi stok apa pun, terlepas dari disposition RESTORED atau WASTED. Reservasi idempotency di-rollback mengikuti pola transaksi Phase 5C. Tidak ada kompensasi volume vault pada void.
-  4. D4: Redeem hanya diperbolehkan pada order dengan status OPEN atau PARTIALLY_PAID.
-  5. D5: Order item redemption disisipkan lewat jalur khusus (bypassing addItems dan pemotongan stok/recipe).
-  6. D6: Background scheduler bottle expiry dikontrol oleh property tersendiri (nightvenue.bottle.expiry.enabled) dengan default disabled, terpisah total dari scheduler payment reconciliation. Validasi expiry pada jalur request tetap aktif.
-  7. D7: Durasi retensi penyimpanan botol adalah 30 hari kalender berdasarkan keputusan Owner (D7). Nilai ini dibaca dari property konfigurasi (nightvenue.bottle.retention-days), bukan kolom baru pada tabel venues. expiry_date = business date saat deposit + 30 hari. Botol tetap dapat di-redeem sepanjang hari expiry_date; botol dianggap kedaluwarsa hanya jika businessDate > expiry_date. Jika property tidak disetel, aplikasi gagal start saat bootstrap.
-  8. D8: Isolasi venue: vault.venue_id harus sama dengan order.venue_id pada saat redeem. Staf harus memiliki akses venue yang sesuai via VenueAccessService.
-  9. D9: Redeem mensyaratkan order.total_due > 0 (ditolak 422 BusinessRuleViolation bila total_due <= 0). Tidak ada endpoint close order.
-  10. D10: Harga item redemption selalu unit_price = 0 dan line_total = 0. Tidak ada biaya servis atau harga botol pada redemption.
-  11. D11: Deposit hanya valid untuk order_item dengan item_type = 'PRODUCT' dan status bukan 'VOIDED'.
-  12. D12: Tidak ada penambahan endpoint verifikasi usia customer di Phase 7. Pengujian mengandalkan fixture/seeder.
-  13. D13 (Option B): Pada tabel bottle_vault_transactions, kolom performed_by nullable hanya untuk type = 'EXPIRE' yang dipaksakan oleh CHECK constraint ck_bv_tx_actor. Transaksi manusia (DEPOSIT, REDEEM, RELEASE, ADJUST) wajib memiliki performed_by NOT NULL. Audit log untuk EXPIRE menggunakan actor_user_id = null.
-  14. Mekanisme konkurensi: Operasi deposit dan redeem mengunci baris order terkait (SELECT ... FOR UPDATE) terlebih dahulu. Settlement payment meng-UPDATE baris orders yang sama, sehingga secara mekanis terserialisasi di belakang lock tersebut. Keterbatasan yang diketahui: tidak ada pengujian balapan payment-vs-redeem yang ditambahkan, konsisten dengan dokumentasi keterbatasan pada Phase 6.
+### Phase 7 addendum (dated 2026-11-14)
+Keputusan implementasi Phase 7 Bottle Keeping (D1-D13):
+1. D1: Customer pemilik botol diambil strictly dari order.customer_id pada order berstatus PAID. Walk-in order tanpa customerId (null) ditolak dan tidak dapat melakukan deposit pada versi ini. Request body deposit tidak memuat customerId.
+2. D2: Snapshot idempotency BOTTLE_DEPOSIT dan BOTTLE_REDEEM tidak pernah menyimpan raw token. Replay deposit mengembalikan data vault dan penanda bahwa token sudah pernah diterbitkan. Penerbitan ulang token (token re-issue) ditunda.
+3. D3: voidOrder mengunci baris order terlebih dahulu. Jika order memiliki order_item dengan item_type = 'BOTTLE_REDEMPTION', void langsung ditolak dengan HTTP 409 Conflict sebelum proses restore atau mutasi stok apa pun, terlepas dari disposition RESTORED atau WASTED. Reservasi idempotency di-rollback mengikuti pola transaksi Phase 5C. Tidak ada kompensasi volume vault pada void.
+4. D4: Redeem hanya diperbolehkan pada order dengan status OPEN atau PARTIALLY_PAID.
+5. D5: Order item redemption disisipkan lewat jalur khusus (bypassing addItems dan pemotongan stok/recipe).
+6. D6: Background scheduler bottle expiry dikontrol oleh property tersendiri (nightvenue.bottle.expiry.enabled) dengan default disabled, terpisah total dari scheduler payment reconciliation. Validasi expiry pada jalur request tetap aktif.
+7. D7: Durasi retensi penyimpanan botol adalah 30 hari kalender berdasarkan keputusan Owner (D7). Nilai ini dibaca dari property konfigurasi (nightvenue.bottle.retention-days), bukan kolom baru pada tabel venues. expiry_date = business date saat deposit + 30 hari. Botol tetap dapat di-redeem sepanjang hari expiry_date; botol dianggap kedaluwarsa hanya jika businessDate > expiry_date. Jika property tidak disetel, aplikasi gagal start saat bootstrap.
+8. D8: Isolasi venue: vault.venue_id harus sama dengan order.venue_id pada saat redeem. Staf harus memiliki akses venue yang sesuai via VenueAccessService.
+9. D9: Redeem mensyaratkan order.total_due > 0 (ditolak 422 BusinessRuleViolation bila total_due <= 0). Tidak ada endpoint close order.
+10. D10: Harga item redemption selalu unit_price = 0 dan line_total = 0. Tidak ada biaya servis atau harga botol pada redemption.
+11. D11: Deposit hanya valid untuk order_item dengan item_type = 'PRODUCT' dan status bukan 'VOIDED'.
+12. D12: Tidak ada penambahan endpoint verifikasi usia customer di Phase 7. Pengujian mengandalkan fixture/seeder.
+13. D13 (Option B): Pada tabel bottle_vault_transactions, kolom performed_by nullable hanya untuk type = 'EXPIRE' yang dipaksakan oleh CHECK constraint ck_bv_tx_actor. Transaksi manusia (DEPOSIT, REDEEM, RELEASE, ADJUST) wajib memiliki performed_by NOT NULL. Audit log untuk EXPIRE menggunakan actor_user_id = null.
+14. Mekanisme konkurensi: Operasi deposit dan redeem mengunci baris order terkait (SELECT ... FOR UPDATE) terlebih dahulu. Settlement payment meng-UPDATE baris orders yang sama, sehingga secara mekanis terserialisasi di belakang lock tersebut. Keterbatasan yang diketahui: tidak ada pengujian balapan payment-vs-redeem yang ditambahkan, konsisten dengan dokumentasi keterbatasan pada Phase 6.
 
-  ---
+---
 
-  ## ADR-021 — Phase 5C VOID dan SERVE
+## ADR-021 — Phase 5C VOID dan SERVE
 
-  ### Status
-  Accepted.
+### Status
+Accepted.
 
-  ### Decision
-  - Phase 5C voids the entire OPEN order; it serves one ORDERED item. SERVE allows parent status OPEN, PARTIALLY_PAID, or PAID; VOIDED and REFUNDED are rejected.
-  - VOID defaults omitted disposition to RESTORED in application logic. The database has no default. SERVED items are always logged as WASTED. `approved_by` is set to the executing Manager/Admin only when subtotal is strictly above the venue threshold.
-  - VOID precedence is request/header validation; order read and venue authorization; CASHIER explicit WASTED rejection; idempotency reserve/replay; order lock; OPEN status check; cashier threshold/SERVED approval check; execute.
-  - Restore uses original SALE_DEDUCT ledger rows, one VOID_RETURN per row, with matching void_log reference. Missing deductions fail and roll back the transaction. Global ordering is `inventory_items.id ASC`, then `order_item_id ASC`, then ledger ID; inventory locks are acquired once per inventory ID in ascending order.
-  - Partial loss of SALE_DEDUCT rows is not detectable from the current schema; only zero SALE_DEDUCT rows for an ORDERED+RESTORED item is enforced.
-  - Table release skips null table IDs. A non-null table must transition OCCUPIED to AVAILABLE exactly once; zero rows is an invariant failure and rolls back VOID.
-  - `ManagerApprovalRequired` maps to HTTP 403 with `MANAGER_APPROVAL_REQUIRED`. Idempotency reservation, response, and all business effects share one transaction.
-  - Payment guard for PENDING/PAID transactions: deferred to Phase 6. Not implemented in Phase 5C.
+### Decision
+- Phase 5C voids the entire OPEN order; it serves one ORDERED item. SERVE allows parent status OPEN, PARTIALLY_PAID, or PAID; VOIDED and REFUNDED are rejected.
+- VOID defaults omitted disposition to RESTORED in application logic. The database has no default. SERVED items are always logged as WASTED. `approved_by` is set to the executing Manager/Admin only when subtotal is strictly above the venue threshold.
+- VOID precedence is request/header validation; order read and venue authorization; CASHIER explicit WASTED rejection; idempotency reserve/replay; order lock; OPEN status check; cashier threshold/SERVED approval check; execute.
+- Restore uses original SALE_DEDUCT ledger rows, one VOID_RETURN per row, with matching void_log reference. Missing deductions fail and roll back the transaction. Global ordering is `inventory_items.id ASC`, then `order_item_id ASC`, then ledger ID; inventory locks are acquired once per inventory ID in ascending order.
+- Partial loss of SALE_DEDUCT rows is not detectable from the current schema; only zero SALE_DEDUCT rows for an ORDERED+RESTORED item is enforced.
+- Table release skips null table IDs. A non-null table must transition OCCUPIED to AVAILABLE exactly once; zero rows is an invariant failure and rolls back VOID.
+- `ManagerApprovalRequired` maps to HTTP 403 with `MANAGER_APPROVAL_REQUIRED`. Idempotency reservation, response, and all business effects share one transaction.
+- Payment guard for PENDING/PAID transactions: deferred to Phase 6. Not implemented in Phase 5C.
 
-  **Phase 6 implementation note (dated 2026-11-13).** The BR-20 payment guard is now implemented: `OrderLifecycleService.voidOrder()` (`OrderLifecycleService.java:89`) rejects VOID with `Conflict("Order has active payments")` while holding the order row lock and before the OPEN-status gate, via `PaymentRepository.existsActiveByOrder()` (`PaymentRepository.java:42`, `status IN ('PENDING','PAID')`). This preserves the Phase 5C historical deferral above as a record of what was true then. Evidence: `PaymentIntegrationTests.void_withPaidPayment_409` and `void_withPendingPayment_409` (`PaymentIntegrationTests.java:696,708`) confirm VOID is rejected with 409 when a PENDING or PAID payment exists. Related Phase 6 evidence: order settlement releases the table only when `fullyPaid` (`PaymentService`), so an unresolved PENDING Xendit row keeps the table OCCUPIED. VOID of an order with settled payment remains refund-territory (refund DEFERRED, no milestone assigned).
+**Phase 6 implementation note (dated 2026-11-13).** The BR-20 payment guard is now implemented: `OrderLifecycleService.voidOrder()` (`OrderLifecycleService.java:89`) rejects VOID with `Conflict("Order has active payments")` while holding the order row lock and before the OPEN-status gate, via `PaymentRepository.existsActiveByOrder()` (`PaymentRepository.java:42`, `status IN ('PENDING','PAID')`). This preserves the Phase 5C historical deferral above as a record of what was true then. Evidence: `PaymentIntegrationTests.void_withPaidPayment_409` and `void_withPendingPayment_409` (`PaymentIntegrationTests.java:696,708`) confirm VOID is rejected with 409 when a PENDING or PAID payment exists. Related Phase 6 evidence: order settlement releases the table only when `fullyPaid` (`PaymentService`), so an unresolved PENDING Xendit row keeps the table OCCUPIED. VOID of an order with settled payment remains refund-territory (refund DEFERRED, no milestone assigned).
 
-  ### Consequences
-  The payment-vs-VOID race and payment state guard are Phase 6 responsibilities. PARTIALLY_PAID orders have no cancellation path until refund support exists.
+### Consequences
+The payment-vs-VOID race and payment state guard are Phase 6 responsibilities. PARTIALLY_PAID orders have no cancellation path until refund support exists.
 
-  ---
+---
 
-  ## ADR-022 — Xendit Payment Requests v3 (M3-A/V9 approval and M4 contract)
+## ADR-022 — Xendit Payment Requests v3 (M3-A/V9 approval and M4 contract)
 
-  ### Status
-  **Approved with binding notes (PM FINAL SYNC).** M3-A, V9, and their schema tests are approved in the specified commit order. This does not authorize starting M3-B implementation or M4 provider traffic.
+### Status
+**Approved with binding notes (PM FINAL SYNC).** M3-A, V9, and their schema tests are approved in the specified commit order. This does not authorize starting M3-B implementation or M4 provider traffic.
 
-  ### Context
-  The Phase 6 documentation currently contains Midtrans-specific behavior that must not be presented as the planned Xendit contract. V1–V8 are immutable, and the V8 schema contains legacy `QRIS_MIDTRANS` data and constraints.
+### Context
+The Phase 6 documentation currently contains Midtrans-specific behavior that must not be presented as the planned Xendit contract. V1–V8 are immutable, and the V8 schema contains legacy `QRIS_MIDTRANS` data and constraints.
 
-  ### Proposed decision
-  - Use Xendit Payment Requests v3 for the approved M3-A/V9 scope. M4 implementation remains future work under the contract below.
-  - Preserve the domain decisions from ADR-005/006: Payment 1:N, split-payment-by-amount, amount reservation, order locking, concurrency invariants, deduplication principles, and audit behavior. ADR-005 and ADR-006 are only partially superseded for provider-specific clauses.
-  - Keep `provider_order_id` for legacy Midtrans values; V9 adds `provider_reference_id` for NightVenue's Xendit `reference_id` and nullable `provider_request_id` for Xendit's `payment_request_id`. `provider_transaction_id` remains nullable; its exact Xendit `payment_id` mapping is OPEN_QUESTION for M4.
-  - Do not assume Get Payment Request can query by `reference_id`; its documented path requires `payment_request_id`.
-  - An ambiguous Create outcome never triggers automatic Create retry. Initially keep payment status `PENDING`, the amount reservation active, and BR-20 VOID protection in force. M4 may move `AMBIGUOUS` to `PAID` only after authenticated and correlated provider evidence; do not force `charge_state=ACCEPTED` to permit that status.
-  - The M4 contract must permit nullable or populated `provider_request_id` for `AMBIGUOUS`, so an authenticated Xendit webhook can recover `payment_request_id`. Correlation uses `reference_id`, `business_id`, `currency`, `amount`, `payment_id`, and `payment_request_id`.
-  - M4 must validate the webhook callback token and protect against duplicate events. Preserve the unique `(provider, event_key)` guard; exact Xendit event-key construction remains OPEN.
+### Proposed decision
+- Use Xendit Payment Requests v3 for the approved M3-A/V9 scope. M4 implementation remains future work under the contract below.
+- Preserve the domain decisions from ADR-005/006: Payment 1:N, split-payment-by-amount, amount reservation, order locking, concurrency invariants, deduplication principles, and audit behavior. ADR-005 and ADR-006 are only partially superseded for provider-specific clauses.
+- Keep `provider_order_id` for legacy Midtrans values; V9 adds `provider_reference_id` for NightVenue's Xendit `reference_id` and nullable `provider_request_id` for Xendit's `payment_request_id`. `provider_transaction_id` remains nullable; its exact Xendit `payment_id` mapping is OPEN_QUESTION for M4.
+- Do not assume Get Payment Request can query by `reference_id`; its documented path requires `payment_request_id`.
+- An ambiguous Create outcome never triggers automatic Create retry. Initially keep payment status `PENDING`, the amount reservation active, and BR-20 VOID protection in force. M4 may move `AMBIGUOUS` to `PAID` only after authenticated and correlated provider evidence; do not force `charge_state=ACCEPTED` to permit that status.
+- The M4 contract must permit nullable or populated `provider_request_id` for `AMBIGUOUS`, so an authenticated Xendit webhook can recover `payment_request_id`. Correlation uses `reference_id`, `business_id`, `currency`, `amount`, `payment_id`, and `payment_request_id`.
+- M4 must validate the webhook callback token and protect against duplicate events. Preserve the unique `(provider, event_key)` guard; exact Xendit event-key construction remains OPEN.
 
-  Note (2026-11-13): code-level callback-token verification (x-callback-token), Status API verification and event-key construction are implemented (ADR-022 addendum). The OPEN status above now refers to unvalidated provider-side event semantics and real provider behavior, not to missing code.
-  - V9 adds `AMBIGUOUS` while keeping V1–V8 unchanged. Its status matrix permits `AMBIGUOUS` with `PAID` after the application has verified settlement evidence.
-  - M3-B implementation is not part of this closure. Keep unverified QRIS request/action shape, expiry, Create idempotency, and other provider-specific semantics open.
-  - Frontend receives safe QR data from NightVenue only, polls the NightVenue payment GET endpoint, and never calls Xendit directly. QR rendering details remain open until the QRIS Indonesia response is verified.
+Note (2026-11-13): code-level callback-token verification (x-callback-token), Status API verification and event-key construction are implemented (ADR-022 addendum). The OPEN status above now refers to unvalidated provider-side event semantics and real provider behavior, not to missing code.
+- V9 adds `AMBIGUOUS` while keeping V1–V8 unchanged. Its status matrix permits `AMBIGUOUS` with `PAID` after the application has verified settlement evidence.
+- M3-B implementation is not part of this closure. Keep unverified QRIS request/action shape, expiry, Create idempotency, and other provider-specific semantics open.
+- Frontend receives safe QR data from NightVenue only, polls the NightVenue payment GET endpoint, and never calls Xendit directly. QR rendering details remain open until the QRIS Indonesia response is verified.
 
-  ### Consequences
-  The approved commit order is M3-A only, then V9 plus `PaymentSchemaMigrationTests`, then documentation and `.env.example`. Full regression must pass before commits; preserve unrelated worktree changes, do not stage unrelated files, and do not push to main.
+### Consequences
+The approved commit order is M3-A only, then V9 plus `PaymentSchemaMigrationTests`, then documentation and `.env.example`. Full regression must pass before commits; preserve unrelated worktree changes, do not stage unrelated files, and do not push to main.
 
-  ### PM Decision Addendum — M4-A (approved)
+### PM Decision Addendum — M4-A (approved)
 
-  - The V8 `payment_events.payment_id NOT NULL` contract remains unchanged. After callback authentication and successful Status API verification, a genuinely unmatched callback is acknowledged with HTTP 200, creates no event/payment/order row, and emits a sanitized warning. No V10 migration is authorized for unmatched events.
-  - A locally terminal `FAILED`, `EXPIRED`, or `CANCELLED` payment never transitions to `PAID` in M4-A, even when Xendit reports `SUCCEEDED`. Record a linked `REJECTED` event, an anomaly, and a sanitized manual-review warning. Do not change `PaymentStateMachine`.
-  - Authenticated, correlated, Status-API-verified `SUCCEEDED` may recover `SENDING`/`NOT_SENT` to `status=PAID`, `charge_state=AMBIGUOUS`, and the verified request ID in one conditional update. The reference, request ID, amount, currency, country, type, channel, and provider status must match; never force `ACCEPTED`.
-  - Status API 404, timeout, connection errors, 5xx, 401/403, or malformed responses cause HTTP 503 and no event/payment mutation. 404 never means payment failure or expiry.
-  - M4-A handles documented `payment.capture` and `payment.failure` payloads under top-level `event` and nested `data`. Do not infer `payment_request.expiry` fields; defer it to M4-B reconciliation.
+- The V8 `payment_events.payment_id NOT NULL` contract remains unchanged. After callback authentication and successful Status API verification, a genuinely unmatched callback is acknowledged with HTTP 200, creates no event/payment/order row, and emits a sanitized warning. No V10 migration is authorized for unmatched events.
+- A locally terminal `FAILED`, `EXPIRED`, or `CANCELLED` payment never transitions to `PAID` in M4-A, even when Xendit reports `SUCCEEDED`. Record a linked `REJECTED` event, an anomaly, and a sanitized manual-review warning. Do not change `PaymentStateMachine`.
+- Authenticated, correlated, Status-API-verified `SUCCEEDED` may recover `SENDING`/`NOT_SENT` to `status=PAID`, `charge_state=AMBIGUOUS`, and the verified request ID in one conditional update. The reference, request ID, amount, currency, country, type, channel, and provider status must match; never force `ACCEPTED`.
+- Status API 404, timeout, connection errors, 5xx, 401/403, or malformed responses cause HTTP 503 and no event/payment mutation. 404 never means payment failure or expiry.
+- M4-A handles documented `payment.capture` and `payment.failure` payloads under top-level `event` and nested `data`. Do not infer `payment_request.expiry` fields; defer it to M4-B reconciliation.
 
-  ### PM Closure — M4-A/M4-B (approved)
+### PM Closure — M4-A/M4-B (approved)
 
-  - Reconciliation defaults (D1, approved): `enabled=false`, `fixedDelay=PT5M`, `minAge=PT1H`, `batchSize=50`, `maxPerCycle=10`. Initial operational defaults, not guaranteed SLAs. Scheduling stays disabled by default; do not auto-enable it in production configuration.
-  - Provider `CANCELED` (D2, approved): no payment status mutation, no event insertion, one sanitized warning per cycle reporting affected payment IDs for manual review. `PaymentStateMachine` is not modified for `PENDING -> CANCELLED`; reservations remain held and BR-20 may block VOID until the row is manually resolved.
-  - SENDING / missing `provider_request_id` (D3, approved): never polled, never marked FAILED/EXPIRED/PAID from elapsed time; manual review only. Recovery through the webhook remains allowed only with verified provider evidence and reference correlation.
-  - Terminal resurrection (D4, REJECTED): FAILED/EXPIRED/CANCELLED never become PAID. The M4-A policy stands: unchanged payment plus a linked `REJECTED` event and anomaly.
-  - Payment request ID mismatch (D5): a Status API response whose `id` differs from the requested ID is MALFORMED and can never settle or mutate a payment (unit test `statusApi_responseIdDifferentFromRequestedId_isMalformed`, integration test `paymentRequestIdMismatchResponseNeverMutatesOrSettles`).
-  - SENDING + verified `payment.failure` (D6, approved): the settlement CAS writes `charge_state=AMBIGUOUS` together with `status=FAILED` in one conditional update. `AMBIGUOUS` records the unknown local Create acknowledgement while the payment outcome has been independently verified as FAILED. Verified against the committed V9 constraints on Testcontainers PostgreSQL (no SQLSTATE 23514); see `paymentFailureOnSendingRowWritesV9ValidFailedOutcome`.
-  - Reconciliation events use `event_key = reconcile:<providerStatus>:<payment_request_id>:<payment_id>` so one outcome cannot shadow a later one; the scheduler is conditional on `enabled=true` and multi-instance safety relies on the settlement CAS, not a distributed lock.
-  - No automatic local QRIS expiry assumption: `payment_request.expiry` stays acknowledged with 200 and no change; expiry is only resolved through the verified Status API.
+- Reconciliation defaults (D1, approved): `enabled=false`, `fixedDelay=PT5M`, `minAge=PT1H`, `batchSize=50`, `maxPerCycle=10`. Initial operational defaults, not guaranteed SLAs. Scheduling stays disabled by default; do not auto-enable it in production configuration.
+- Provider `CANCELED` (D2, approved): no payment status mutation, no event insertion, one sanitized warning per cycle reporting affected payment IDs for manual review. `PaymentStateMachine` is not modified for `PENDING -> CANCELLED`; reservations remain held and BR-20 may block VOID until the row is manually resolved.
+- SENDING / missing `provider_request_id` (D3, approved): never polled, never marked FAILED/EXPIRED/PAID from elapsed time; manual review only. Recovery through the webhook remains allowed only with verified provider evidence and reference correlation.
+- Terminal resurrection (D4, REJECTED): FAILED/EXPIRED/CANCELLED never become PAID. The M4-A policy stands: unchanged payment plus a linked `REJECTED` event and anomaly.
+- Payment request ID mismatch (D5): a Status API response whose `id` differs from the requested ID is MALFORMED and can never settle or mutate a payment (unit test `statusApi_responseIdDifferentFromRequestedId_isMalformed`, integration test `paymentRequestIdMismatchResponseNeverMutatesOrSettles`).
+- SENDING + verified `payment.failure` (D6, approved): the settlement CAS writes `charge_state=AMBIGUOUS` together with `status=FAILED` in one conditional update. `AMBIGUOUS` records the unknown local Create acknowledgement while the payment outcome has been independently verified as FAILED. Verified against the committed V9 constraints on Testcontainers PostgreSQL (no SQLSTATE 23514); see `paymentFailureOnSendingRowWritesV9ValidFailedOutcome`.
+- Reconciliation events use `event_key = reconcile:<providerStatus>:<payment_request_id>:<payment_id>` so one outcome cannot shadow a later one; the scheduler is conditional on `enabled=true` and multi-instance safety relies on the settlement CAS, not a distributed lock.
+- No automatic local QRIS expiry assumption: `payment_request.expiry` stays acknowledged with 200 and no change; expiry is only resolved through the verified Status API.
 
-  ### Implementation status addendum (dated 2026-11-13)
+### Implementation status addendum (dated 2026-11-13)
 
-  Written from committed source; supersedes nothing above and does not resolve any OPEN item.
+Written from committed source; supersedes nothing above and does not resolve any OPEN item.
 
-  Reading note: the Status and Proposed decision statements above record the original M3-A/V9 approval boundary and are retained for audit. Subsequent PM approvals authorized M3-B implementation and M4-A/M4-B implementation as described below; they did not authorize live provider traffic. The earlier statement that exact Xendit event-key construction remains OPEN refers to provider-side event semantics. Code-level event-key construction is now implemented; provider-side semantics remain unvalidated pending approved sandbox testing.
+Reading note: the Status and Proposed decision statements above record the original M3-A/V9 approval boundary and are retained for audit. Subsequent PM approvals authorized M3-B implementation and M4-A/M4-B implementation as described below; they did not authorize live provider traffic. The earlier statement that exact Xendit event-key construction remains OPEN refers to provider-side event semantics. Code-level event-key construction is now implemented; provider-side semantics remain unvalidated pending approved sandbox testing.
 
-  **Implemented (M3-B + V9, Phase 6 implementation):** the QRIS create orchestrator is `QrisPaymentCreator` (`QrisPaymentCreator.java:36-57`) — provider gate (`XenditProperties.isConfigured`, `XenditProperties.java:59-61`), then TX1 → `XenditClient.createQris` (`xendit/XenditClient.java:62-88`) → TX2. TX1/TX2 live in `QrisCreateTransactions` (`QrisCreateTransactions.java:75-135` begin, `:144-202` finish): TX1 reserves the idempotency key, locks the order row, validates the remaining balance, inserts the `SENDING` payment with `charge_started_at`, and commits; TX2 applies `finalizeCharge` as a version-guarded compare-and-set and completes the idempotency snapshot in the same transaction. The provider HTTP client is a raw `RestClient` (no SDK, no `PaymentGateway` interface, no adapter class); `buildCreatePayload` (`XenditClient.java:129-138`) sends `reference_id`, `type`, `country`, `currency`, `request_amount`, `channel_code` and its exact shape remains UNVERIFIED until the sandbox smoke test.
+**Implemented (M3-B + V9, Phase 6 implementation):** the QRIS create orchestrator is `QrisPaymentCreator` (`QrisPaymentCreator.java:36-57`) — provider gate (`XenditProperties.isConfigured`, `XenditProperties.java:59-61`), then TX1 → `XenditClient.createQris` (`xendit/XenditClient.java:62-88`) → TX2. TX1/TX2 live in `QrisCreateTransactions` (`QrisCreateTransactions.java:75-135` begin, `:144-202` finish): TX1 reserves the idempotency key, locks the order row, validates the remaining balance, inserts the `SENDING` payment with `charge_started_at`, and commits; TX2 applies `finalizeCharge` as a version-guarded compare-and-set and completes the idempotency snapshot in the same transaction. The provider HTTP client is a raw `RestClient` (no SDK, no `PaymentGateway` interface, no adapter class); `buildCreatePayload` (`XenditClient.java:129-138`) sends `reference_id`, `type`, `country`, `currency`, `request_amount`, `channel_code` and its exact shape remains UNVERIFIED until the sandbox smoke test.
 
-  **Implemented (M4-A — webhook authentication, Status API verification, settlement):** `XenditWebhookController` (`/api/v1/webhooks/xendit`, `XenditWebhookController.java:31-62`) verifies the `x-callback-token` with a constant-time comparison, supports `payment.capture` and `payment.failure`, and requires a non-blank `payment_request_id`; it then performs an independent `GET /v3/payment_requests/{id}` Status API verification (`XenditClient.getPaymentRequest`, `:90-121`) before any settlement. `XenditWebhookService.apply/applyTransaction` (`XenditWebhookService.java:62-127`) validates correlation, applies the conditional settlement (`payments.applyVerifiedStatus`, `:104`), settles the order (`orders.applySettlement`, `:112`), releases the table when the order is fully paid, and records the deduplicated `payment_events` row (`:127`).
+**Implemented (M4-A — webhook authentication, Status API verification, settlement):** `XenditWebhookController` (`/api/v1/webhooks/xendit`, `XenditWebhookController.java:31-62`) verifies the `x-callback-token` with a constant-time comparison, supports `payment.capture` and `payment.failure`, and requires a non-blank `payment_request_id`; it then performs an independent `GET /v3/payment_requests/{id}` Status API verification (`XenditClient.getPaymentRequest`, `:90-121`) before any settlement. `XenditWebhookService.apply/applyTransaction` (`XenditWebhookService.java:62-127`) validates correlation, applies the conditional settlement (`payments.applyVerifiedStatus`, `:104`), settles the order (`orders.applySettlement`, `:112`), releases the table when the order is fully paid, and records the deduplicated `payment_events` row (`:127`).
 
-  **Implemented (M4-B — opt-in reconciliation):** `PaymentReconciliationService.reconcile()` (`PaymentReconciliationService.java:62-88`) selects queryable candidates, re-verifies each one through the Status API outside any transaction or row lock, settles `SUCCEEDED`/`FAILED`/`EXPIRED` through the same settlement path, treats provider `CANCELED` as a per-cycle no-op warning, and warns about unqueryable PENDING rows. The scheduler is gated by `nightvenue.payment.reconciliation.enabled=true` and the default is `enabled=false` (`PaymentReconciliationProperties.java:15`, `PaymentReconciliationScheduler.java:13`).
+**Implemented (M4-B — opt-in reconciliation):** `PaymentReconciliationService.reconcile()` (`PaymentReconciliationService.java:62-88`) selects queryable candidates, re-verifies each one through the Status API outside any transaction or row lock, settles `SUCCEEDED`/`FAILED`/`EXPIRED` through the same settlement path, treats provider `CANCELED` as a per-cycle no-op warning, and warns about unqueryable PENDING rows. The scheduler is gated by `nightvenue.payment.reconciliation.enabled=true` and the default is `enabled=false` (`PaymentReconciliationProperties.java:15`, `PaymentReconciliationScheduler.java:13`).
 
-  **Event key:** code-level construction exists in both paths — webhook `event + ":" + requestId + ":" + payment_id|capture_id` (`XenditWebhookService.java:72`) and reconciliation `reconcile:<providerStatus>` prefixed by the same builder (`PaymentReconciliationService.java:128-130`), both persisted under the unique `(provider, event_key)` guard. What remains unvalidated is the **provider-side** event semantics (which provider fields identify one business event) until approved sandbox testing; the code-level construction is implemented, not absent.
+**Event key:** code-level construction exists in both paths — webhook `event + ":" + requestId + ":" + payment_id|capture_id` (`XenditWebhookService.java:72`) and reconciliation `reconcile:<providerStatus>` prefixed by the same builder (`PaymentReconciliationService.java:128-130`), both persisted under the unique `(provider, event_key)` guard. What remains unvalidated is the **provider-side** event semantics (which provider fields identify one business event) until approved sandbox testing; the code-level construction is implemented, not absent.
 
-  **Still OPEN / not validated against the real provider:** the Xendit sandbox smoke test (`XenditSmokeTest` is skipped by design via `@EnabledIfSystemProperty`), provider-side event semantics, provider `CANCELED` local handling, `provider_transaction_id` ↔ Xendit `payment_id` mapping, QRIS request/action payload shape, expiry semantics, and Create idempotency guarantees. Local test evidence at baseline `ec3cd9e`: `PaymentRunbookQueriesIntegrationTests` (8 tests) and `PaymentConcurrencyIntegrationTests` (6 tests) run on Testcontainers PostgreSQL; full suite `Tests run: 570, Failures: 0, Errors: 0, Skipped: 1` (the single skip is `XenditSmokeTest`, by design).
+**Still OPEN / not validated against the real provider:** the Xendit sandbox smoke test (`XenditSmokeTest` is skipped by design via `@EnabledIfSystemProperty`), provider-side event semantics, provider `CANCELED` local handling, `provider_transaction_id` ↔ Xendit `payment_id` mapping, QRIS request/action payload shape, expiry semantics, and Create idempotency guarantees. Local test evidence at baseline `ec3cd9e`: `PaymentRunbookQueriesIntegrationTests` (8 tests) and `PaymentConcurrencyIntegrationTests` (6 tests) run on Testcontainers PostgreSQL; full suite `Tests run: 570, Failures: 0, Errors: 0, Skipped: 1` (the single skip is `XenditSmokeTest`, by design).
 
-  ## ADR-023 — Runbook operasional: diagnostik read-only untuk payment QRIS Xendit yang belum tuntas (M5-C, approved)
+## ADR-023 — Runbook operasional: diagnostik read-only untuk payment QRIS Xendit yang belum tuntas (M5-C, approved)
 
-  ### Konteks
+### Konteks
 
-  M4-A/M4-B (settlement + reconciliation) dan M5-A/M5-B meninggalkan beberapa kategori baris
-  payment yang belum tuntas (SENDING, AMBIGUOUS tanpa request id, key idempotency in-flight).
-  Keputusan ini mendokumentasikan diagnostik **read-only** untuk operator. Semua query di bawah
-  telah diverifikasi terhadap V4/V6/V8/V9 dan dieksekusi pada PostgreSQL Testcontainers oleh
-  `PaymentRunbookQueriesIntegrationTests` (SQL di file ini identik dengan SQL yang dijalankan test).
-  Tidak ada pernyataan UPDATE/DELETE/INSERT operasional di runbook ini.
+M4-A/M4-B (settlement + reconciliation) dan M5-A/M5-B meninggalkan beberapa kategori baris
+payment yang belum tuntas (SENDING, AMBIGUOUS tanpa request id, key idempotency in-flight).
+Keputusan ini mendokumentasikan diagnostik **read-only** untuk operator. Semua query di bawah
+telah diverifikasi terhadap V4/V6/V8/V9 dan dieksekusi pada PostgreSQL Testcontainers oleh
+`PaymentRunbookQueriesIntegrationTests` (SQL di file ini identik dengan SQL yang dijalankan test).
+Tidak ada pernyataan UPDATE/DELETE/INSERT operasional di runbook ini.
 
-  ### Fakta schema/source yang menjadi dasar (terverifikasi)
+### Fakta schema/source yang menjadi dasar (terverifikasi)
 
-  - Predikat "active payment" = `status IN ('PENDING','PAID')` — persis
-    `PaymentRepository.sumActiveByOrder()` (PaymentRepository.java:60-67) dan
-    `existsActiveByOrder()` (PaymentRepository.java:42-49).
-  - BR-28: outstanding = `orders.total_due - sumActiveByOrder(orderId)` (QrisCreateTransactions.java:110-113).
-  - BR-20: `voidOrder` menolak VOID bila `existsActiveByOrder(orderId)` true, sambil memegang lock
-    order, sebelum gerbang status OPEN (OrderLifecycleService.java:87-92).
-  - `payments.amount BIGINT`, `orders.total_due BIGINT`, `orders.paid_total BIGINT` (V8:27, V6:16-17).
-  - `payments.charge_state`, `payments.charge_started_at`, `payments.provider_request_id` (V8:33-34; V9 menambah
-    `provider_reference_id`, `provider_request_id VARCHAR(39)`, `qr_payload`).
-  - `ck_payments_charge_started` (V8:61-63) hanya mewajibkan `charge_started_at` NOT NULL untuk
-    `SENDING`; baris `NOT_SENT` boleh memiliki `charge_started_at` NULL — karena itu Q1/Q2
-    memakai `(charge_started_at IS NULL OR charge_started_at < now() - interval '1 hour')`.
-  - `idempotency_keys`: `response_status INT` nullable, `created_at TIMESTAMPTZ NOT NULL` (V4:29-38)
-    → diagnostik usia in-flight key didukung schema.
-  - **Tidak ada** job cleanup idempotency di production source; hanya komentar "eligible for cleanup
-    ... deferred" (IdempotencyRepository.java:15-17). Key in-flight bisa bertahan tanpa batas waktu.
-  - Kandidat reconciliation = Q3, mirror persis `findXenditReconciliationCandidates()`
-    (PaymentRepository.java:102-112). Scheduler default `enabled=false` (PaymentReconciliationProperties.java:18-34);
-    mengaktifkannya adalah keputusan operasional terpisah. Provider `CANCELED` = no-op dengan
-    warning tersanitasi (PaymentReconciliationService.java:114-118).
+- Predikat "active payment" = `status IN ('PENDING','PAID')` — persis
+  `PaymentRepository.sumActiveByOrder()` (PaymentRepository.java:60-67) dan
+  `existsActiveByOrder()` (PaymentRepository.java:42-49).
+- BR-28: outstanding = `orders.total_due - sumActiveByOrder(orderId)` (QrisCreateTransactions.java:110-113).
+- BR-20: `voidOrder` menolak VOID bila `existsActiveByOrder(orderId)` true, sambil memegang lock
+  order, sebelum gerbang status OPEN (OrderLifecycleService.java:87-92).
+- `payments.amount BIGINT`, `orders.total_due BIGINT`, `orders.paid_total BIGINT` (V8:27, V6:16-17).
+- `payments.charge_state`, `payments.charge_started_at`, `payments.provider_request_id` (V8:33-34; V9 menambah
+  `provider_reference_id`, `provider_request_id VARCHAR(39)`, `qr_payload`).
+- `ck_payments_charge_started` (V8:61-63) hanya mewajibkan `charge_started_at` NOT NULL untuk
+  `SENDING`; baris `NOT_SENT` boleh memiliki `charge_started_at` NULL — karena itu Q1/Q2
+  memakai `(charge_started_at IS NULL OR charge_started_at < now() - interval '1 hour')`.
+- `idempotency_keys`: `response_status INT` nullable, `created_at TIMESTAMPTZ NOT NULL` (V4:29-38)
+  → diagnostik usia in-flight key didukung schema.
+- **Tidak ada** job cleanup idempotency di production source; hanya komentar "eligible for cleanup
+  ... deferred" (IdempotencyRepository.java:15-17). Key in-flight bisa bertahan tanpa batas waktu.
+- Kandidat reconciliation = Q3, mirror persis `findXenditReconciliationCandidates()`
+  (PaymentRepository.java:102-112). Scheduler default `enabled=false` (PaymentReconciliationProperties.java:18-34);
+  mengaktifkannya adalah keputusan operasional terpisah. Provider `CANCELED` = no-op dengan
+  warning tersanitasi (PaymentReconciliationService.java:114-118).
 
-  ### Q1 — Stuck SENDING / NOT_SENT
+### Q1 — Stuck SENDING / NOT_SENT
 
-  ```sql
-  -- Q1: Xendit QRIS rows stuck in SENDING / NOT_SENT (threshold = now - min_age)
-  SELECT id, charge_state, charge_started_at, provider_reference_id
-  FROM payments
-  WHERE provider = 'XENDIT'
-    AND method = 'QRIS'
-    AND status = 'PENDING'
-    AND charge_state IN ('SENDING', 'NOT_SENT')
-    AND (charge_started_at IS NULL OR charge_started_at < now() - interval '1 hour')
-  ORDER BY charge_started_at ASC NULLS LAST, id ASC;
-  ```
+```sql
+-- Q1: Xendit QRIS rows stuck in SENDING / NOT_SENT (threshold = now - min_age)
+SELECT id, charge_state, charge_started_at, provider_reference_id
+FROM payments
+WHERE provider = 'XENDIT'
+  AND method = 'QRIS'
+  AND status = 'PENDING'
+  AND charge_state IN ('SENDING', 'NOT_SENT')
+  AND (charge_started_at IS NULL OR charge_started_at < now() - interval '1 hour')
+ORDER BY charge_started_at ASC NULLS LAST, id ASC;
+```
 
-  Catatan: operator dapat menyesuaikan interval waktu (default minAge reconciliation adalah 1 jam / PT1H).
-  Baris ini tidak selectable oleh reconciliation (Status API tidak bisa dipanggil tanpa
-  `provider_request_id`; `findXenditReconciliationCandidates` mengecualikan SENDING/NOT_SENT).
-  Recovery via webhook hanya mungkin bila provider benar-benar membuat Payment Request dan
-  callback membawa `reference_id` yang berkorelasi (`nv_pay_<id>`). Dari state DB saja, baris
-  tidak dapat diklasifikasikan aman sebagai "belum dibayar": provider mungkin sudah membuat
-  request (read timeout) atau belum (connect failure) — M5-B membuktikan keduanya menghasilkan
-  state DB yang sama.
+Catatan: operator dapat menyesuaikan interval waktu (default minAge reconciliation adalah 1 jam / PT1H).
+Baris ini tidak selectable oleh reconciliation (Status API tidak bisa dipanggil tanpa
+`provider_request_id`; `findXenditReconciliationCandidates` mengecualikan SENDING/NOT_SENT).
+Recovery via webhook hanya mungkin bila provider benar-benar membuat Payment Request dan
+callback membawa `reference_id` yang berkorelasi (`nv_pay_<id>`). Dari state DB saja, baris
+tidak dapat diklasifikasikan aman sebagai "belum dibayar": provider mungkin sudah membuat
+request (read timeout) atau belum (connect failure) — M5-B membuktikan keduanya menghasilkan
+state DB yang sama.
 
-  ### Q2 — AMBIGUOUS tanpa provider_request_id
+### Q2 — AMBIGUOUS tanpa provider_request_id
 
-  ```sql
-  -- Q2: Xendit QRIS AMBIGUOUS rows without provider_request_id (threshold = now - min_age)
-  SELECT id, charge_state, charge_started_at, provider_reference_id
-  FROM payments
-  WHERE provider = 'XENDIT'
-    AND method = 'QRIS'
-    AND status = 'PENDING'
-    AND charge_state = 'AMBIGUOUS'
-    AND provider_request_id IS NULL
-    AND (charge_started_at IS NULL OR charge_started_at < now() - interval '1 hour')
-  ORDER BY charge_started_at ASC NULLS LAST, id ASC;
-  ```
+```sql
+-- Q2: Xendit QRIS AMBIGUOUS rows without provider_request_id (threshold = now - min_age)
+SELECT id, charge_state, charge_started_at, provider_reference_id
+FROM payments
+WHERE provider = 'XENDIT'
+  AND method = 'QRIS'
+  AND status = 'PENDING'
+  AND charge_state = 'AMBIGUOUS'
+  AND provider_request_id IS NULL
+  AND (charge_started_at IS NULL OR charge_started_at < now() - interval '1 hour')
+ORDER BY charge_started_at ASC NULLS LAST, id ASC;
+```
 
-  Reconciliation tidak dapat memquery baris ini — mengaktifkan reconciliation TIDAK membantu.
-  Connect failure dan read timeout tidak dapat dibedakan dari state tersimpan (keduanya
-  menghasilkan AMBIGUOUS tanpa request id). Recovery via webhook bersifat kondisional: butuh
-  callback asli dari provider yang membawa `reference_id` yang dapat dipakai dan lolos verifikasi
-  Status API. Bila tidak ada webhook, TIDAK ada prosedur release otomatis yang disetujui.
+Reconciliation tidak dapat memquery baris ini — mengaktifkan reconciliation TIDAK membantu.
+Connect failure dan read timeout tidak dapat dibedakan dari state tersimpan (keduanya
+menghasilkan AMBIGUOUS tanpa request id). Recovery via webhook bersifat kondisional: butuh
+callback asli dari provider yang membawa `reference_id` yang dapat dipakai dan lolos verifikasi
+Status API. Bila tidak ada webhook, TIDAK ada prosedur release otomatis yang disetujui.
 
-  ### Q3 — Kandidat reconciliation (operational equivalent under default config)
+### Q3 — Kandidat reconciliation (operational equivalent under default config)
 
-  ```sql
-  -- Q3: reconciliation candidates (operational equivalent of PaymentRepository.findXenditReconciliationCandidates under the default reconciliation config (minAge PT1H, batchSize 50); production reads these values from configuration)
-  SELECT id
-  FROM payments
-  WHERE provider = 'XENDIT'
-    AND method = 'QRIS'
-    AND status = 'PENDING'
-    AND charge_state IN ('ACCEPTED', 'AMBIGUOUS')
-    AND provider_request_id IS NOT NULL
-    AND charge_started_at IS NOT NULL
-    AND charge_started_at < now() - interval '1 hour'
-  ORDER BY charge_started_at ASC, id ASC
-  LIMIT 50;
-  ```
+```sql
+-- Q3: reconciliation candidates (operational equivalent of PaymentRepository.findXenditReconciliationCandidates under the default reconciliation config (minAge PT1H, batchSize 50); production reads these values from configuration)
+SELECT id
+FROM payments
+WHERE provider = 'XENDIT'
+  AND method = 'QRIS'
+  AND status = 'PENDING'
+  AND charge_state IN ('ACCEPTED', 'AMBIGUOUS')
+  AND provider_request_id IS NOT NULL
+  AND charge_started_at IS NOT NULL
+  AND charge_started_at < now() - interval '1 hour'
+ORDER BY charge_started_at ASC, id ASC
+LIMIT 50;
+```
 
-  Jangan disederhanakan atau diperluas. Scheduler tidak jalan kecuali `enabled=true`; itu
-  keputusan aktivasi operasional terpisah, bukan default.
+Jangan disederhanakan atau diperluas. Scheduler tidak jalan kecuali `enabled=true`; itu
+keputusan aktivasi operasional terpisah, bukan default.
 
-  ### Q4 — Order dengan reservasi payment aktif (BR-28 / BR-20)
+### Q4 — Order dengan reservasi payment aktif (BR-28 / BR-20)
 
-  ```sql
-  -- Q4: order totals, active payment reservations (BR-28) and unresolved Xendit rows (BR-20)
-  SELECT o.id AS order_id,
-        o.venue_id,
-        o.status AS order_status,
-        o.total_due,
-        o.paid_total,
-        COALESCE(a.active_total, 0) AS active_reservation_total,
-        o.total_due - COALESCE(a.active_total, 0) AS outstanding_amount,
-        COALESCE(x.unresolved_xendit, '') AS unresolved_xendit_payments
-  FROM orders o
-  LEFT JOIN (
-      SELECT order_id, SUM(amount) AS active_total
-      FROM payments
-      WHERE status IN ('PENDING', 'PAID')
-      GROUP BY order_id
-  ) a ON a.order_id = o.id
-  LEFT JOIN (
-      SELECT order_id, string_agg(id::text || ':' || charge_state, ', ' ORDER BY id) AS unresolved_xendit
-      FROM payments
-      WHERE provider = 'XENDIT'
-        AND method = 'QRIS'
-        AND status = 'PENDING'
-      GROUP BY order_id
-  ) x ON x.order_id = o.id
-  ORDER BY o.id ASC;
-  ```
+```sql
+-- Q4: order totals, active payment reservations (BR-28) and unresolved Xendit rows (BR-20)
+SELECT o.id AS order_id,
+       o.venue_id,
+       o.status AS order_status,
+       o.total_due,
+       o.paid_total,
+       COALESCE(a.active_total, 0) AS active_reservation_total,
+       o.total_due - COALESCE(a.active_total, 0) AS outstanding_amount,
+       COALESCE(x.unresolved_xendit, '') AS unresolved_xendit_payments
+FROM orders o
+LEFT JOIN (
+    SELECT order_id, SUM(amount) AS active_total
+    FROM payments
+    WHERE status IN ('PENDING', 'PAID')
+    GROUP BY order_id
+) a ON a.order_id = o.id
+LEFT JOIN (
+    SELECT order_id, string_agg(id::text || ':' || charge_state, ', ' ORDER BY id) AS unresolved_xendit
+    FROM payments
+    WHERE provider = 'XENDIT'
+      AND method = 'QRIS'
+      AND status = 'PENDING'
+    GROUP BY order_id
+) x ON x.order_id = o.id
+ORDER BY o.id ASC;
+```
 
-  `active_reservation_total` memakai predikat persis `sumActiveByOrder()` (`PaymentRepository.java:60-67`) — jangan mengartikan
-  "reservasi aktif" secara berbeda. Baris PENDING Xendit yang belum tuntas (Q1/Q2) ikut
-  memasukkan `active_reservation_total`: itu yang membuat sisa balance berkurang (BR-28) dan
-  `existsActiveByOrder` true sehingga BR-20 memblokir VOID. `unresolved_xendit_payments`
-  berformat `<payment_id>:<charge_state>` (diurutkan berdasarkan payment ID).
+`active_reservation_total` memakai predikat persis `sumActiveByOrder()` (`PaymentRepository.java:60-67`) — jangan mengartikan
+"reservasi aktif" secara berbeda. Baris PENDING Xendit yang belum tuntas (Q1/Q2) ikut
+memasukkan `active_reservation_total`: itu yang membuat sisa balance berkurang (BR-28) dan
+`existsActiveByOrder` true sehingga BR-20 memblokir VOID. `unresolved_xendit_payments`
+berformat `<payment_id>:<charge_state>` (diurutkan berdasarkan payment ID).
 
-  **Catatan:** Q4 menghasilkan laporan **GLOBAL** di semua venue (tidak ada filter `venue_id`).
-  Operator yang ingin melihat satu venue saja dapat menambahkan `WHERE o.venue_id = <id>`
-  pada query, namun bentuk yang diedit tersebut **tidak** dicakup oleh test integrasi.
+**Catatan:** Q4 menghasilkan laporan **GLOBAL** di semua venue (tidak ada filter `venue_id`).
+Operator yang ingin melihat satu venue saja dapat menambahkan `WHERE o.venue_id = <id>`
+pada query, namun bentuk yang diedit tersebut **tidak** dicakup oleh test integrasi.
 
-  ### Q5 — Idempotency key in-flight
+### Q5 — Idempotency key in-flight
 
-  ```sql
-  -- Q5: in-flight idempotency keys (response_status IS NULL, threshold = now - min_age)
-  SELECT key, scope, user_id, request_hash, created_at
-  FROM idempotency_keys
-  WHERE response_status IS NULL
-    AND created_at < now() - interval '1 hour'
-  ORDER BY created_at ASC;
-  ```
+```sql
+-- Q5: in-flight idempotency keys (response_status IS NULL, threshold = now - min_age)
+SELECT key, scope, user_id, request_hash, created_at
+FROM idempotency_keys
+WHERE response_status IS NULL
+  AND created_at < now() - interval '1 hour'
+ORDER BY created_at ASC;
+```
 
-  Kolom `created_at` ada (V4), jadi diagnostik usia valid. **Tidak ada** job cleanup yang
-  berjalan; komentar 24-hour cleanup eligibility (IdempotencyRepository.java:15-17) hanya
-  dokumentasi deferral. Key in-flight bisa tetap unresolved tanpa batas waktu sampai mekanisme
-  recovery yang disetujui ada (M5-B: CAS-fence dan kegagalan TX2 internal meninggalkan key
-  in-flight permanen).
+Kolom `created_at` ada (V4), jadi diagnostik usia valid. **Tidak ada** job cleanup yang
+berjalan; komentar 24-hour cleanup eligibility (IdempotencyRepository.java:15-17) hanya
+dokumentasi deferral. Key in-flight bisa tetap unresolved tanpa batas waktu sampai mekanisme
+recovery yang disetujui ada (M5-B: CAS-fence dan kegagalan TX2 internal meninggalkan key
+in-flight permanen).
 
-  ### Q6 — Kandidat queryable untuk verifikasi provider (CANCELED)
+### Q6 — Kandidat queryable untuk verifikasi provider (CANCELED)
 
-  ```sql
-  -- Q6: queryable PENDING Xendit candidates for read-only provider Status API verification
-  -- Note: Provider CANCELED is only visible through the provider Status API, not through this query.
-  SELECT id, provider_request_id, charge_started_at, charge_state
-  FROM payments
-  WHERE provider = 'XENDIT'
-    AND method = 'QRIS'
-    AND status = 'PENDING'
-    AND provider_request_id IS NOT NULL
-  ORDER BY charge_started_at ASC NULLS LAST, id ASC;
-  ```
+```sql
+-- Q6: queryable PENDING Xendit candidates for read-only provider Status API verification
+-- Note: Provider CANCELED is only visible through the provider Status API, not through this query.
+SELECT id, provider_request_id, charge_started_at, charge_state
+FROM payments
+WHERE provider = 'XENDIT'
+  AND method = 'QRIS'
+  AND status = 'PENDING'
+  AND provider_request_id IS NOT NULL
+ORDER BY charge_started_at ASC NULLS LAST, id ASC;
+```
 
-  PENTING: `CANCELED` adalah hasil dari Status API provider, bukan state yang bisa disimpulkan
-  dari baris PENDING lokal. Query ini hanya menyediakan daftar kandidat yang bisa diverifikasi
-  read-only ke provider. Kebijakan reconciliation saat ini memperlakukan provider CANCELED
-  sebagai no-op dengan warning tersanitasi (satu per siklus, PaymentReconciliationService.java:114-118):
-  payment lokal tetap PENDING, reservasi tetap terpegang, BR-20 dapat terus memblokir VOID,
-  dan tidak ada prosedur release lokal yang disetujui. Jangan merekomendasikan mutasi manual
-  ke CANCELLED.
+PENTING: `CANCELED` adalah hasil dari Status API provider, bukan state yang bisa disimpulkan
+dari baris PENDING lokal. Query ini hanya menyediakan daftar kandidat yang bisa diverifikasi
+read-only ke provider. Kebijakan reconciliation saat ini memperlakukan provider CANCELED
+sebagai no-op dengan warning tersanitasi (satu per siklus, PaymentReconciliationService.java:114-118):
+payment lokal tetap PENDING, reservasi tetap terpegang, BR-20 dapat terus memblokir VOID,
+dan tidak ada prosedur release lokal yang disetujui. Jangan merekomendasikan mutasi manual
+ke CANCELLED.
 
-  **Catatan:** Q6 sengaja **lebih luas dari Q3** — tidak ada *age cutoff*, tidak ada filter
-  `charge_state`, dan tidak ada `LIMIT`. Q6 **bukan** daftar kandidat reconciliation; ia hanya
-  menampilkan baris PENDING Xendit yang memiliki `provider_request_id` untuk pemeriksaan
-  read-only ke Status API provider.
+**Catatan:** Q6 sengaja **lebih luas dari Q3** — tidak ada *age cutoff*, tidak ada filter
+`charge_state`, dan tidak ada `LIMIT`. Q6 **bukan** daftar kandidat reconciliation; ia hanya
+menampilkan baris PENDING Xendit yang memiliki `provider_request_id` untuk pemeriksaan
+read-only ke Status API provider.
 
-  ### Batas recovery (wajib dibaca operator)
+### Batas recovery (wajib dibaca operator)
 
-  - Baris dengan `provider_request_id`: dapat dipulihkan oleh webhook terautentikasi dengan
-    verifikasi Status API independen, atau oleh reconciliation bila diaktifkan dan memenuhi
-    kriteria kandidat. Reconciliation tidak aktif secara default — itu keputusan aktivasi terpisah.
-  - Baris tanpa `provider_request_id`: tidak bisa diambil lewat query GET-by-request-id yang
-    diimplementasikan. Recovery webhook bersifat kondisional (provider harus benar-benar membuat
-    request dan mengirim callback dengan `reference_id` yang dapat dipakai) dan TIDAK dijamin.
-  - Kegagalan TX2 setelah provider konfirmasi: TX2 dapat rollback sehingga baris kembali
-    SENDING/PENDING tanpa `provider_request_id` dan tanpa `qr_payload`; klien bisa jadi tidak
-    pernah menerima QR. Meski recovery via callback secara teoretis mungkin, TIDAK ada jalur
-    pembayaran pelanggan yang terjamin ketika QR tidak pernah diterima. Jangan disebut reliably
-    recoverable.
-  - Fencing 409: klien bisa menerima 409 PAYMENT_STATE_CONFLICT padahal webhook sudah men-settle;
-    key yang sama bisa terus mengembalikan 409 PAYMENT_IN_PROGRESS sampai ada mekanisme
-    cleanup/recovery yang disetujui. Operator wajib memeriksa baris payment aktual sebelum
-    menyarankan retry, dan TIDAK boleh menyuruh klien membuat Idempotency-Key baru sebelum
-    status payment diperiksa.
-  - Respons provider 401/403 saat ini diklasifikasikan AMBIGUOUS. Apakah penolakan autentikasi
-    membuktikan tidak ada request dibuat masih UNVERIFIED, menunggu investigasi sandbox yang
-    disetujui. Jangan reklasifikasi di tugas ini.
+- Baris dengan `provider_request_id`: dapat dipulihkan oleh webhook terautentikasi dengan
+  verifikasi Status API independen, atau oleh reconciliation bila diaktifkan dan memenuhi
+  kriteria kandidat. Reconciliation tidak aktif secara default — itu keputusan aktivasi terpisah.
+- Baris tanpa `provider_request_id`: tidak bisa diambil lewat query GET-by-request-id yang
+  diimplementasikan. Recovery webhook bersifat kondisional (provider harus benar-benar membuat
+  request dan mengirim callback dengan `reference_id` yang dapat dipakai) dan TIDAK dijamin.
+- Kegagalan TX2 setelah provider konfirmasi: TX2 dapat rollback sehingga baris kembali
+  SENDING/PENDING tanpa `provider_request_id` dan tanpa `qr_payload`; klien bisa jadi tidak
+  pernah menerima QR. Meski recovery via callback secara teoretis mungkin, TIDAK ada jalur
+  pembayaran pelanggan yang terjamin ketika QR tidak pernah diterima. Jangan disebut reliably
+  recoverable.
+- Fencing 409: klien bisa menerima 409 PAYMENT_STATE_CONFLICT padahal webhook sudah men-settle;
+  key yang sama bisa terus mengembalikan 409 PAYMENT_IN_PROGRESS sampai ada mekanisme
+  cleanup/recovery yang disetujui. Operator wajib memeriksa baris payment aktual sebelum
+  menyarankan retry, dan TIDAK boleh menyuruh klien membuat Idempotency-Key baru sebelum
+  status payment diperiksa.
+- Respons provider 401/403 saat ini diklasifikasikan AMBIGUOUS. Apakah penolakan autentikasi
+  membuktikan tidak ada request dibuat masih UNVERIFIED, menunggu investigasi sandbox yang
+  disetujui. Jangan reklasifikasi di tugas ini.
 
-  ### Konsekuensi occupancy meja (table stays OCCUPIED)
+### Konsekuensi occupancy meja (table stays OCCUPIED)
 
-  Bukti kode produksi (`TableRepository.java:51-64`, `OrderLifecycleService.java:89-91,125-127`,
-  `PaymentService.java:157-160`) menunjukkan:
+Bukti kode produksi (`TableRepository.java:51-64`, `OrderLifecycleService.java:89-91,125-127`,
+`PaymentService.java:157-160`) menunjukkan:
 
-  - Meja berubah **OCCUPIED** saat order dibuka (`occupyIfAvailable`, status AVAILABLE → OCCUPIED).
-  - Meja dilepaskan (**OCCUPIED** → AVAILABLE) hanya pada dua jalur:
-    1. **VOID** (`voidOrder`): setelah gate **BR-20** (`existsActiveByOrder` true → blokir),
-      lalu `releaseIfOccupied` (baris 125-127).
-    2. **Settlement penuh** (`createPayment`): saat `fullyPaid` true (hanya status `PAID`
-      dihitung, `PENDING` dikecualikan), lalu `releaseIfOccupied` (baris 157-160).
+- Meja berubah **OCCUPIED** saat order dibuka (`occupyIfAvailable`, status AVAILABLE → OCCUPIED).
+- Meja dilepaskan (**OCCUPIED** → AVAILABLE) hanya pada dua jalur:
+  1. **VOID** (`voidOrder`): setelah gate **BR-20** (`existsActiveByOrder` true → blokir),
+     lalu `releaseIfOccupied` (baris 125-127).
+  2. **Settlement penuh** (`createPayment`): saat `fullyPaid` true (hanya status `PAID`
+     dihitung, `PENDING` dikecualikan), lalu `releaseIfOccupied` (baris 157-160).
 
-  **Akibatnya:** Baris payment PENDING yang belum tuntas (termasuk Xendit PENDING dengan
-  atau tanpa `provider_request_id`, yaitu Q1/Q2/Q3) dihitung sebagai *active* oleh
-  `existsActiveByOrder` / `sumActiveByOrder` (predikat `status IN ('PENDING','PAID')`).
-  Hal ini:
-  - **Mereservasi balance** (BR-28: `outstanding = total_due - sumActiveByOrder`).
-  - **Memblokir VOID** (BR-20: `existsActiveByOrder` true → `Conflict("Order has active payments")`).
-  - **Menahan meja di status OCCUPIED** — meja tidak bisa dilepaskan sampai order mencapai
-    PAID penuh (semua PENDING jadi PAID) atau di-VOID (harus lolos BR-20, artinya tak ada
-    payment PENDING/PAID).
+**Akibatnya:** Baris payment PENDING yang belum tuntas (termasuk Xendit PENDING dengan
+atau tanpa `provider_request_id`, yaitu Q1/Q2/Q3) dihitung sebagai *active* oleh
+`existsActiveByOrder` / `sumActiveByOrder` (predikat `status IN ('PENDING','PAID')`).
+Hal ini:
+- **Mereservasi balance** (BR-28: `outstanding = total_due - sumActiveByOrder`).
+- **Memblokir VOID** (BR-20: `existsActiveByOrder` true → `Conflict("Order has active payments")`).
+- **Menahan meja di status OCCUPIED** — meja tidak bisa dilepaskan sampai order mencapai
+  PAID penuh (semua PENDING jadi PAID) atau di-VOID (harus lolos BR-20, artinya tak ada
+  payment PENDING/PAID).
 
-  Tidak ada prosedur otomatis yang disetujui untuk melepaskan meja dari OCCUPIED saat
-  masih ada payment PENDING yang tidak tuntas.
+Tidak ada prosedur otomatis yang disetujui untuk melepaskan meja dari OCCUPIED saat
+masih ada payment PENDING yang tidak tuntas.
 
-  ### Operasi yang dilarang (semua kategori di atas)
+### Operasi yang dilarang (semua kategori di atas)
 
-  - UPDATE langsung ke `payments.status` atau `payments.charge_state`.
-  - Mengisi `provider_request_id` atau `qr_payload` secara manual.
-  - Menandai payment PAID, FAILED, EXPIRED, atau CANCELLED secara manual.
-  - Me-release order/meja dengan melewati BR-20.
-  - Settlement manual di luar `XenditWebhookService` / `PaymentReconciliationService`.
+- UPDATE langsung ke `payments.status` atau `payments.charge_state`.
+- Mengisi `provider_request_id` atau `qr_payload` secara manual.
+- Menandai payment PAID, FAILED, EXPIRED, atau CANCELLED secara manual.
+- Me-release order/meja dengan melewati BR-20.
+- Settlement manual di luar `XenditWebhookService` / `PaymentReconciliationService`.
 
-  UPDATE manual ke PAID dapat membuat `orders.paid_total`, status order, rekaman audit
-  (`PAYMENT_SETTLED`), dan release meja tidak konsisten. Untuk baris yang belum tuntas, aksi
-  yang disetujui saat ini adalah eskalasi ke owner/PM untuk investigasi; tidak ada prosedur
-  release otomatis yang disetujui.
+UPDATE manual ke PAID dapat membuat `orders.paid_total`, status order, rekaman audit
+(`PAYMENT_SETTLED`), dan release meja tidak konsisten. Untuk baris yang belum tuntas, aksi
+yang disetujui saat ini adalah eskalasi ke owner/PM untuk investigasi; tidak ada prosedur
+release otomatis yang disetujui.
 
-  ---
+---
 
-  ## Changelog v2.1 (semantic audit PM)
+## Changelog v2.1 (semantic audit PM)
 
-  | # | Perubahan | Lokasi |
-  |---|---|---|
-  | 1 | Deposit botol exactly-once (UQ, Idempotency-Key, quantity = 1) | DATABASE, APPLICATION_ARCHITECTURE, UML, PRD BR-29, FR-BTL-01/07 |
-  | 2 | Role tidak hierarkis; hapus pewarisan | UML, PRD |
-  | 3 | Invarian konkurensi payment dan pola TX1/Midtrans/TX2 | ADR-005, APPLICATION_ARCHITECTURE 7.3, PRD BR-28, FR-PAY-09 |
-  | 4 | Semantik `payment_events` (ON CONFLICT DO NOTHING, hapus `IGNORED_DUPLICATE`) | ADR-006, DATABASE, PRD FR-PAY-04 |
-  | 5 | `CORE_PORTFOLIO_READY` vs `FULL_NIGHTVENUE_READY` | PRD bagian 14, ADR-017 |
-  | 6 | Urutan Stock-at-Order: order item sebelum ledger | ADR-003, APPLICATION_ARCHITECTURE 7.2, UML 4.1 |
-  | 7 | Semua CASH butuh shift pemrosesnya; reviewer bukan pemilik | PRD BR-22/BR-30, ADR-002 |
-  | 8 | Rumus konsumsi bersih forecasting | ADR-015, APPLICATION_ARCHITECTURE 7.7 |
-  | 9 | `DESIGN_SYSTEM.md` = gerbang implementasi frontend, bukan backend | PRD, PHASES, AI_PERAN |
-  | 10 | Daftar konsep understanding gate eksplisit | AI_PERAN bagian 2 |
-  | 11 | Semua path publik memakai `/api/v1/*` | APPLICATION_ARCHITECTURE, UML |
-  | 12 | Referensi PRD ke AI_PERAN diperbaiki (bagian 2) | PRD bagian 14 |
-  | OD-11 | Keterbatasan minimum spend dan batas Month-1 | PRD |
+| # | Perubahan | Lokasi |
+|---|---|---|
+| 1 | Deposit botol exactly-once (UQ, Idempotency-Key, quantity = 1) | DATABASE, APPLICATION_ARCHITECTURE, UML, PRD BR-29, FR-BTL-01/07 |
+| 2 | Role tidak hierarkis; hapus pewarisan | UML, PRD |
+| 3 | Invarian konkurensi payment dan pola TX1/Midtrans/TX2 | ADR-005, APPLICATION_ARCHITECTURE 7.3, PRD BR-28, FR-PAY-09 |
+| 4 | Semantik `payment_events` (ON CONFLICT DO NOTHING, hapus `IGNORED_DUPLICATE`) | ADR-006, DATABASE, PRD FR-PAY-04 |
+| 5 | `CORE_PORTFOLIO_READY` vs `FULL_NIGHTVENUE_READY` | PRD bagian 14, ADR-017 |
+| 6 | Urutan Stock-at-Order: order item sebelum ledger | ADR-003, APPLICATION_ARCHITECTURE 7.2, UML 4.1 |
+| 7 | Semua CASH butuh shift pemrosesnya; reviewer bukan pemilik | PRD BR-22/BR-30, ADR-002 |
+| 8 | Rumus konsumsi bersih forecasting | ADR-015, APPLICATION_ARCHITECTURE 7.7 |
+| 9 | `DESIGN_SYSTEM.md` = gerbang implementasi frontend, bukan backend | PRD, PHASES, AI_PERAN |
+| 10 | Daftar konsep understanding gate eksplisit | AI_PERAN bagian 2 |
+| 11 | Semua path publik memakai `/api/v1/*` | APPLICATION_ARCHITECTURE, UML |
+| 12 | Referensi PRD ke AI_PERAN diperbaiki (bagian 2) | PRD bagian 14 |
+| OD-11 | Keterbatasan minimum spend dan batas Month-1 | PRD |
 
-  Catatan: butir 7 (reviewer bukan pemilik shift, BR-30) dan aturan urutan lock global adalah tambahan Claude dari konsekuensi langsung delta; PM perlu mengonfirmasi.
+Catatan: butir 7 (reviewer bukan pemilik shift, BR-30) dan aturan urutan lock global adalah tambahan Claude dari konsekuensi langsung delta; PM perlu mengonfirmasi.
 
-  ## Changelog v2.2 (PM final sync)
+## Changelog v2.2 (PM final sync)
 
-  | # | Perubahan | Lokasi |
-  |---|---|---|
-  | 1 | PM approves M3-A, V9 and schema tests; M3-B implementation remains out of scope | ADR-022, PRD, APPLICATION_ARCHITECTURE |
-  | 2 | ADR-005/006 tetap berlaku untuk keputusan domain; hanya klausul provider-specific yang partially superseded | DECISIONS |
-  | 3 | Ambiguous Create does not retry; M4 may settle `AMBIGUOUS` to `PAID` only after authenticated, correlated evidence | ADR-005, ADR-022, DATABASE, PRD |
-  | 4 | V9 adds `AMBIGUOUS`, nullable request ID and Xendit reference ID; V1–V8 unchanged | ADR-022, DATABASE, PHASES |
-  | 5 | M4 correlation fields, callback token validation and duplicate protection are binding; Xendit `payment_id` mapping remains open | PHASES, APPLICATION_ARCHITECTURE, UML, PRD |
-  | 6 | Snap.js dihapus dari rencana Xendit; QR aman dari backend, polling GET NightVenue, tanpa interval atau bentuk payload asumsi | FRONTEND_SCOPE.md, DESIGN_SYSTEM.md |
+| # | Perubahan | Lokasi |
+|---|---|---|
+| 1 | PM approves M3-A, V9 and schema tests; M3-B implementation remains out of scope | ADR-022, PRD, APPLICATION_ARCHITECTURE |
+| 2 | ADR-005/006 tetap berlaku untuk keputusan domain; hanya klausul provider-specific yang partially superseded | DECISIONS |
+| 3 | Ambiguous Create does not retry; M4 may settle `AMBIGUOUS` to `PAID` only after authenticated, correlated evidence | ADR-005, ADR-022, DATABASE, PRD |
+| 4 | V9 adds `AMBIGUOUS`, nullable request ID and Xendit reference ID; V1–V8 unchanged | ADR-022, DATABASE, PHASES |
+| 5 | M4 correlation fields, callback token validation and duplicate protection are binding; Xendit `payment_id` mapping remains open | PHASES, APPLICATION_ARCHITECTURE, UML, PRD |
+| 6 | Snap.js dihapus dari rencana Xendit; QR aman dari backend, polling GET NightVenue, tanpa interval atau bentuk payload asumsi | FRONTEND_SCOPE.md, DESIGN_SYSTEM.md |
 
-  Approved commit order: M3-A only; V9 plus `PaymentSchemaMigrationTests`; then documentation and `.env.example`. Full regression must pass before commits. Do not stage unrelated files or push to main.
+Approved commit order: M3-A only; V9 plus `PaymentSchemaMigrationTests`; then documentation and `.env.example`. Full regression must pass before commits. Do not stage unrelated files or push to main.
 
-  ---
+---
 
-  ## ADR-024 — Model K untuk Chat Intent Classifier dan Validasi B2
+## ADR-024 — Model K untuk Chat Intent Classifier dan Validasi B2
 
-  ### Status
-  Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: `0.2663504950761663` (keputusan PM 2026-12-15; lihat status update di akhir ADR ini).
+### Status
+Accepted untuk konfigurasi Model K, dataset kanonik, protokol validasi B2, pengecualian near-duplicate, dan endpoint classifier internal (Round B2 CLOSED, Round C dan Round D diterima PM; Round D: komit 3e1f2a5 dan f27f056, CI run #5 hijau). Nilai theta kanonik untuk Spring: `0.2663504950761663` (keputusan PM 2026-12-15; lihat status update di akhir ADR ini).
 
-  ### Context
-  Phase 10 membutuhkan classifier intent untuk 11 kelas: `OPENING_HOURS`, `VENUE_AREA`, `MENU_INFORMATION`, `BOTTLE_KEEPING`, `MINIMUM_SPEND`, `PROMOTION`, `TABLE_AVAILABILITY`, `RESERVATION`, `GENERAL_VENUE_INFORMATION`, `ADVANCED_CONVERSATION`, `OUT_OF_SCOPE`. Classifier harus dapat dilatih ulang secara deterministik, dikemas ke dalam Docker image, dan diverifikasi dengan evaluator resmi di CI (fase 10.2). Dataset pelatihan kanonik: `train_v2.jsonl` (887 records; SHA-256: `41177db35fac9331e9e0ded94cb298c21f7521d47d6db571db6fdc9b4928f3b6`). Validation set B2 untuk seleksi theta: `val_accept_b2.jsonl` (296 records; SHA-256: `b8bcd2f611f7ca6e84ad8745c288edc8b019137ec12b4c32b387ac3abd1f71ef`). Held-out evaluation set merupakan gerbang independen Fase 10.6 dan belum ada di repositori ini.
+### Context
+Phase 10 membutuhkan classifier intent untuk 11 kelas: `OPENING_HOURS`, `VENUE_AREA`, `MENU_INFORMATION`, `BOTTLE_KEEPING`, `MINIMUM_SPEND`, `PROMOTION`, `TABLE_AVAILABILITY`, `RESERVATION`, `GENERAL_VENUE_INFORMATION`, `ADVANCED_CONVERSATION`, `OUT_OF_SCOPE`. Classifier harus dapat dilatih ulang secara deterministik, dikemas ke dalam Docker image, dan diverifikasi dengan evaluator resmi di CI (fase 10.2). Dataset pelatihan kanonik: `train_v2.jsonl` (887 records; SHA-256: `41177db35fac9331e9e0ded94cb298c21f7521d47d6db571db6fdc9b4928f3b6`). Validation set B2 untuk seleksi theta: `val_accept_b2.jsonl` (296 records; SHA-256: `b8bcd2f611f7ca6e84ad8745c288edc8b019137ec12b4c32b387ac3abd1f71ef`). Held-out evaluation set merupakan gerbang independen Fase 10.6 dan belum ada di repositori ini.
 
-  ### Decision
-  - **Arsitektur Model K**: TF-IDF + Logistic Regression. Artefak dibangun offline dengan `scripts/build_chat_model.py --out-dir models/chat_modelk_spec` dan dikemas ke Docker image saat build; tidak di-commit ke Git.
-  - **Model version**: `chat-modelk-lr-d98a37b805f0f770` (deterministik: diverifikasi dengan pelatihan berulang pada `train_v2.jsonl`).
-  - **Confidence threshold (θ)**: MENUNGGU KEPUTUSAN PM. Nilai evaluasi B2 menurut platform: Python 3.10.6 menghasilkan `0.2663504950761665`; Python 3.12.9 menghasilkan `0.2663504950761663`. Perbedaan ada pada digit ke-16 (floating-point platform). Nilai tidak dibulatkan; keputusan nilai kanonik untuk konfigurasi Spring (10.3) diserahkan ke PM.
-  - **val_accept_b2.jsonl** adalah validation set (dipakai untuk perbandingan model dan pemilihan theta), sehingga hasilnya optimistis dan bukan estimasi generalisasi.
-  - **Metrik evaluasi B2 pada theta terpilih** (validation set, bukan generalization estimate):
-    - Raw 11-class accuracy: `0.912162`; macro-F1: `0.892131`
-    - Local macro-F1 (routed): `0.893748`
-    - OOS recall (routed): `0.972222`; OOS precision: `0.954545`
-    - False-local rate: `0.039370`; correct local coverage: `0.887574`
-    - Counts: train=887, val=296, local=169, advanced=19, oos=108
-  - **Leakage policy**: `val_accept_b2.jsonl` dikonstruksi dari `val_accept.jsonl` (300 records) dengan mengeluarkan 4 record (`va-0670`, `va-0698`, `va-0890`, `va-0934`) yang normalized text-nya sama persis dengan normalized text di `train_v2.jsonl`. Near-duplicate exception yang didokumentasikan: `tr-0723` / `va-0861` (`OUT_OF_SCOPE`, cosine `0.9059`) — diizinkan oleh PM.
-  - **CI gates (Fase 10.2 Round D)**: ruff, pytest, exact leakage check, near-duplicate gate, Model K build, B2 evaluator reproducibility check, Docker build, container smoke tests. CI GREEN pada commit `f27f056`, runner ubuntu-24.04, Python 3.12.9 (CI run #5).
+### Decision
+- **Arsitektur Model K**: TF-IDF + Logistic Regression. Artefak dibangun offline dengan `scripts/build_chat_model.py --out-dir models/chat_modelk_spec` dan dikemas ke Docker image saat build; tidak di-commit ke Git.
+- **Model version**: `chat-modelk-lr-d98a37b805f0f770` (deterministik: diverifikasi dengan pelatihan berulang pada `train_v2.jsonl`).
+- **Confidence threshold (θ)**: MENUNGGU KEPUTUSAN PM. Nilai evaluasi B2 menurut platform: Python 3.10.6 menghasilkan `0.2663504950761665`; Python 3.12.9 menghasilkan `0.2663504950761663`. Perbedaan ada pada digit ke-16 (floating-point platform). Nilai tidak dibulatkan; keputusan nilai kanonik untuk konfigurasi Spring (10.3) diserahkan ke PM.
+- **val_accept_b2.jsonl** adalah validation set (dipakai untuk perbandingan model dan pemilihan theta), sehingga hasilnya optimistis dan bukan estimasi generalisasi.
+- **Metrik evaluasi B2 pada theta terpilih** (validation set, bukan generalization estimate):
+  - Raw 11-class accuracy: `0.912162`; macro-F1: `0.892131`
+  - Local macro-F1 (routed): `0.893748`
+  - OOS recall (routed): `0.972222`; OOS precision: `0.954545`
+  - False-local rate: `0.039370`; correct local coverage: `0.887574`
+  - Counts: train=887, val=296, local=169, advanced=19, oos=108
+- **Leakage policy**: `val_accept_b2.jsonl` dikonstruksi dari `val_accept.jsonl` (300 records) dengan mengeluarkan 4 record (`va-0670`, `va-0698`, `va-0890`, `va-0934`) yang normalized text-nya sama persis dengan normalized text di `train_v2.jsonl`. Near-duplicate exception yang didokumentasikan: `tr-0723` / `va-0861` (`OUT_OF_SCOPE`, cosine `0.9059`) — diizinkan oleh PM.
+- **CI gates (Fase 10.2 Round D)**: ruff, pytest, exact leakage check, near-duplicate gate, Model K build, B2 evaluator reproducibility check, Docker build, container smoke tests. CI GREEN pada commit `f27f056`, runner ubuntu-24.04, Python 3.12.9 (CI run #5).
 
-  ### Related ADRs
-  - ADR-011 relates to hybrid chat routing (11 intent, θ, jalur lokal/BYOK/ADVANCED_AI_REQUIRED).
-  - ADR-014 implements batas FastAPI dan aturan evaluasi ML (leakage, baseline, label sintetis).
-  - ADR-017 clarifies Scope Month-1, deferred scope, urutan potong.
+### Related ADRs
+- ADR-011 relates to hybrid chat routing (11 intent, θ, jalur lokal/BYOK/ADVANCED_AI_REQUIRED).
+- ADR-014 implements batas FastAPI dan aturan evaluasi ML (leakage, baseline, label sintetis).
+- ADR-017 clarifies Scope Month-1, deferred scope, urutan potong.
 
-  ### Consequences
-  - Model K artefak tidak di-commit; harus dibangun ulang di setiap Docker image build.
-  - Theta canonical menunggu keputusan PM sebelum dapat dikonfigurasi di Spring (Fase 10.3).
-  - Metrik B2 adalah validation set yang dipakai untuk perbandingan model dan pemilihan theta, sehingga hasilnya optimistis dan bukan estimasi generalisasi; generalization estimate membutuhkan held-out evaluation (Fase 10.6).
-  - Sub-fase 10.3 (Spring chat API) belum diimplementasikan; ADR-011 routing belum aktif di production.
+### Consequences
+- Model K artefak tidak di-commit; harus dibangun ulang di setiap Docker image build.
+- Theta canonical menunggu keputusan PM sebelum dapat dikonfigurasi di Spring (Fase 10.3).
+- Metrik B2 adalah validation set yang dipakai untuk perbandingan model dan pemilihan theta, sehingga hasilnya optimistis dan bukan estimasi generalisasi; generalization estimate membutuhkan held-out evaluation (Fase 10.6).
+- Sub-fase 10.3 (Spring chat API) belum diimplementasikan; ADR-011 routing belum aktif di production.
 
-  ### Open items
-  - Nilai theta kanonik untuk Spring (10.3): MENUNGGU KEPUTUSAN PM (nilai platform di atas).
-  - LABEL_GUIDE reservation clarification (butuh persetujuan PM terpisah).
-  - Carry-over logger.exception dan test jalur 500 di chat_classify.py.
-  - Timeout total chat 2000 ms (Fase 10.3).
-  - Held-out evaluation set: Fase 10.6, belum ada di repo.
-  - Telemetry (Bukti D): Fase 10.5.
-  - Independent heldout evaluation: Fase 10.6.
-  - Spring chat API, BYOK, `chat_route_logs`: Fase 10.3–10.5, belum dimulai.
+### Open items
+- Nilai theta kanonik untuk Spring (10.3): MENUNGGU KEPUTUSAN PM (nilai platform di atas).
+- LABEL_GUIDE reservation clarification (butuh persetujuan PM terpisah).
+- Carry-over logger.exception dan test jalur 500 di chat_classify.py.
+- Timeout total chat 2000 ms (Fase 10.3).
+- Held-out evaluation set: Fase 10.6, belum ada di repo.
+- Telemetry (Bukti D): Fase 10.5.
+- Independent heldout evaluation: Fase 10.6.
+- Spring chat API, BYOK, `chat_route_logs`: Fase 10.3–10.5, belum dimulai.
 
-  ### Catatan pembaruan (Phase 10.3)
+### Catatan pembaruan (Phase 10.3)
 
-  Baris-baris ADR-024 yang menyatakan Spring chat API/routing belum diimplementasikan menggambarkan keadaan saat ADR-024 ditulis. Status implementasi kini dilacak di ADR-025. Catatan ini tidak mengubah keputusan ADR-024.
+Baris-baris ADR-024 yang menyatakan Spring chat API/routing belum diimplementasikan menggambarkan keadaan saat ADR-024 ditulis. Status implementasi kini dilacak di ADR-025. Catatan ini tidak mengubah keputusan ADR-024.
 
-  **Catatan pembaruan (setelah merge PR #19, `0cd5b7c8`):** sub-fase 10.3 (PR #17, `6814c01`), 10.4 (PR #18, `66f3347`), dan 10.5 (PR #19, `0cd5b7c8`) sudah merged ke `main`. Baris ADR-024 yang menyatakan Spring chat API, BYOK, atau `chat_route_logs` belum diimplementasikan atau belum dimulai menggambarkan keadaan saat ADR-024 ditulis dan dipertahankan sebagai riwayat. Keputusan ADR-024, termasuk status theta kanonik MENUNGGU KEPUTUSAN PM, tidak berubah oleh catatan ini.
+**Catatan pembaruan (setelah merge PR #19, `0cd5b7c8`):** sub-fase 10.3 (PR #17, `6814c01`), 10.4 (PR #18, `66f3347`), dan 10.5 (PR #19, `0cd5b7c8`) sudah merged ke `main`. Baris ADR-024 yang menyatakan Spring chat API, BYOK, atau `chat_route_logs` belum diimplementasikan atau belum dimulai menggambarkan keadaan saat ADR-024 ditulis dan dipertahankan sebagai riwayat. Keputusan ADR-024, termasuk status theta kanonik MENUNGGU KEPUTUSAN PM, tidak berubah oleh catatan ini.
 
-  ---
+---
 
-  ## ADR-025 — Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed
+## ADR-025 — Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed
 
-  ### Status
+### Status
 
-  Accepted (implementasi) — sub-fase 10.3 diterima PM dan merged ke `main` lewat PR #17 (merge `6814c01`). Butir PENDING 1–7 di bawah tetap terbuka sampai ada keputusan tertulis PM; status Accepted tidak berlaku untuk butir tersebut. Riwayat: status awal Proposed (diusulkan, menunggu persetujuan PM, docs/README.md aturan 1). Terkait ADR-011, ADR-012, dan ADR-024. ADR ini tidak mengubah atau menggantikan ADR mana pun.
+Accepted (implementasi) — sub-fase 10.3 diterima PM dan merged ke `main` lewat PR #17 (merge `6814c01`). Butir PENDING 1–7 di bawah tetap terbuka sampai ada keputusan tertulis PM; status Accepted tidak berlaku untuk butir tersebut. Riwayat: status awal Proposed (diusulkan, menunggu persetujuan PM, docs/README.md aturan 1). Terkait ADR-011, ADR-012, dan ADR-024. ADR ini tidak mengubah atau menggantikan ADR mana pun.
 
-  ### Context
+### Context
 
-  **Pembaruan status implementasi:** Phase 10.3 sudah merged ke `main` lewat PR #17 (merge `6814c01`); komit meliputi Round B `aeb12f7`, C `24687ab`, D `75cace5`, E `9e36db3`, dan dokumentasi `403d722`. Paragraf di bawah mempertahankan teks asli dan menggambarkan keadaan saat ADR ditulis (komit lokal, belum di-push, belum diterima PM).
+**Pembaruan status implementasi:** Phase 10.3 sudah merged ke `main` lewat PR #17 (merge `6814c01`); komit meliputi Round B `aeb12f7`, C `24687ab`, D `75cace5`, E `9e36db3`, dan dokumentasi `403d722`. Paragraf di bawah mempertahankan teks asli dan menggambarkan keadaan saat ADR ditulis (komit lokal, belum di-push, belum diterima PM).
 
-  Phase 10.3 Round B, C, dan D sudah di-commit lokal (`aeb12f7`, `24687ab`, `75cace5`). Kode Round E (perbaikan fail-closed pada route log dan test kegagalannya) di-commit lokal sebagai komit terpisah. Semuanya belum di-push dan belum diterima PM.
+Phase 10.3 Round B, C, dan D sudah di-commit lokal (`aeb12f7`, `24687ab`, `75cace5`). Kode Round E (perbaikan fail-closed pada route log dan test kegagalannya) di-commit lokal sebagai komit terpisah. Semuanya belum di-push dan belum diterima PM.
 
-  ### Terimplementasi (komit `75cace5` kecuali disebut lain), menunggu konfirmasi PM
+### Terimplementasi (komit `75cace5` kecuali disebut lain), menunggu konfirmasi PM
 
-  - Spring adalah satu-satunya otoritas routing; field `requiresLlm` dari classifier diabaikan.
-  - θ dibaca dari konfigurasi sebagai BigDecimal dan tidak dibulatkan. Nilai default konfigurasi saat ini `0.2663504950761663` (nilai Python 3.12.9/CI) adalah default sementara, bukan keputusan kanonik.
-  - Nilai route yang dipakai mengikuti CHECK V13: `LOCAL`, `FALLBACK`, `REFUSED`, `ADVANCED_AI_REQUIRED`. LLM tidak dipakai di 10.3.
-  - `OUT_OF_SCOPE` tidak pernah memanggil LLM (BR-24). `OUT_OF_SCOPE` di bawah θ menjadi `ADVANCED_AI_REQUIRED`. Classifier tidak tersedia tanpa kecocokan fallback menjadi `ADVANCED_AI_REQUIRED` dengan intent, confidence, dan modelVersion null serta `ml_available=false`.
-  - Kontrak request: body `{"venueId": long, "message": string}`. Respons 422 untuk venueId null atau <= 0 dan message null, kosong, atau lebih dari 500 code point. Respons 400 untuk JSON rusak atau tipe salah. Venue tidak dikenal dan venue nonaktif menghasilkan 404 yang identik.
-  - Rate limit dijalankan sebelum body diparse, di namespace Redis sendiri. Redis tidak tersedia menghasilkan 503 "Chat service temporarily unavailable".
-  - Kegagalan insert route log bersifat fail-closed: respons 503 tersanitasi, tanpa `answer`, tanpa baris tersimpan. Dibuktikan oleh `ChatRouteLogFailureIntegrationTests` (kegagalan database nyata lewat constraint sementara) dan pulih ke 200 setelah gangguan dihapus.
-  - `ChatServiceUnavailable` sengaja dilempar tanpa cause, karena `ApiExceptionHandler` (HIGHEST_PRECEDENCE) menelusuri cause chain dan akan menimpa penanganan 503 khusus chat. Hal ini terbukti pada kasus Redis tidak tersedia.
-  - Teks pesan, `X-AI-Key`, `ML_INTERNAL_TOKEN`, `Authorization`, dan prompt tidak disimpan atau dicatat, baik di log maupun di `chat_route_logs`. Ada test privasi di `ChatApiIntegrationTests` dan `ChatRouteLogFailureIntegrationTests`.
+- Spring adalah satu-satunya otoritas routing; field `requiresLlm` dari classifier diabaikan.
+- θ dibaca dari konfigurasi sebagai BigDecimal dan tidak dibulatkan. Nilai default konfigurasi saat ini `0.2663504950761663` (nilai Python 3.12.9/CI) adalah default sementara, bukan keputusan kanonik.
+- Nilai route yang dipakai mengikuti CHECK V13: `LOCAL`, `FALLBACK`, `REFUSED`, `ADVANCED_AI_REQUIRED`. LLM tidak dipakai di 10.3.
+- `OUT_OF_SCOPE` tidak pernah memanggil LLM (BR-24). `OUT_OF_SCOPE` di bawah θ menjadi `ADVANCED_AI_REQUIRED`. Classifier tidak tersedia tanpa kecocokan fallback menjadi `ADVANCED_AI_REQUIRED` dengan intent, confidence, dan modelVersion null serta `ml_available=false`.
+- Kontrak request: body `{"venueId": long, "message": string}`. Respons 422 untuk venueId null atau <= 0 dan message null, kosong, atau lebih dari 500 code point. Respons 400 untuk JSON rusak atau tipe salah. Venue tidak dikenal dan venue nonaktif menghasilkan 404 yang identik.
+- Rate limit dijalankan sebelum body diparse, di namespace Redis sendiri. Redis tidak tersedia menghasilkan 503 "Chat service temporarily unavailable".
+- Kegagalan insert route log bersifat fail-closed: respons 503 tersanitasi, tanpa `answer`, tanpa baris tersimpan. Dibuktikan oleh `ChatRouteLogFailureIntegrationTests` (kegagalan database nyata lewat constraint sementara) dan pulih ke 200 setelah gangguan dihapus.
+- `ChatServiceUnavailable` sengaja dilempar tanpa cause, karena `ApiExceptionHandler` (HIGHEST_PRECEDENCE) menelusuri cause chain dan akan menimpa penanganan 503 khusus chat. Hal ini terbukti pada kasus Redis tidak tersedia.
+- Teks pesan, `X-AI-Key`, `ML_INTERNAL_TOKEN`, `Authorization`, dan prompt tidak disimpan atau dicatat, baik di log maupun di `chat_route_logs`. Ada test privasi di `ChatApiIntegrationTests` dan `ChatRouteLogFailureIntegrationTests`.
 
-  ### PENDING PM (belum diputuskan)
+### PENDING PM (belum diputuskan)
 
-  1. Theta kanonik dari dua nilai ADR-024: `0.2663504950761665` (Python 3.10.6) dan `0.2663504950761663` (Python 3.12.9).
-  2. Toleransi latensi: terukur `classifier_ms=2023` dan `total_elapsed_ms=2078` terhadap budget 2000 ms. Test hanya membatasi classifier_ms di [1500, 2500] dan total < 3500, jadi belum membuktikan <= 2000.
-  3. Kelayakan LLM untuk unknown-intent (classifier tidak tersedia dan tanpa kecocokan fallback) pada 10.4.
-  4. Jawaban saat ini hanya berbahasa Indonesia, dan jawaban menu mengabaikan produk tanpa kategori (INNER JOIN).
-  5. Pendekatan test rate limit: test memutasi `ChatProperties`, `application-test.yml` tidak diubah.
-  6. Baris `.env.example`: `ML_CLASSIFY_TIMEOUT_MS`, `CHAT_CONFIDENCE_THRESHOLD`, `CHAT_RATE_LIMIT_PER_MIN`.
-  7. Gap dokumentasi: respons 401 untuk POST /chat (Bearer tidak valid) belum ditulis di openapi.
+1. Theta kanonik dari dua nilai ADR-024: `0.2663504950761665` (Python 3.10.6) dan `0.2663504950761663` (Python 3.12.9).
+2. Toleransi latensi: terukur `classifier_ms=2023` dan `total_elapsed_ms=2078` terhadap budget 2000 ms. Test hanya membatasi classifier_ms di [1500, 2500] dan total < 3500, jadi belum membuktikan <= 2000.
+3. Kelayakan LLM untuk unknown-intent (classifier tidak tersedia dan tanpa kecocokan fallback) pada 10.4.
+4. Jawaban saat ini hanya berbahasa Indonesia, dan jawaban menu mengabaikan produk tanpa kategori (INNER JOIN).
+5. Pendekatan test rate limit: test memutasi `ChatProperties`, `application-test.yml` tidak diubah.
+6. Baris `.env.example`: `ML_CLASSIFY_TIMEOUT_MS`, `CHAT_CONFIDENCE_THRESHOLD`, `CHAT_RATE_LIMIT_PER_MIN`.
+7. Gap dokumentasi: respons 401 untuk POST /chat (Bearer tidak valid) belum ditulis di openapi.
 
-  ### Consequences
+### Consequences
 
-  - Belum ada BYOK atau LLM; jalur tersebut dikerjakan di 10.4.
-  - Kegagalan chat tidak menyentuh order atau payment (ADR-011).
-  - Regresi penuh (owner-run, `./mvnw -B clean test`): Tests run: 901, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS; 13:32 menit. Test yang di-skip tidak diidentifikasi di sini.
+- Belum ada BYOK atau LLM; jalur tersebut dikerjakan di 10.4.
+- Kegagalan chat tidak menyentuh order atau payment (ADR-011).
+- Regresi penuh (owner-run, `./mvnw -B clean test`): Tests run: 901, Failures: 0, Errors: 0, Skipped: 1; BUILD SUCCESS; 13:32 menit. Test yang di-skip tidak diidentifikasi di sini.
 
-  **Status Update (2026-12-11, historical PENDING list above preserved):**
-  - Item 7 (`401` pada `POST /chat`): 401 declared in `api/src/main/resources/static/openapi.yaml:129` (since `c45de12`, Phase 10.4), so item 7 was already resolved in doc terms before 10.7 but never marked; runtime behavior is tested by `ChatApiIntegrationTests#securityRules` (invalid Bearer -> `401`).
-  - A14 **UNPROVEN / DEFERRED**; PENDING 1–6 OPEN.
+**Status Update (2026-12-11, historical PENDING list above preserved):**
+- Item 7 (`401` pada `POST /chat`): 401 declared in `api/src/main/resources/static/openapi.yaml:129` (since `c45de12`, Phase 10.4), so item 7 was already resolved in doc terms before 10.7 but never marked; runtime behavior is tested by `ChatApiIntegrationTests#securityRules` (invalid Bearer -> `401`).
+- A14 **UNPROVEN / DEFERRED**; PENDING 1–6 OPEN.
 
-  ---
+---
 
-  ## ADR-026 — Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL
+## ADR-026 — Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL
 
-  ### Status
-  Accepted — isi dan status disetujui PM (keputusan D10). Diimplementasikan dan merged ke `main` lewat PR #19 (merge `0cd5b7c8`). Terkait ADR-011, ADR-016, ADR-024, dan ADR-025. ADR ini tidak mengubah atau menggantikan ADR mana pun.
+### Status
+Accepted — isi dan status disetujui PM (keputusan D10). Diimplementasikan dan merged ke `main` lewat PR #19 (merge `0cd5b7c8`). Terkait ADR-011, ADR-016, ADR-024, dan ADR-025. ADR ini tidak mengubah atau menggantikan ADR mana pun.
 
-  ### Context
-  Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapat menjawab pertanyaan PM: berapa permintaan selesai lokal, berapa yang butuh LLM, berapa token, berapa latensi jalur LLM, dan berapa biaya yang dapat dihitung. Ada dua kekurangan: model yang benar-benar menjawab tidak tersimpan, dan token yang sudah ditagih provider hilang bila validator output menolak jawaban. Implementasi ada di komit `4663a37` (branch `feature/phase10-5-chat-telemetry`, parent `66f3347`). Spesifikasi query analisis dan protokol benchmark ada di `docs/evidence/`.
-
-  ### Keputusan
-  1. Migrasi V14 (`V14__chat_route_logs_telemetry.sql`) menambah `llm_model VARCHAR(80)` dan `pricing_version VARCHAR(40)`, keduanya nullable, dengan CHECK `ck_chat_route_logs_llm_model` (`llm_model IS NULL OR llm_provider IS NOT NULL`) dan `ck_chat_route_logs_pricing_version` (`pricing_version IS NULL OR estimated_cost_usd IS NOT NULL`). Panjang 80 mengikuti pola ID model Groq.
-  2. `llm_model` diisi dari `LlmOutcome` (model yang benar-benar menjawab), bukan dari urutan konfigurasi fallback. Bila provider gagal, tidak ada model tersimpan.
-  3. Token, model, dan estimasi biaya dicatat di dalam cabang `llmOutcome.succeeded()` sebelum validator output memeriksa jawaban. Bila validator menolak, route tetap `ADVANCED_AI_REQUIRED` dengan `llm_provider`, `llm_model`, token, dan biaya terisi (provider sudah menagih). Bila provider gagal, model, token, dan biaya NULL. Ini menggantikan keterbatasan 10.4 "token tersimpan NULL".
-  4. `pricing_version` disimpan bersama estimasi. Tidak ada tarif default di kode maupun `application.yml` (`LlmPricingProperties` tanpa default). Estimasi kosong bila token NULL atau negatif, model tidak dikenal, atau tarif belum di-set. Harga tetap UNSET sampai owner memberi tarif, URL sumber resmi, dan tanggal efektif; kandidat tarif yang dikutip dalam percakapan tidak dipakai.
-  5. `NUMERIC(12,6)` dipertahankan. Estimasi per baris bersifat informatif dan tidak pernah di-SUM sebagai angka utama. Biaya agregat dihitung sekali per kelompok (provider, model, periode tarif) sebagai total token x tarif per juta, dibulatkan sekali di agregat akhir (6 desimal). Bila ada kelompok tanpa tarif atau ambigu, agregat USD tidak dikembalikan (NULL).
-  6. Semantik NULL: tanpa panggilan provider berarti nol yang diketahui hanya untuk analisis (tidak disimpan sebagai 0). Provider dipanggil dengan usage atau tarif tidak diketahui berarti NULL, tidak pernah nol rekaan. Populasi: P1 (`llm_provider IS NULL`), P2 (provider terisi, salah satu token NULL), P3 (provider terisi, kedua token terisi); definisi dan query ada di spesifikasi query.
-  7. `llm_ms` = `total_llm_path_latency_ms`: timer dimulai sebelum `llmContextBuilder.build(...)` dan berhenti setelah `llmFallbackExecutor.generate(...)`, sehingga mencakup context build dan semua percobaan fallback; bukan `LlmResponse.latencyMs`.
-  8. Baris pra-V14 tetap memiliki `llm_model` NULL dan dilaporkan sebagai kelompok terpisah (unknown/pre-V14), dikeluarkan dari kelompok berharga (keputusan PM D8).
+### Context
+Phase 10.4 menambahkan jalur LLM BYOK, tetapi `chat_route_logs` (V13) belum dapat menjawab pertanyaan PM: berapa permintaan selesai lokal, berapa yang butuh LLM, berapa token, berapa latensi jalur LLM, dan berapa biaya yang dapat dihitung. Ada dua kekurangan: model yang benar-benar menjawab tidak tersimpan, dan token yang sudah ditagih provider hilang bila validator output menolak jawaban. Implementasi ada di komit `4663a37` (branch `feature/phase10-5-chat-telemetry`, parent `66f3347`). Spesifikasi query analisis dan protokol benchmark ada di `docs/evidence/`.
+
+### Keputusan
+1. Migrasi V14 (`V14__chat_route_logs_telemetry.sql`) menambah `llm_model VARCHAR(80)` dan `pricing_version VARCHAR(40)`, keduanya nullable, dengan CHECK `ck_chat_route_logs_llm_model` (`llm_model IS NULL OR llm_provider IS NOT NULL`) dan `ck_chat_route_logs_pricing_version` (`pricing_version IS NULL OR estimated_cost_usd IS NOT NULL`). Panjang 80 mengikuti pola ID model Groq.
+2. `llm_model` diisi dari `LlmOutcome` (model yang benar-benar menjawab), bukan dari urutan konfigurasi fallback. Bila provider gagal, tidak ada model tersimpan.
+3. Token, model, dan estimasi biaya dicatat di dalam cabang `llmOutcome.succeeded()` sebelum validator output memeriksa jawaban. Bila validator menolak, route tetap `ADVANCED_AI_REQUIRED` dengan `llm_provider`, `llm_model`, token, dan biaya terisi (provider sudah menagih). Bila provider gagal, model, token, dan biaya NULL. Ini menggantikan keterbatasan 10.4 "token tersimpan NULL".
+4. `pricing_version` disimpan bersama estimasi. Tidak ada tarif default di kode maupun `application.yml` (`LlmPricingProperties` tanpa default). Estimasi kosong bila token NULL atau negatif, model tidak dikenal, atau tarif belum di-set. Harga tetap UNSET sampai owner memberi tarif, URL sumber resmi, dan tanggal efektif; kandidat tarif yang dikutip dalam percakapan tidak dipakai.
+5. `NUMERIC(12,6)` dipertahankan. Estimasi per baris bersifat informatif dan tidak pernah di-SUM sebagai angka utama. Biaya agregat dihitung sekali per kelompok (provider, model, periode tarif) sebagai total token x tarif per juta, dibulatkan sekali di agregat akhir (6 desimal). Bila ada kelompok tanpa tarif atau ambigu, agregat USD tidak dikembalikan (NULL).
+6. Semantik NULL: tanpa panggilan provider berarti nol yang diketahui hanya untuk analisis (tidak disimpan sebagai 0). Provider dipanggil dengan usage atau tarif tidak diketahui berarti NULL, tidak pernah nol rekaan. Populasi: P1 (`llm_provider IS NULL`), P2 (provider terisi, salah satu token NULL), P3 (provider terisi, kedua token terisi); definisi dan query ada di spesifikasi query.
+7. `llm_ms` = `total_llm_path_latency_ms`: timer dimulai sebelum `llmContextBuilder.build(...)` dan berhenti setelah `llmFallbackExecutor.generate(...)`, sehingga mencakup context build dan semua percobaan fallback; bukan `LlmResponse.latencyMs`.
+8. Baris pra-V14 tetap memiliki `llm_model` NULL dan dilaporkan sebagai kelompok terpisah (unknown/pre-V14), dikeluarkan dari kelompok berharga (keputusan PM D8).
 
-  ### Batasan yang diterima
-  - Percobaan fallback yang gagal mungkin ditagih tetapi tidak tercatat. Biaya jalur hibrida karenanya batas bawah, dan penghematan apa pun adalah batas atas.
-  - Tabel tidak menyimpan jenis error, status HTTP, jumlah percobaan, atau latensi per percobaan. Kegagalan provider hanya terlihat sebagai `ADVANCED_AI_REQUIRED` dengan `llm_provider` terisi dan token NULL.
-  - Baris pra-V14 memiliki `llm_provider` tanpa `llm_model`.
-  - Tidak ada tabel tarif di database.
-  - Tidak ada klaim akurasi atau kualitas produksi (ADR-016). Tidak ada persentase penghematan sebelum benchmark dijalankan dan tarif resmi terverifikasi.
-
-  ### Alternatif yang ditolak
-  - Memperlebar `NUMERIC` agar estimasi per baris cukup presisi untuk di-SUM.
-  - `SUM(estimated_cost_usd)` sebagai angka utama (membawa pembulatan per baris dan menyembunyikan baris tanpa tarif).
-  - Tarif default di kode atau `application.yml`.
-  - Menyimpan teks pesan atau detail error di `chat_route_logs`.
-
-  ### Consequences
-  - Regresi penuh owner-run (`./mvnw -B clean test`): 1.034 tests, 0 failures, 0 errors, 7 skipped, BUILD SUCCESS (baseline 10.4: 1.008). Identitas test yang di-skip tidak dinyatakan di sini.
-  - Tujuh test Flyway yang mematok versi "13" diubah menjadi "14" atas persetujuan PM. Asersi test D5 diganti namanya menjadi `validatorRejectionDegradesSafelyAndRecordsBilledTokens`.
-  - Spesifikasi query dan protokol benchmark ada di `docs/evidence/`. Semantik query diuji pada PostgreSQL 17.4 dengan data sintetis (bukan database aplikasi); laporan pengujian dijalankan agent dan diterima PM. Tarif pada fixture adalah TEST FIXTURE, bukan tarif nyata.
-
-  ### PENDING PM
-  1. Benchmark pilot dijalankan di Phase 10.6 (set prompt belum dibeku, overlap dengan data train/validation/heldout belum diperiksa, kuota Groq belum diperiksa).
-  2. Tarif resmi (nilai, URL sumber, tanggal efektif, versi) belum diberikan; harga UNSET.
-  3. Ambang sisa waktu minimum untuk percobaan fallback belum diputuskan.
-  4. Verifikasi live Gemini lewat adapter NightVenue dikerjakan di Phase 10.6.
-
-  **Status Update (2026-12-11, historical PENDING list above preserved):**
-  - Benchmark pilot 11 prompt selesai dieksekusi pada 2026-12-09 (`docs/evidence/phase10_6/benchmark_report.md`; Groq `VALID=true`, Gemini `VALID=true`), dan integrasi live Gemini didukung oleh bukti `BE-06` serta pilot Phase 10.6.
-  - Pricing tetap `UNSET`; ambang sisa waktu minimum fallback (`PENDING 3`) tetap `OPEN`.
-
-  ---
-
-  ## ADR-027 — Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations
-
-  **Status:** `PROPOSED` (PM ratification and Owner deviation sign-off recorded; formal ADR acceptance remains pending)
-  **Date:** 2026-12-10
-  **Related:** ADR-024, ADR-025, ADR-026, `docs/PHASES.md`, `docs/PRD.md`, `docs/APPLICATION_ARCHITECTURE.md`
-
-  ### 1. API-level demo scope
-  - An API-level demonstration (`POST /api/v1/chat`) is accepted for **backend** Phase 10.7 acceptance only.
-  - It does **not** prove the existence or functioning of a frontend UI.
-  - `FR-CHAT-12` ("Try Demo Chat" frontend button) remains **OPEN** until a frontend exists and is tested. Owner acceptance of this deferral is required before Phase 10 overall is `CLOSED`.
-
-  ### 2. OpenAPI implementation
-  - The specification at `api/src/main/resources/static/openapi.yaml` is a **hand-written static YAML**; the `springdoc` dependency is absent from `api/pom.xml` and `pom.xml`.
-  - Frontend type-diff checks against static `openapi.yaml` do not establish backend implementation/spec parity; PRD `A14` global parity remains **UNPROVEN / DEFERRED** (four local contract tests cover chat only).
-  - PM has chosen documentation correction rather than introducing `springdoc` in Phase 10.7. Permanent PRD and architecture corrections were reviewed by the Owner; formal ADR-027 acceptance remains pending.
-
-  ### 3. Phase 10.6 harness deviation
-  - `BenchmarkH2ContextHarness.java` was not archived in tracked repository history.
-  - While context parity was reported in Phase 10.6 benchmark evidence, its generation is not fully reproducible from a clean checkout.
-  - Phase 10.6 remains `ACCEPTED_WITH_DEVIATIONS`; no replacement evidence is invented.
-
-  ### 4. Explicit DoD amendment — local demo stack rebuild
-  - **Original DoD wording:** required rebuilding the local stack from approved source.
-  - **Amendment (PM-approved; Owner final acceptance pending):** PM waives rebuilding the existing isolated local demo stack (`nv106`) for this demonstration because no tracked runtime build-input difference was found against `4b4ba77` and running image metadata was inspected.
-  - **Limitation:** Existing images (`nv106-api`, `nv106-ml-service`) were originally built from a working tree, so exact image provenance is not fully proven; do not describe them as reproducibly built or provenance-verified.
-  - **Scope:** This waiver applies **only** to the existing local demo stack. The GitHub Docker CI build (`docker.yml`) remains mandatory.
-
-  ### 5. Theta and previous ADRs
-  - **ADR-024 theta (`0.2663504950761663`):** Remains `MENUNGGU KEPUTUSAN PM` until an explicit PM decision is recorded, `nv_freeze.py` enforces/validates it, and the freeze manifest confirms it.
-  - **ADR-025:** `PENDING 1` remains `OPEN` (depends on theta); `PENDING 2–7` remain `OPEN`.
-  - **ADR-026:** `PENDING 1` (benchmark execution) is addressed by `docs/evidence/phase10_6/`; `PENDING 4` (Gemini live integration) is addressed by BE-06 and Phase 10.6 pilot; `PENDING 2` (pricing) remains `UNSET`; `PENDING 3` remains `OPEN`.
-
-  **Status Update (2026-12-10, historical pending list above preserved):**
-  - Benchmark pilot 11 prompt dieksekusi pada 2026-12-09 (`docs/evidence/phase10_6/benchmark_report.md`; Groq `VALID=true`, Gemini `VALID=true`).
-  - Frozen prompts (`docs/evidence/phase10_6/benchmark_prompts_FROZEN_v1.json`) dan authoritative overlap engine report (`docs/evidence/phase10_6/overlap_report.json`) tersedia, dengan deviasi eksternal `val_v2.jsonl` tetap dipertahankan.
-  - Integrasi live Gemini didukung oleh bukti `BE-06` dan pilot Phase 10.6.
-  - Pricing tetap `UNSET`; fallback threshold (`ADR-026 PENDING 3`) tetap `OPEN`.
-  - Lihat `ADR-027` (`PROPOSED`) serta bukti `docs/evidence/phase10_6/` dan `docs/evidence/phase10_7/`.
-
-  **Status Update (2026-12-11, original):**
-  - **No-key API demo (`2026-12-10T08:53:58Z`):** Dieksekusi dengan `demo_no_key_capture_v5.sh` (SHA `60cd7fa87dc41668a4075be00b4225b3dc03e65cf58c71102c491f4e4c77d526`) pada venue 2. S1 (`bm-01`) mengembalikan HTTP 200 `LOCAL`/`OPENING_HOURS` (`s1_sanitized.json` terpotong 300 karakter; jawaban asli penuh belum diverifikasi); S2 (`bm-10`) mengembalikan HTTP 200 `ADVANCED_AI_REQUIRED`/`ADVANCED_CONVERSATION`. Baseline 0 -> final 2 baris (`chat_route_logs` ID 24 & 25), `llm_provider` NULL, `context_sha256 IS NOT NULL` false, secret scan count 0. Arsip bukti: `docs/evidence/phase10_7/no_key_demo_20261210/`. `sha256sum -c` reports 7/7 `OK` on the committed no-key (4) and BYOK (3) archive files at commit `9cb4045`; `.gitattributes` marks `docs/evidence/** -text`.
-  - **Belum selesai saat pembaruan awal:** BYOK demo belum dijalankan; console transcript dan video belum tersedia; `ADR-027` tetap `PROPOSED` menunggu penerimaan.
-
-  **Status Update (2026-12-11, BYOK evidence sync):**
-  - BYOK offline `test_demo_byok_v1.sh`: exit 0, 11 cases (success, success_120b, 9 negative); no curl/psql/docker shim invoked.
-  - BYOK live archive `docs/evidence/phase10_7/byok_demo_20261211_144401/`: exit 0, HTTP 200, route `LLM`, provider `GROQ`, winner `openai/gpt-oss-20b`, one new route-log row ID 26, token fields present, 64-hex `context_sha256`, and in-memory/file leak scans 0. All three archive checksum entries verify. Groq console call count was `NOT CHECKED`.
-  - Offline `success` and `success_120b` fixtures were corrected to intent `ADVANCED_CONVERSATION`; offline suite remains 11 cases, exit 0.
-  - Execution is recorded as **executed before written PM GO; ratified afterward as technical evidence**. The ratification does not retroactively authorize execution. PRD `A14` global implementation/spec parity remains **UNPROVEN / DEFERRED**.
-  - Video: `2026-12-11 14-43-49.mp4`, SHA-256 `245558326fe1104687bbf4c25014c63aedd6c333647ac11d356839bbf528696a`, stored outside the repository, terminal-only. Owner watched the full video and confirmed no key is visible.
-  - Owner sign-off (verbatim, 2026-12-12): "Saya (Rangga, Owner) sudah membaca ADR-027 dan menerima deviasi yang tercatat di dalamnya, 2026-12-12."
-
-  ### Historical deviations submitted for PM acceptance (resolved 2026-12-14)
-  Status akhir tiap deviasi dicatat pada blok `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` di bawah.
-  - Runtime prod profile/cookie: `UNVERIFIED` (hosting undecided per ADR-019).
-  - `A14` global: `DEFERRED` (chat-only parity proven; global parity separate scope).
-  - BYOK executed before written PM GO (ratified as evidence only).
-  - Transcript console lengkap tidak dibuat (bukti = arsip JSON tersanitasi + video 11 detik).
-  - `FR-CHAT-12` frontend: `OPEN`.
-  - Pricing: `UNSET`.
-  - Groq console count: `NOT CHECKED`.
-
-  ### PM Ratification — Phase 10.7 BYOK Live Evidence
-  Date: 2026-12-12
-
-  PM accepts the 2026-12-11 Groq BYOK live execution as technical
-  evidence, with an explicit governance deviation.
-
-  - HTTP 200, route LLM, provider GROQ, winner model
-    openai/gpt-oss-20b.
-  - Sanitized response and route-log evidence are archived.
-  - Execution occurred before written PM GO. Ratification accepts
-    the resulting technical evidence; it does not retroactively
-    authorize the execution.
-  - One route-log row does not prove exactly one upstream attempt.
-  - Groq console call count remains NOT CHECKED.
-  - Pricing remains UNSET.
-  - Same-provider live fallback remains NOT TESTED.
-  - Phase 10.6 BE-06 and benchmark pilot satisfy the agreed
-    Gemini evidence scope; no additional Gemini live run is required.
-  - A14 global parity remains UNPROVEN / DEFERRED.
-  - Docker Compose is local-development configuration only.
-  - Production hosting/profile/environment remain UNVERIFIED
-    pending ADR-019.
-  - The local rebuild waiver applies only to the existing isolated
-    nv106 demo stack.
-
-  ### PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS
-  Date: 2026-12-14
-  Decision: ACCEPTED WITH DEVIATIONS
-
-  1. Runtime `prod` profile/cookie remains `UNVERIFIED` (hosting undecided per ADR-019).
-  2. `A14` global OpenAPI parity remains `UNPROVEN / DEFERRED` (chat-only parity proven via 4 `ChatOpenApiContractTests`).
-  3. BYOK live execution (`byok_demo_20261211_144401/`) occurred before written PM GO and is ratified as technical evidence only; does not retroactively authorize execution.
-  4. Full console transcript was not created (substitute evidence = sanitized JSON archives + 11s BYOK video `2026-12-11 14-43-49.mp4`).
-  5. `FR-CHAT-12` frontend UI button remains `OPEN`.
-  6. Pricing remains `UNSET`, Groq console call count remains `NOT CHECKED`, and same-provider live fallback remains `NOT TESTED`.
-
-  Acceptance boundary:
-  - Status of `ADR-027` remains `PROPOSED` (not `ACCEPTED`).
-  - One route-log row does not prove exactly one upstream provider attempt.
-  - No production-accuracy, cost, or savings claim is made.
-
-  ## PM FINAL DISPOSITION — PHASE 10 OVERALL REMAINING ITEMS
-  Date: 2026-12-15
-  Decision: ACCEPTED WITH DEVIATIONS
-
-  This is the PM disposition for the three remaining Phase 10 overall DoD items. It is separate from, and does not replace or amend, the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block above. Phase 10 and Phase 10.7 are `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15.
-
-  1. **Canonical theta and heldout histories — ACCEPTED WITH DEVIATIONS.** Canonical Spring theta is exactly `0.2663504950761663` (Python 3.12.9/CI), consistent with Spring BigDecimal configuration and candidate metadata. Python 3.10.6 `0.2663504950761665` remains documented as a platform-specific floating-point reproduction difference; neither value is rounded and historical B2 metrics are unchanged. The external heldout v2 freeze manifest present in the workspace records theta `0.2663504950761663`, frozen model `chat-modelk-lr-d98a37b805f0f770`, and artifact hashes. Heldout v1 remains `FAIL`, 89/100. Heldout v2 is a separate evaluation history created after the v1 failure; the previously accepted results are pooled 187/200 and routed OOS 98/100. v2 is accepted as technical evidence with a provenance deviation because its underlying artifact is external to the tracked repository. This does not establish production accuracy or a fully reproducible blind test.
-  2. **BYOK frontend security — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Frontend implementation and security wording are not claimed complete, implemented, or tested. `FR-CHAT-11` and `FR-CHAT-12` remain `OPEN`. BYOK keys are transmitted to the NightVenue backend and then forwarded to the selected provider; no claim is made that the key never leaves the browser. Owner explicitly agreed to the Phase 10 and 10.7 closure on 2026-12-15; this does not constitute frontend completion or a frontend security PASS. ADR-027 retains its formal status `PROPOSED`.
-  3. **Pricing and savings — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Pricing remains `UNSET`; cost and savings remain `NOT COMPUTABLE`. No cost, savings percentage, or ROI claim is permitted or made.
-
-  ## PM FINAL DISPOSITION — PHASE 10 OVERALL DEMO EVIDENCE
-  Date: 2026-12-15
-  Decision: ACCEPTED WITH DEVIATION
-  Owner: Explicitly agreed to this Phase 10 overall demo deviation on 2026-12-15.
-
-  This disposition applies to the Phase 10 overall demo DoD. It is separate from the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block and does not change Phase 10.7's recorded disposition. `ADR-027` remains `PROPOSED`.
-
-  - The existing no-key API archive and route-log evidence are accepted as the available demonstration evidence. The no-key archive checksum entries verify 4/4 files; the BYOK archive entries verify 3/3 files. These checksums establish archive file integrity only.
-  - The archived no-key S1 response is truncated to 300 characters; the complete original response has not been verified.
-  - A no-key video is unavailable. A complete console transcript was not created.
-  - The historical BYOK video reference (`2026-12-11 14-43-49.mp4`, SHA-256 `245558326fe1104687bbf4c25014c63aedd6c333647ac11d356839bbf528696a`) remains in the records. The Stage 3A.4 audit could not locate the actual file in the searched workspace and did not reverify it.
-  - These limitations are accepted as a Phase 10 overall scope deviation. They are not a technical PASS for the missing video or transcript requirements. No missing artifact is represented as available.
-
-  ## PM AND OWNER FINAL ACCEPTANCE — PHASE 10 AND PHASE 10.7
-  Date: 2026-12-15
-  Decision: Phase 10 and Phase 10.7 are CLOSED WITH ACCEPTED DEVIATIONS.
-
-  PM final acceptance was granted and the Owner explicitly agreed to this final Phase 10 and Phase 10.7 acceptance on 2026-12-15. The accepted deviations are recorded above and below, including the external heldout v2 artifact provenance; incomplete demo evidence (no-key S1 response truncated to 300 characters, complete original response unverified, no-key video unavailable, complete console transcript unavailable, and historical BYOK video not located or reverified); and the Phase 10.7 BYOK pre-GO execution ratified as evidence only. These limitations are not technical PASS claims.
-
-  FR-CHAT-11 and FR-CHAT-12 remain OPEN and are deferred to future frontend work. Pricing remains UNSET; costs and savings are NOT COMPUTABLE. Production prod profile/cookie behavior remains UNVERIFIED. A14 global OpenAPI parity remains UNPROVEN / DEFERRED; chat-only parity is covered by four local contract tests. ADR-027 remains formally PROPOSED.
-
-  ### ADR-024 status update — 2026-12-15
+### Batasan yang diterima
+- Percobaan fallback yang gagal mungkin ditagih tetapi tidak tercatat. Biaya jalur hibrida karenanya batas bawah, dan penghematan apa pun adalah batas atas.
+- Tabel tidak menyimpan jenis error, status HTTP, jumlah percobaan, atau latensi per percobaan. Kegagalan provider hanya terlihat sebagai `ADVANCED_AI_REQUIRED` dengan `llm_provider` terisi dan token NULL.
+- Baris pra-V14 memiliki `llm_provider` tanpa `llm_model`.
+- Tidak ada tabel tarif di database.
+- Tidak ada klaim akurasi atau kualitas produksi (ADR-016). Tidak ada persentase penghematan sebelum benchmark dijalankan dan tarif resmi terverifikasi.
+
+### Alternatif yang ditolak
+- Memperlebar `NUMERIC` agar estimasi per baris cukup presisi untuk di-SUM.
+- `SUM(estimated_cost_usd)` sebagai angka utama (membawa pembulatan per baris dan menyembunyikan baris tanpa tarif).
+- Tarif default di kode atau `application.yml`.
+- Menyimpan teks pesan atau detail error di `chat_route_logs`.
+
+### Consequences
+- Regresi penuh owner-run (`./mvnw -B clean test`): 1.034 tests, 0 failures, 0 errors, 7 skipped, BUILD SUCCESS (baseline 10.4: 1.008). Identitas test yang di-skip tidak dinyatakan di sini.
+- Tujuh test Flyway yang mematok versi "13" diubah menjadi "14" atas persetujuan PM. Asersi test D5 diganti namanya menjadi `validatorRejectionDegradesSafelyAndRecordsBilledTokens`.
+- Spesifikasi query dan protokol benchmark ada di `docs/evidence/`. Semantik query diuji pada PostgreSQL 17.4 dengan data sintetis (bukan database aplikasi); laporan pengujian dijalankan agent dan diterima PM. Tarif pada fixture adalah TEST FIXTURE, bukan tarif nyata.
+
+### PENDING PM
+1. Benchmark pilot dijalankan di Phase 10.6 (set prompt belum dibeku, overlap dengan data train/validation/heldout belum diperiksa, kuota Groq belum diperiksa).
+2. Tarif resmi (nilai, URL sumber, tanggal efektif, versi) belum diberikan; harga UNSET.
+3. Ambang sisa waktu minimum untuk percobaan fallback belum diputuskan.
+4. Verifikasi live Gemini lewat adapter NightVenue dikerjakan di Phase 10.6.
+
+**Status Update (2026-12-11, historical PENDING list above preserved):**
+- Benchmark pilot 11 prompt selesai dieksekusi pada 2026-12-09 (`docs/evidence/phase10_6/benchmark_report.md`; Groq `VALID=true`, Gemini `VALID=true`), dan integrasi live Gemini didukung oleh bukti `BE-06` serta pilot Phase 10.6.
+- Pricing tetap `UNSET`; ambang sisa waktu minimum fallback (`PENDING 3`) tetap `OPEN`.
+
+---
+
+## ADR-027 — Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations
+
+**Status:** `PROPOSED` (PM ratification and Owner deviation sign-off recorded; formal ADR acceptance remains pending)
+**Date:** 2026-12-10
+**Related:** ADR-024, ADR-025, ADR-026, `docs/PHASES.md`, `docs/PRD.md`, `docs/APPLICATION_ARCHITECTURE.md`
+
+### 1. API-level demo scope
+- An API-level demonstration (`POST /api/v1/chat`) is accepted for **backend** Phase 10.7 acceptance only.
+- It does **not** prove the existence or functioning of a frontend UI.
+- `FR-CHAT-12` ("Try Demo Chat" frontend button) remains **OPEN** until a frontend exists and is tested. Owner acceptance of this deferral is required before Phase 10 overall is `CLOSED`.
+
+### 2. OpenAPI implementation
+- The specification at `api/src/main/resources/static/openapi.yaml` is a **hand-written static YAML**; the `springdoc` dependency is absent from `api/pom.xml` and `pom.xml`.
+- Frontend type-diff checks against static `openapi.yaml` do not establish backend implementation/spec parity; PRD `A14` global parity remains **UNPROVEN / DEFERRED** (four local contract tests cover chat only).
+- PM has chosen documentation correction rather than introducing `springdoc` in Phase 10.7. Permanent PRD and architecture corrections were reviewed by the Owner; formal ADR-027 acceptance remains pending.
+
+### 3. Phase 10.6 harness deviation
+- `BenchmarkH2ContextHarness.java` was not archived in tracked repository history.
+- While context parity was reported in Phase 10.6 benchmark evidence, its generation is not fully reproducible from a clean checkout.
+- Phase 10.6 remains `ACCEPTED_WITH_DEVIATIONS`; no replacement evidence is invented.
+
+### 4. Explicit DoD amendment — local demo stack rebuild
+- **Original DoD wording:** required rebuilding the local stack from approved source.
+- **Amendment (PM-approved; Owner final acceptance pending):** PM waives rebuilding the existing isolated local demo stack (`nv106`) for this demonstration because no tracked runtime build-input difference was found against `4b4ba77` and running image metadata was inspected.
+- **Limitation:** Existing images (`nv106-api`, `nv106-ml-service`) were originally built from a working tree, so exact image provenance is not fully proven; do not describe them as reproducibly built or provenance-verified.
+- **Scope:** This waiver applies **only** to the existing local demo stack. The GitHub Docker CI build (`docker.yml`) remains mandatory.
+
+### 5. Theta and previous ADRs
+- **ADR-024 theta (`0.2663504950761663`):** Remains `MENUNGGU KEPUTUSAN PM` until an explicit PM decision is recorded, `nv_freeze.py` enforces/validates it, and the freeze manifest confirms it.
+- **ADR-025:** `PENDING 1` remains `OPEN` (depends on theta); `PENDING 2–7` remain `OPEN`.
+- **ADR-026:** `PENDING 1` (benchmark execution) is addressed by `docs/evidence/phase10_6/`; `PENDING 4` (Gemini live integration) is addressed by BE-06 and Phase 10.6 pilot; `PENDING 2` (pricing) remains `UNSET`; `PENDING 3` remains `OPEN`.
+
+**Status Update (2026-12-10, historical pending list above preserved):**
+- Benchmark pilot 11 prompt dieksekusi pada 2026-12-09 (`docs/evidence/phase10_6/benchmark_report.md`; Groq `VALID=true`, Gemini `VALID=true`).
+- Frozen prompts (`docs/evidence/phase10_6/benchmark_prompts_FROZEN_v1.json`) dan authoritative overlap engine report (`docs/evidence/phase10_6/overlap_report.json`) tersedia, dengan deviasi eksternal `val_v2.jsonl` tetap dipertahankan.
+- Integrasi live Gemini didukung oleh bukti `BE-06` dan pilot Phase 10.6.
+- Pricing tetap `UNSET`; fallback threshold (`ADR-026 PENDING 3`) tetap `OPEN`.
+- Lihat `ADR-027` (`PROPOSED`) serta bukti `docs/evidence/phase10_6/` dan `docs/evidence/phase10_7/`.
+
+**Status Update (2026-12-11, original):**
+- **No-key API demo (`2026-12-10T08:53:58Z`):** Dieksekusi dengan `demo_no_key_capture_v5.sh` (SHA `60cd7fa87dc41668a4075be00b4225b3dc03e65cf58c71102c491f4e4c77d526`) pada venue 2. S1 (`bm-01`) mengembalikan HTTP 200 `LOCAL`/`OPENING_HOURS` (`s1_sanitized.json` terpotong 300 karakter; jawaban asli penuh belum diverifikasi); S2 (`bm-10`) mengembalikan HTTP 200 `ADVANCED_AI_REQUIRED`/`ADVANCED_CONVERSATION`. Baseline 0 -> final 2 baris (`chat_route_logs` ID 24 & 25), `llm_provider` NULL, `context_sha256 IS NOT NULL` false, secret scan count 0. Arsip bukti: `docs/evidence/phase10_7/no_key_demo_20261210/`. `sha256sum -c` reports 7/7 `OK` on the committed no-key (4) and BYOK (3) archive files at commit `9cb4045`; `.gitattributes` marks `docs/evidence/** -text`.
+- **Belum selesai saat pembaruan awal:** BYOK demo belum dijalankan; console transcript dan video belum tersedia; `ADR-027` tetap `PROPOSED` menunggu penerimaan.
+
+**Status Update (2026-12-11, BYOK evidence sync):**
+- BYOK offline `test_demo_byok_v1.sh`: exit 0, 11 cases (success, success_120b, 9 negative); no curl/psql/docker shim invoked.
+- BYOK live archive `docs/evidence/phase10_7/byok_demo_20261211_144401/`: exit 0, HTTP 200, route `LLM`, provider `GROQ`, winner `openai/gpt-oss-20b`, one new route-log row ID 26, token fields present, 64-hex `context_sha256`, and in-memory/file leak scans 0. All three archive checksum entries verify. Groq console call count was `NOT CHECKED`.
+- Offline `success` and `success_120b` fixtures were corrected to intent `ADVANCED_CONVERSATION`; offline suite remains 11 cases, exit 0.
+- Execution is recorded as **executed before written PM GO; ratified afterward as technical evidence**. The ratification does not retroactively authorize execution. PRD `A14` global implementation/spec parity remains **UNPROVEN / DEFERRED**.
+- Video: `2026-12-11 14-43-49.mp4`, SHA-256 `245558326fe1104687bbf4c25014c63aedd6c333647ac11d356839bbf528696a`, stored outside the repository, terminal-only. Owner watched the full video and confirmed no key is visible.
+- Owner sign-off (verbatim, 2026-12-12): "Saya (Rangga, Owner) sudah membaca ADR-027 dan menerima deviasi yang tercatat di dalamnya, 2026-12-12."
+
+### Historical deviations submitted for PM acceptance (resolved 2026-12-14)
+Status akhir tiap deviasi dicatat pada blok `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` di bawah.
+- Runtime prod profile/cookie: `UNVERIFIED` (hosting undecided per ADR-019).
+- `A14` global: `DEFERRED` (chat-only parity proven; global parity separate scope).
+- BYOK executed before written PM GO (ratified as evidence only).
+- Transcript console lengkap tidak dibuat (bukti = arsip JSON tersanitasi + video 11 detik).
+- `FR-CHAT-12` frontend: `OPEN`.
+- Pricing: `UNSET`.
+- Groq console count: `NOT CHECKED`.
+
+### PM Ratification — Phase 10.7 BYOK Live Evidence
+Date: 2026-12-12
+
+PM accepts the 2026-12-11 Groq BYOK live execution as technical
+evidence, with an explicit governance deviation.
+
+- HTTP 200, route LLM, provider GROQ, winner model
+  openai/gpt-oss-20b.
+- Sanitized response and route-log evidence are archived.
+- Execution occurred before written PM GO. Ratification accepts
+  the resulting technical evidence; it does not retroactively
+  authorize the execution.
+- One route-log row does not prove exactly one upstream attempt.
+- Groq console call count remains NOT CHECKED.
+- Pricing remains UNSET.
+- Same-provider live fallback remains NOT TESTED.
+- Phase 10.6 BE-06 and benchmark pilot satisfy the agreed
+  Gemini evidence scope; no additional Gemini live run is required.
+- A14 global parity remains UNPROVEN / DEFERRED.
+- Docker Compose is local-development configuration only.
+- Production hosting/profile/environment remain UNVERIFIED
+  pending ADR-019.
+- The local rebuild waiver applies only to the existing isolated
+  nv106 demo stack.
+
+### PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS
+Date: 2026-12-14
+Decision: ACCEPTED WITH DEVIATIONS
+
+1. Runtime `prod` profile/cookie remains `UNVERIFIED` (hosting undecided per ADR-019).
+2. `A14` global OpenAPI parity remains `UNPROVEN / DEFERRED` (chat-only parity proven via 4 `ChatOpenApiContractTests`).
+3. BYOK live execution (`byok_demo_20261211_144401/`) occurred before written PM GO and is ratified as technical evidence only; does not retroactively authorize execution.
+4. Full console transcript was not created (substitute evidence = sanitized JSON archives + 11s BYOK video `2026-12-11 14-43-49.mp4`).
+5. `FR-CHAT-12` frontend UI button remains `OPEN`.
+6. Pricing remains `UNSET`, Groq console call count remains `NOT CHECKED`, and same-provider live fallback remains `NOT TESTED`.
+
+Acceptance boundary:
+- Status of `ADR-027` remains `PROPOSED` (not `ACCEPTED`).
+- One route-log row does not prove exactly one upstream provider attempt.
+- No production-accuracy, cost, or savings claim is made.
+
+## PM FINAL DISPOSITION — PHASE 10 OVERALL REMAINING ITEMS
+Date: 2026-12-15
+Decision: ACCEPTED WITH DEVIATIONS
+
+This is the PM disposition for the three remaining Phase 10 overall DoD items. It is separate from, and does not replace or amend, the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block above. Phase 10 and Phase 10.7 are `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15.
+
+1. **Canonical theta and heldout histories — ACCEPTED WITH DEVIATIONS.** Canonical Spring theta is exactly `0.2663504950761663` (Python 3.12.9/CI), consistent with Spring BigDecimal configuration and candidate metadata. Python 3.10.6 `0.2663504950761665` remains documented as a platform-specific floating-point reproduction difference; neither value is rounded and historical B2 metrics are unchanged. The external heldout v2 freeze manifest present in the workspace records theta `0.2663504950761663`, frozen model `chat-modelk-lr-d98a37b805f0f770`, and artifact hashes. Heldout v1 remains `FAIL`, 89/100. Heldout v2 is a separate evaluation history created after the v1 failure; the previously accepted results are pooled 187/200 and routed OOS 98/100. v2 is accepted as technical evidence with a provenance deviation because its underlying artifact is external to the tracked repository. This does not establish production accuracy or a fully reproducible blind test.
+2. **BYOK frontend security — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Frontend implementation and security wording are not claimed complete, implemented, or tested. `FR-CHAT-11` and `FR-CHAT-12` remain `OPEN`. BYOK keys are transmitted to the NightVenue backend and then forwarded to the selected provider; no claim is made that the key never leaves the browser. Owner explicitly agreed to the Phase 10 and 10.7 closure on 2026-12-15; this does not constitute frontend completion or a frontend security PASS. ADR-027 retains its formal status `PROPOSED`.
+3. **Pricing and savings — ACCEPTED WITH DEVIATION.** Accepted as a Phase 10 overall scope deviation. Pricing remains `UNSET`; cost and savings remain `NOT COMPUTABLE`. No cost, savings percentage, or ROI claim is permitted or made.
+
+## PM FINAL DISPOSITION — PHASE 10 OVERALL DEMO EVIDENCE
+Date: 2026-12-15
+Decision: ACCEPTED WITH DEVIATION
+Owner: Explicitly agreed to this Phase 10 overall demo deviation on 2026-12-15.
+
+This disposition applies to the Phase 10 overall demo DoD. It is separate from the existing `PM FINAL ACCEPTANCE — PHASE 10.7 DEVIATIONS` block and does not change Phase 10.7's recorded disposition. `ADR-027` remains `PROPOSED`.
+
+- The existing no-key API archive and route-log evidence are accepted as the available demonstration evidence. The no-key archive checksum entries verify 4/4 files; the BYOK archive entries verify 3/3 files. These checksums establish archive file integrity only.
+- The archived no-key S1 response is truncated to 300 characters; the complete original response has not been verified.
+- A no-key video is unavailable. A complete console transcript was not created.
+- The historical BYOK video reference (`2026-12-11 14-43-49.mp4`, SHA-256 `245558326fe1104687bbf4c25014c63aedd6c333647ac11d356839bbf528696a`) remains in the records. The Stage 3A.4 audit could not locate the actual file in the searched workspace and did not reverify it.
+- These limitations are accepted as a Phase 10 overall scope deviation. They are not a technical PASS for the missing video or transcript requirements. No missing artifact is represented as available.
+
+## PM AND OWNER FINAL ACCEPTANCE — PHASE 10 AND PHASE 10.7
+Date: 2026-12-15
+Decision: Phase 10 and Phase 10.7 are CLOSED WITH ACCEPTED DEVIATIONS.
+
+PM final acceptance was granted and the Owner explicitly agreed to this final Phase 10 and Phase 10.7 acceptance on 2026-12-15. The accepted deviations are recorded above and below, including the external heldout v2 artifact provenance; incomplete demo evidence (no-key S1 response truncated to 300 characters, complete original response unverified, no-key video unavailable, complete console transcript unavailable, and historical BYOK video not located or reverified); and the Phase 10.7 BYOK pre-GO execution ratified as evidence only. These limitations are not technical PASS claims.
+
+FR-CHAT-11 and FR-CHAT-12 remain OPEN and are deferred to future frontend work. Pricing remains UNSET; costs and savings are NOT COMPUTABLE. Production prod profile/cookie behavior remains UNVERIFIED. A14 global OpenAPI parity remains UNPROVEN / DEFERRED; chat-only parity is covered by four local contract tests. ADR-027 remains formally PROPOSED.
+
+### ADR-024 status update — 2026-12-15
 Canonical Spring theta is 0.2663504950761663 (Python 3.12.9/CI), consistent with Spring BigDecimal configuration, candidate metadata, and the external heldout v2 freeze manifest. Python 3.10.6 0.2663504950761665 remains a platform-specific floating-point reproduction difference; neither value is rounded. Earlier ADR-024 decision history and values are retained above. This update does not claim the heldout artifacts are repository-contained or fully reproducible.
 
 ---
@@ -1263,11 +1263,11 @@ NOT implemented (deferred):
 #### 5. D6 and D7 — Actual PR1 Roles
 - **D6 — Phase numbering / deferred heading**: No decision has been made to renumber phases or rename the deferred-feature heading. Status: `PENDING PM`. The current numbering and heading were preserved without a decision.
 - **D7 — Implementation author / reviewer**:
-  - Execution tool: OpenCode.
-  - Reported reviewer: Claude (with disclosed limitations: contributed to earlier planning/prompt preparation; did not execute tests; not every test file reviewed line by line).
-  - **Implementation model: NOT VERIFIED**. The exact model/provider used for the implementation session that produced commit `4a0d76e` cannot be verified from available metadata.
-  - Author/reviewer independence is not established. Do not claim independent review.
-  - Future PR author/reviewer assignments remain subject to explicit approval. Author ≠ reviewer strictly enforced.
+- Execution tool: OpenCode.
+- Reported reviewer: Claude (with disclosed limitations: contributed to earlier planning/prompt preparation; did not execute tests; not every test file reviewed line by line).
+- **Implementation model: NOT VERIFIED**. The exact model/provider used for the implementation session that produced commit `4a0d76e` cannot be verified from available metadata.
+- Author/reviewer independence is not established. Do not claim independent review.
+- Future PR author/reviewer assignments remain subject to explicit approval. Author ≠ reviewer strictly enforced.
 
 #### 6. D8 — Replacement Evaluation Plan (PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2)
 The original requirement to freeze a 30–50 customer-question baseline before PR1 was not met. This is recorded as an accepted timing deviation. PM has approved the replacement plan below; its execution is mandatory before PR2 authorization.
