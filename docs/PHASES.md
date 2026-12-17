@@ -388,80 +388,66 @@ Fase 10 dan sub-fase 10.7 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATION
 
 ### Fase 12 — Chat UX & Domain Conversation (Tier 2)
 
-**Status: PROPOSED — NOT STARTED (2026-12-16).**
+**Status: IN PROGRESS — LIMITED PR1 EXCEPTION (2026-12-17).**
 
-Ini adalah usulan scope, bukan pekerjaan yang diotorisasi. ADR-028 tetap `PROPOSED`.
-Phase 11 (`NOT STARTED`) adalah gerbang implementasi default. Setiap PR memerlukan
-otorisasi implementasi eksplisit dari PM/Owner. D1–D8 tetap `PENDING PM`.
-Perubahan dokumentasi ini tidak mengotorisasi implementasi PR1, PR2, atau PR3.
+ADR-028 status: `ACCEPTED WITH LIMITED PR1 EXCEPTION` (lihat ADR-028 addendum).
+Phase 11 tetap `NOT STARTED` dan tetap gerbang implementasi default untuk seluruh Phase 12.
+Penyelewatan ini hanya berlaku untuk PR1 yang spesifik di bawah; tidak melepas Phase 11
+untuk PR2, PR3, atau scope Phase 12 lainnya.
 
-**Tujuan**: meningkatkan chatbot pelanggan NightVenue dengan memprioritaskan jalur tanpa
-API key eksternal. Phase 10 tetap `CLOSED WITH ACCEPTED DEVIATIONS` per 2026-12-15;
-riwayat dan deviasinya tidak diubah oleh fase ini.
+**Pelaksanaan aktual PR1 (bukan usulan):**
+- PR: `#24`
+- Branch: `feature/phase12-chat-area-matching`
+- Commit: `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`
+- Base: `bb311de493f89880b4f5f8e7497ba21b4c14ed5a`
 
-**FR pendamping (usulan, belum disetujui; PRD tidak diubah oleh dokumen ini)**: FR-CHAT-13..16.
+**Scope aktual PR1 (area-specific minimum spend + controlled NLG):**
+- Deterministic whole-token/whole-phrase matching untuk nama area `venue_tables`.
+- Jawaban minimum-spend spesifik per area (identik, bervariasi, nol, campuran nol+positif).
+- Multi-area eksplisit → klarifikasi deterministik.
+- Tiga varian bahasa Indonesia deterministik untuk area yang ter-resolve.
+- Pesan asli pelanggan diteruskan ke jalur LOCAL dan FALLBACK.
+- Perilaku venue-wide (legacy) dipertahankan bila tidak ada area unik yang cocok.
+- Data dari `findActivePublicTables(venueId)` yang sudah ada dipakai ulang.
+- **Tidak ada** query database tambahan, migrasi, perubahan Model K, ML-service, OpenAPI, ChatResponse, atau panggilan LLM eksternal.
 
-**Prasyarat implementasi**
-1. Phase 11 selesai dan diterima (default).
-2. ADR-028 diterima.
-3. D1–D8 diputuskan dan dicatat.
-4. Set baseline 30–50 pertanyaan pelanggan dibekukan sebelum PR1.
-5. Otorisasi PM/Owner eksplisit per PR.
-6. Reviewer independen ditunjuk; penulis ≠ reviewer.
+**Yang TIDAK diimplementasikan di PR #24 (didefer):**
+- Category matching (D1). `ChatRepository.findActiveProductsWithCategory` tetap tidak memfilter `c.is_active`. D1 tetap `DEFERRED — OUTSIDE PR #24`.
+- `quickReplies`, `lastIntent`, konteks satu giliran, `effectiveIntent` (PR2).
+- Reorder konteks BYOK, FAQ retrieval untuk LLM (PR3).
+- Semua item di "Explicit exclusions" ADR-028 §9.
 
-**Baseline evaluasi (D8 — PENDING PM)**
-Buat dan bekukan set 30–50 pertanyaan pelanggan yang terpisah dari heldout Model K.
-Set ini tidak boleh dipakai untuk tuning Model K, training classifier, atau theta.
-Field minimal: input message, venue fixture, expected intent, expected area/category
-(bila ada), expected factual result, expected clarification behavior.
-Kategori kegagalan: wrong intent; wrong area/category; missing FAQ information;
-missing clarification; unsupported atau invented factual answer.
-Pembuat, pelabel, pembeku, evaluator, dan pemilik penerimaan tetap `PENDING PM` (D8).
-Jangan mengklaim hasil pengukuran, persentase akurasi, atau angka penghematan sebelum
-evaluasi benar-benar dijalankan.
+**Deviasi baseline (D8 — ACCEPTED TIMING DEVIATION):**
+Kebekuan 30–50 pertanyaan sebelum PR1 **tidak tercapai**. Digantikan evaluasi retrospektif:
+1. Bekukan set 30–50 pertanyaan terpisah dari heldout Model K sebelum PR2.
+2. Evaluasi set yang sama pada base `main` (`bb311de4`) dan PR1 (`4a0d76e`).
+3. Kategori kegagalan: wrong intent; wrong area; incorrect factual; missing clarification; unsupported/invented answer.
+4. Hasil = evaluasi retrospektif komparatif, **bukan** baseline pre-PR1.
+5. Evaluasi ini wajib sebelum otorisasi PR2. Tidak ada klaim akurasi sebelum evaluasi dijalankan.
 
-**PR1 — Domain Area & Category Matching** (usulan)
-Branch: `feature/phase12-chat-area-category`
-- Teruskan pesan pelanggan ke penanganan jawaban lokal; definisi normalisasi harus dibekukan sebelum uji ditulis.
-- Cocokkan nama area aktif dan nama kategori produk aktif dengan batas token/frasa utuh.
-- Area adalah nilai `venue_tables.area` distinct dan non-blank pada meja aktif; bukan entitas database independen.
-- Dukung satu kata dan multi-kata (`VIP`, `VVIP`, `Main Floor`). `VIP` tidak boleh mencocokkan `VVIP`, dan sebaliknya.
-- Satu kecocokan unik hanya mengembalikan data database yang bersesuaian.
-- Kecocokan ambigu meminta klarifikasi; tanpa kecocokan mempertahankan perilaku lokal yang aman.
-- Uji harus menyisipkan data VVIP secara eksplisit; seed demo tidak diasumsikan memuat VVIP.
-- D1: inspeksi kode menemukan `ChatRepository.findActiveProductsWithCategory(...)` memfilter `p.is_active` tetapi tidak `c.is_active`, sementara `product_categories.is_active` tersedia. Dua resolusi: (A) sertakan koreksi predicate `c.is_active = true` minimal di PR1; (B) buat PR bug-fix terpisah yang disetujui. D1 `PENDING PM`; pengecualian kategori nonaktif belum menjadi requirement PR1 yang disetujui.
-- Tidak ada perubahan Model K, FastAPI, skema database, atau Flyway.
+**Prasyarat implementasi (diperbarui untuk PR1):**
+1. Phase 11 tetap `NOT STARTED` (default gate untuk Phase 12 selain PR1 ini).
+2. ADR-028 `ACCEPTED WITH LIMITED PR1 EXCEPTION` (hanya PR1).
+3. D1 `DEFERRED`; D2–D5 `PENDING PM` (PR2); D6/D7 tercatat di bawah; D8 evaluasi retrospektif.
+4. Otorisasi PM/Owner eksplisit untuk PR1 diberikan 2026-12-17.
+5. Penulis: OpenCode. Reviewer: Claude (dengan keterbatasan — lihat ADR-028 addendum).
+6. Penulis ≠ reviewer tetap wajib untuk PR berikutnya.
 
-**PR2 — Clarification, Quick Replies & One-Turn Context** (usulan)
-Branch: `feature/phase12-chat-context-ux`
-- Klarifikasi deterministik; `quickReplies` adalah list non-null pada respons; nilainya kosong (`[]`) bila tidak ada saran (usulan, belum disetujui PM); `lastIntent` sebagai field request opsional yang diusulkan; validasi intent yang dikirim klien; konteks satu giliran yang terbatas; pembaruan OpenAPI statis setelah desain API disetujui.
-- D2: contract test saat ini memperlakukan setiap record component sebagai required, sehingga diperlukan keputusan desain/test sebelum `lastIntent` opsional dapat diimplementasikan.
-- D3: OOS Option A (hanya kelanjutan OOS confidence rendah yang memenuhi seluruh syarat keamanan dapat diselesaikan secara lokal dengan amandemen BR-24 sempit yang eksplisit) atau Option B (tidak pernah mengganti prediksi OOS). Tidak ada panggilan LLM untuk pengecualian resolusi konteks apa pun.
-- D4: bukti kelanjutan eksplisit dan threshold token N. N belum dipilih; harus berasal dari baseline yang dibekukan. Contoh follow-up: "kalau yang VIP?", "enam orang", "sabtu gimana?". Dua contoh terakhir tidak memuat kecocokan entitas area/kategori; PAX dan DAY_TIME berada di luar scope dan tidak boleh ditambahkan diam-diam.
-- D5: `effectiveIntent` masih kandidat; `intent` tetap prediksi classifier awal; makna `chat_route_logs.intent` tidak berubah; persistensi effective intent tidak diusulkan tanpa persetujuan terpisah; semantik serialisasi masih harus diputuskan.
-- BR-24 tidak dilemahkan. Bila amandemen sempit di masa depan disetujui, uji untuk amandemen itu harus ditulis dan dijalankan sebelum merge, bukan sebelum implementasi.
-
-**PR3 — BYOK LLM Context Improvement** (usulan)
-Branch: `feature/phase12-chat-llm-context`
-- Pertahankan perilaku FAQ lokal yang ada; ambil semua FAQ aktif milik venue target untuk konteks LLM dengan urutan deterministik; jangan menambahkan algoritma relevansi semantik.
-- Urutan prioritas yang diusulkan: venue profile; alamat dan jam buka; promo aktif; FAQ aktif; meja aktif; produk aktif. Kode saat ini menempatkan meja dan produk sebelum promo; reorder ini disengaja dan terdokumentasi.
-- Pertahankan budget 4.000 code point yang terkonfigurasi. Usulan: skip-and-continue, bukan berhenti pada item pertama yang tidak muat. Perbarui uji konteks yang ada.
-- PR ini hanya meningkatkan konteks BYOK; dengan sendirinya tidak meningkatkan jalur jawaban tanpa key.
-
-**Register keputusan Phase 12 (semua PENDING PM)**
+**Register keputusan Phase 12 (diperbarui)**
 
 | ID | Keputusan | Status |
 |----|-----------|--------|
-| D1 | Koreksi retrieval kategori nonaktif: PR1 atau PR bug-fix terpisah | PENDING PM |
-| D2 | `lastIntent` opsional dan desain ulang contract test | PENDING PM |
-| D3 | Kebijakan OOS: Option A atau Option B | PENDING PM |
-| D4 | Bukti kelanjutan dan threshold token N | PENDING PM |
-| D5 | `effectiveIntent` dan semantik serialisasi | PENDING PM |
-| D6 | Penomoran fase dan heading fitur ditunda | PENDING PM |
-| D7 | Penulis/reviewer Phase 12 | PENDING PM |
-| D8 | Kepemilikan dan evaluasi set baseline | PENDING PM |
+| D1 | Koreksi retrieval kategori nonaktif | **DEFERRED — OUTSIDE PR #24** |
+| D2 | `lastIntent` opsional dan desain ulang contract test | PENDING PM (PR2) |
+| D3 | Kebijakan OOS: Option A atau Option B | PENDING PM (PR2) |
+| D4 | Bukti kelanjutan dan threshold token N | PENDING PM (PR2) |
+| D5 | `effectiveIntent` dan semantik serialisasi | PENDING PM (PR2) |
+| D6 | Penomoran fase dan heading fitur ditunda | TERCATAT (addendum ADR-028) |
+| D7 | Penulis/reviewer Phase 12 (PR1): OpenCode / Claude | TERCATAT (dengan keterbatasan) |
+| D8 | Evaluasi retrospektif 30–50 pertanyaan sebelum PR2 | PENDING PM (ganti baseline) |
 
-Rekomendasi boleh dicatat sebagai usulan, bukan keputusan yang disetujui.
+**PR2 — Clarification, Quick Replies & One-Turn Context** (BELUM DIOTORISASI)
+**PR3 — BYOK LLM Context Improvement** (BELUM DIOTORISASI)
 
 ---
 

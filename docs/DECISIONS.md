@@ -1207,3 +1207,99 @@ PR1 and PR2 are intended to improve the no-key customer experience; PR3 affects 
 5. Explicit PM/Owner GO for each PR.
 6. Independent reviewer assignment; author ≠ reviewer.
 Documentation proposal approval does not equal implementation approval.
+
+---
+
+### ADR-028 Addendum — Limited PR1 Exception (2026-12-17)
+
+**Status update:** `ACCEPTED WITH LIMITED PR1 EXCEPTION`
+
+This addendum records a narrow, documented exception to the approval gates in §12.
+It does **not** constitute blanket acceptance of ADR-028 or authorization of Phase 12.
+
+#### 1. Limited Phase 11 Exception
+- Phase 11 remains `NOT STARTED` with all five DoD items open.
+- A one-time exception was authorized by Owner (Rangga) on 2026-12-17 for PR1 only.
+- The exception applies **only** to the PR1 described below.
+- It does not waive Phase 11 for PR2, PR3, or any other Phase 12 work.
+- No Phase 11 completion or acceptance is claimed or implied.
+
+#### 2. Actual PR1 Scope (source of truth: implementation)
+- PR: `#24`
+- Title: `feat(chat): area-specific minimum spend with controlled wording`
+- Branch: `feature/phase12-chat-area-matching`
+- Final commit: `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`
+- Base: `bb311de493f89880b4f5f8e7497ba21b4c14ed5a`
+
+Implemented:
+- Deterministic whole-token/whole-phrase matching for active venue table areas (`venue_tables.area`).
+- Area-specific minimum-spend answers: identical, varying, zero, mixed zero+positive.
+- Multiple distinct area mentions → deterministic clarification ("Saya menemukan beberapa area yang cocok: {areas}. Area mana yang Anda maksud?").
+- Three deterministic Indonesian wording variants per factual type (seeded by `venueId|normalizedMessage|normalizedArea|facts`).
+- Original customer message passed to both LOCAL and FALLBACK answer paths.
+- Existing venue-wide behavior preserved when no unique area matched or message blank.
+- Reuses existing `findActivePublicTables(venueId)` result — no new query, no migration.
+- No Model K, FastAPI, ml-service, OpenAPI, ChatResponse, or external LLM changes.
+
+NOT implemented (deferred):
+- Category matching — `ChatRepository.findActiveProductsWithCategory` still does not filter `c.is_active`. D1 is **DEFERRED — OUTSIDE PR #24**.
+- `quickReplies`, `lastIntent`, bounded one-turn context, `effectiveIntent` (PR2 scope).
+- BYOK context reorder, FAQ retrieval for LLM (PR3 scope).
+- All explicit exclusions in §9.
+
+#### 3. D1 Disposition
+**DEFERRED — OUTSIDE PR #24**
+- PR #24 does not fix inactive-category retrieval.
+- Category matching is not part of PR #24.
+- D1 must be separately resolved and approved before any future implementation that relies on active-category filtering.
+- Do not mark D1 as fixed or completed.
+
+#### 4. PR2 and PR3
+- Remain **unauthorized**.
+- D2–D5 remain `PENDING PM` for future PR2 design and approval.
+- PR3 is not authorized and must not be inferred as approved by this limited exception.
+- No implementation or authorization of: `lastIntent`, `quickReplies`, persistent conversation history, bounded multi-turn memory, BYOK context reordering, FAQ context retrieval changes.
+
+#### 5. D6 and D7 — Actual PR1 Roles
+- **Phase numbering / deferred heading**: Documented here and in PHASES.md; no silent renumbering.
+- **Implementation author**: OpenCode.
+- **Reviewer**: Claude.
+- **Disclosure**: Claude contributed to earlier planning and prompt preparation. Claude did not execute the tests. Not every test file was reviewed line by line. The review must not be described as fully independent.
+- Future PR author/reviewer assignments remain subject to explicit approval. Author ≠ reviewer strictly enforced.
+
+#### 6. D8 — Replacement Evaluation Plan (accepted timing deviation)
+The original requirement to freeze a 30–50 customer-question baseline before PR1 was not met. This is recorded as an accepted timing deviation. The replacement requirement:
+
+1. Freeze a separate 30–50 customer-question evaluation set before PR2.
+2. Keep it separate from Model K heldout, training, validation, and tuning data.
+3. Minimum fields: input message, venue fixture, expected intent, expected area, expected factual result, expected clarification behavior.
+4. Execute the same frozen set against:
+   - Base `main`: `bb311de493f89880b4f5f8e7497ba21b4c14ed5a`
+   - PR1 implementation: `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`
+5. Report failures by category:
+   - Wrong intent
+   - Wrong area
+   - Incorrect factual result
+   - Missing clarification
+   - Unsupported or invented factual answer
+6. Do not tune Model K, classifier training, or theta using this set.
+7. Describe the result as a **retrospective comparative evaluation**, not a pre-PR1 baseline.
+8. No accuracy percentage, savings figure, or evaluation result is asserted before the evaluation has actually run.
+9. The replacement evaluation is a prerequisite for PR2 authorization.
+
+#### 7. Review and CI Evidence (verified)
+Commit `4a0d76e` GitHub Actions:
+- CI — Spring Boot API: `build-test` — success.
+- CI — ML Service: `lint-test` — success.
+- Docker Build & Push (GHCR): `docker` — success.
+- Secret Scanning (Gitleaks): `secret-scan` — success.
+
+Do not claim the local 1,079-test backend suite was run after the final wording/test fix (it was reported before that fix). Do not claim Owner approval for merging PR #24.
+
+#### 8. Known PR1 Limitations (documented, not fixed)
+- `VIPnya` does not match stored area `VIP` (no stemming/substring matching).
+- Common-word area names may match messages where the word is not intended as an area.
+- Unknown area name falls back to venue-wide minimum-spend answer.
+- Existing venue-wide zero-minimum-spend output may still display `Rp 0`.
+
+These are documented limitations; no implementation changes are made in this documentation task. Do not claim they are harmless or fully evaluated.
