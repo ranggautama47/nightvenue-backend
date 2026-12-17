@@ -23,9 +23,9 @@ Setiap fase: satu atau lebih PR; penulis ≠ reviewer; test hijau; output test d
 | 9 | ML forecasting | 2 | Kritis (evaluasi) | IN PROGRESS — implementation merged to main; remote CI and final PM acceptance unverified |
 | 10 | Hybrid chat | 2 | Kritis (privasi key) | CLOSED WITH ACCEPTED DEVIATIONS |
 | 11 | Bukti, hardening, README | — | PM + Owner | NOT STARTED |
-| 12 | Chat UX & Domain Conversation | 2 | Kritis | PROPOSED — NOT STARTED |
+| 12 | Chat UX & Domain Conversation | 2 | Kritis | IN PROGRESS — LIMITED PR1 EXCEPTION |
 
-Status di atas merujuk checklist tiap fase. Status Fase 8 tidak diubah oleh pembaruan ini. Ringkasan Fase 9 direkonsiliasi pada 2026-12-16 dengan bagian detail: status `IN PROGRESS` dipertahankan, sedangkan remote CI verification dan final PM acceptance tetap `UNVERIFIED`. Fase 10 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATIONS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM; sub-fase 10.3 merged ke `main` lewat PR #17 (merge `6814c01`); sub-fase 10.4 merged lewat PR #18 (merge `66f3347`); sub-fase 10.5 merged lewat PR #19 (merge `0cd5b7c8`). Heldout v1 10.6-B dievaluasi sekali dan gagal routed OOS recall 89/100; remediation training/validation sudah selesai, sedangkan heldout v2 sudah dibuat dan dievaluasi satu kali di luar repositori (PASS_TEKNIS_WITH_DEVIATIONS). Sub-fase 10.6 berstatus ACCEPTED_WITH_DEVIATIONS; sub-fase 10.7 ditutup dengan ACCEPTED WITH DEVIATIONS. Fase 11: NOT STARTED. Fase 12: PROPOSED — NOT STARTED. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
+Status di atas merujuk checklist tiap fase. Status Fase 8 tidak diubah oleh pembaruan ini. Ringkasan Fase 9 direkonsiliasi pada 2026-12-16 dengan bagian detail: status `IN PROGRESS` dipertahankan, sedangkan remote CI verification dan final PM acceptance tetap `UNVERIFIED`. Fase 10 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATIONS: sub-fase 10.1 dan 10.2 (Round A sampai D) diterima PM; sub-fase 10.3 merged ke `main` lewat PR #17 (merge `6814c01`); sub-fase 10.4 merged lewat PR #18 (merge `66f3347`); sub-fase 10.5 merged lewat PR #19 (merge `0cd5b7c8`). Heldout v1 10.6-B dievaluasi sekali dan gagal routed OOS recall 89/100; remediation training/validation sudah selesai, sedangkan heldout v2 sudah dibuat dan dievaluasi satu kali di luar repositori (PASS_TEKNIS_WITH_DEVIATIONS). Sub-fase 10.6 berstatus ACCEPTED_WITH_DEVIATIONS; sub-fase 10.7 ditutup dengan ACCEPTED WITH DEVIATIONS. Fase 11: NOT STARTED. Fase 12: IN PROGRESS — LIMITED PR1 EXCEPTION. Fondasi shift (buka shift dan stale `OPEN → MANAGER_REVIEW`) sudah masuk Fase 6 dan dibuktikan `ShiftIntegrationTests`; itu bukan checklist Fase 8. Status Fase 0, 1, 2, 3, 4, dan 5 diturunkan dari bukti Butir di bawah; item yang tidak dapat diverifikasi ditandai eksplisit, bukan diasumsikan.
 
 Pemetaan minggu (target): M1 = Fase 0–2 (+ awal 3); M2 = Fase 3–5; M3 = Fase 6–8; M4 = Fase 9–11.
 
@@ -390,16 +390,23 @@ Fase 10 dan sub-fase 10.7 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATION
 
 **Status: IN PROGRESS — LIMITED PR1 EXCEPTION (2026-12-17).**
 
-ADR-028 status: `ACCEPTED WITH LIMITED PR1 EXCEPTION` (lihat ADR-028 addendum).
+ADR-028 keseluruhan berstatus PROPOSED; hanya pengecualian terbatas PR1 yang diterima melalui addendum 2026-12-17. Detail: docs/DECISIONS.md, ADR-028 Addendum.
 Phase 11 tetap `NOT STARTED` dan tetap gerbang implementasi default untuk seluruh Phase 12.
-Penyelewatan ini hanya berlaku untuk PR1 yang spesifik di bawah; tidak melepas Phase 11
+Pengecualian terbatas ini hanya berlaku untuk PR1 yang dijelaskan di bawah; tidak melepas Phase 11
 untuk PR2, PR3, atau scope Phase 12 lainnya.
+
+**Tujuan**: meningkatkan chatbot pelanggan NightVenue dengan memprioritaskan jalur tanpa
+API key eksternal. Phase 10 tetap `CLOSED WITH ACCEPTED DEVIATIONS` per 2026-12-15;
+riwayat dan deviasinya tidak diubah oleh fase ini.
+
+**FR pendamping (usulan, belum disetujui)**: FR-CHAT-13..16 tetap berstatus usulan dan belum disetujui; persyaratan tersebut belum tercantum dalam PRD.md.
 
 **Pelaksanaan aktual PR1 (bukan usulan):**
 - PR: `#24`
 - Branch: `feature/phase12-chat-area-matching`
 - Commit: `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`
 - Base: `bb311de493f89880b4f5f8e7497ba21b4c14ed5a`
+- Status PR #24 pada 2026-12-17: OPEN, belum merged. Status dan bukti merge wajib diperbarui setelah merge benar-benar terjadi.
 
 **Scope aktual PR1 (area-specific minimum spend + controlled NLG):**
 - Deterministic whole-token/whole-phrase matching untuk nama area `venue_tables`.
@@ -417,21 +424,18 @@ untuk PR2, PR3, atau scope Phase 12 lainnya.
 - Reorder konteks BYOK, FAQ retrieval untuk LLM (PR3).
 - Semua item di "Explicit exclusions" ADR-028 §9.
 
-**Deviasi baseline (D8 — ACCEPTED TIMING DEVIATION):**
-Kebekuan 30–50 pertanyaan sebelum PR1 **tidak tercapai**. Digantikan evaluasi retrospektif:
-1. Bekukan set 30–50 pertanyaan terpisah dari heldout Model K sebelum PR2.
-2. Evaluasi set yang sama pada base `main` (`bb311de4`) dan PR1 (`4a0d76e`).
-3. Kategori kegagalan: wrong intent; wrong area; incorrect factual; missing clarification; unsupported/invented answer.
-4. Hasil = evaluasi retrospektif komparatif, **bukan** baseline pre-PR1.
-5. Evaluasi ini wajib sebelum otorisasi PR2. Tidak ada klaim akurasi sebelum evaluasi dijalankan.
+**Deviasi baseline (D8 — PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2):**
+Kebekuan 30–50 pertanyaan sebelum PR1 **tidak tercapai**. Digantikan evaluasi retrospektif.
+Rincian lengkap (dataset 30–50 pertanyaan, pemisahan dari heldout/training/validation/tuning Model K, minimum fields, persetujuan Owner/PM atas expected results, independensi proses penyusunan/pelabelan, perbandingan base `bb311de4` vs PR1 `4a0d76e`, seluruh known edge cases, kategori kegagalan, larangan tuning, pernyataan evaluasi retrospektif, prasyarat PR2) tercatat kanonis di docs/DECISIONS.md, ADR-028 Addendum §6 D8.
 
 **Prasyarat implementasi (diperbarui untuk PR1):**
 1. Phase 11 tetap `NOT STARTED` (default gate untuk Phase 12 selain PR1 ini).
-2. ADR-028 `ACCEPTED WITH LIMITED PR1 EXCEPTION` (hanya PR1).
-3. D1 `DEFERRED`; D2–D5 `PENDING PM` (PR2); D6/D7 tercatat di bawah; D8 evaluasi retrospektif.
+2. ADR-028 keseluruhan tetap PROPOSED; hanya pengecualian terbatas PR1 yang diterima melalui addendum 2026-12-17.
+3. D1 `DEFERRED`; D2–D5 `PENDING PM` (PR2); D6 `PENDING PM`; D7 `PENDING PM` (implementation model NOT VERIFIED); D8 `PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2`.
 4. Otorisasi PM/Owner eksplisit untuk PR1 diberikan 2026-12-17.
-5. Penulis: OpenCode. Reviewer: Claude (dengan keterbatasan — lihat ADR-028 addendum).
-6. Penulis ≠ reviewer tetap wajib untuk PR berikutnya.
+   Otorisasi ini hanya merupakan persetujuan atas pengecualian urutan Phase 11 untuk PR1, bukan persetujuan merge PR #24.
+5. Penulis: OpenCode (execution tool; implementation model NOT VERIFIED). Reviewer: Claude (dengan keterbatasan — lihat ADR-028 addendum). Author/reviewer independence not established.
+6. Penulis dan reviewer wajib merupakan model yang berbeda untuk setiap PR Phase 12. Untuk PR1, independensi belum terbukti karena implementation model NOT VERIFIED; D7 tetap PENDING PM.
 
 **Register keputusan Phase 12 (diperbarui)**
 
@@ -442,9 +446,9 @@ Kebekuan 30–50 pertanyaan sebelum PR1 **tidak tercapai**. Digantikan evaluasi 
 | D3 | Kebijakan OOS: Option A atau Option B | PENDING PM (PR2) |
 | D4 | Bukti kelanjutan dan threshold token N | PENDING PM (PR2) |
 | D5 | `effectiveIntent` dan semantik serialisasi | PENDING PM (PR2) |
-| D6 | Penomoran fase dan heading fitur ditunda | TERCATAT (addendum ADR-028) |
-| D7 | Penulis/reviewer Phase 12 (PR1): OpenCode / Claude | TERCATAT (dengan keterbatasan) |
-| D8 | Evaluasi retrospektif 30–50 pertanyaan sebelum PR2 | PENDING PM (ganti baseline) |
+| D6 | Penomoran fase dan heading fitur ditunda | PENDING PM |
+| D7 | Penulis/reviewer Phase 12 (PR1) | PENDING PM (implementation model NOT VERIFIED; OpenCode = execution tool; reviewer = Claude with disclosed limitations) |
+| D8 | Evaluasi retrospektif 30–50 pertanyaan sebelum PR2 | PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2 |
 
 **PR2 — Clarification, Quick Replies & One-Turn Context** (BELUM DIOTORISASI)
 **PR3 — BYOK LLM Context Improvement** (BELUM DIOTORISASI)
