@@ -1185,14 +1185,14 @@ A separate 30–50 customer-question set must be created and frozen before PR1. 
 ### 10. D1–D8 decision register
 | ID | Decision | Status |
 |----|----------|--------|
-| D1 | Inactive-category retrieval fix: include in PR1 or separate approved bug-fix PR | PENDING PM |
+| D1 | Inactive-category retrieval fix: include in PR1 or separate approved bug-fix PR | DEFERRED — OUTSIDE PR #24 |
 | D2 | Optional `lastIntent` contract and contract-test redesign | PENDING PM |
 | D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | PENDING PM |
 | D4 | Explicit continuation evidence and token threshold N; no numeric N without baseline evidence | PENDING PM |
 | D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | PENDING PM |
 | D6 | Phase numbering and deferred-feature heading | PENDING PM |
 | D7 | Phase 12 writer/reviewer assignment; author ≠ reviewer | PENDING PM |
-| D8 | Baseline question-set ownership and evaluation | PENDING PM |
+| D8 | Baseline question-set ownership and evaluation | PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2 |
 
 Recommendations, if recorded elsewhere, are proposals and must not be presented as approved decisions.
 
@@ -1207,3 +1207,115 @@ PR1 and PR2 are intended to improve the no-key customer experience; PR3 affects 
 5. Explicit PM/Owner GO for each PR.
 6. Independent reviewer assignment; author ≠ reviewer.
 Documentation proposal approval does not equal implementation approval.
+
+---
+
+### ADR-028 Addendum — Limited PR1 Exception (2026-12-17)
+
+**Overall ADR-028 status:** `PROPOSED`. The 2026-12-17 addendum records `ACCEPTED WITH LIMITED PR1 EXCEPTION` for PR1 only. It does not approve the remaining Phase 12 proposal.
+
+This addendum records a narrow, documented exception to the approval gates in §12.
+It does **not** constitute blanket acceptance of ADR-028 or authorization of Phase 12.
+
+#### 1. Limited Phase 11 Exception
+- Phase 11 remains `NOT STARTED` with all five DoD items open.
+- A one-time exception was authorized by Owner (Rangga) on 2026-12-17 for PR1 only.
+- The exception applies **only** to the PR1 described below.
+- It does not waive Phase 11 for PR2, PR3, or any other Phase 12 work.
+- No Phase 11 completion or acceptance is claimed or implied.
+
+#### 2. Actual PR1 Scope (source of truth: implementation)
+- PR: `#24`
+- Title: `feat(chat): area-specific minimum spend with controlled wording`
+- Branch: `feature/phase12-chat-area-matching`
+- Final commit: `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`
+- Base: `bb311de493f89880b4f5f8e7497ba21b4c14ed5a`
+
+Implemented:
+- Deterministic whole-token/whole-phrase matching for active venue table areas (`venue_tables.area`).
+- Area-specific minimum-spend answers: identical, varying, zero, mixed zero+positive.
+- Multiple distinct area mentions → deterministic clarification ("Saya menemukan beberapa area yang cocok: {areas}. Area mana yang Anda maksud?").
+- Three deterministic Indonesian wording variants per factual type (seeded by `venueId|normalizedMessage|normalizedArea|facts`).
+- Original customer message passed to both LOCAL and FALLBACK answer paths.
+- Existing venue-wide behavior preserved when no unique area matched or message blank.
+- Reuses existing `findActivePublicTables(venueId)` result — no new query, no migration.
+- No Model K, FastAPI, ml-service, OpenAPI, ChatResponse, or external LLM changes.
+
+NOT implemented (deferred):
+- Category matching — `ChatRepository.findActiveProductsWithCategory` still does not filter `c.is_active`. D1 is **DEFERRED — OUTSIDE PR #24**.
+- `quickReplies`, `lastIntent`, bounded one-turn context, `effectiveIntent` (PR2 scope).
+- BYOK context reorder, FAQ retrieval for LLM (PR3 scope).
+- All explicit exclusions in §9.
+
+#### 3. D1 Disposition
+**DEFERRED — OUTSIDE PR #24**
+- PR #24 does not fix inactive-category retrieval.
+- Category matching is not part of PR #24.
+- D1 must be separately resolved and approved before any future implementation that relies on active-category filtering.
+- Do not mark D1 as fixed or completed.
+
+#### 4. PR2 and PR3
+- Remain **unauthorized**.
+- D2–D5 remain `PENDING PM` for future PR2 design and approval.
+- PR3 is not authorized and must not be inferred as approved by this limited exception.
+- No implementation or authorization of: `lastIntent`, `quickReplies`, persistent conversation history, bounded multi-turn memory, BYOK context reordering, FAQ context retrieval changes.
+
+#### 5. D6 and D7 — Actual PR1 Roles
+- **D6 — Phase numbering / deferred heading**: No decision has been made to renumber phases or rename the deferred-feature heading. Status: `PENDING PM`. The current numbering and heading were preserved without a decision.
+- **D7 — Implementation author / reviewer**:
+- Execution tool: OpenCode.
+- Reported reviewer: Claude (with disclosed limitations: contributed to earlier planning/prompt preparation; did not execute tests; not every test file reviewed line by line).
+- **Implementation model: NOT VERIFIED**. The exact model/provider used for the implementation session that produced commit `4a0d76e` cannot be verified from available metadata.
+- Author/reviewer independence is not established. Do not claim independent review.
+- Future PR author/reviewer assignments remain subject to explicit approval. Author ≠ reviewer strictly enforced.
+
+#### 6. D8 — Replacement Evaluation Plan (PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2)
+The original requirement to freeze a 30–50 customer-question baseline before PR1 was not met. This is recorded as an accepted timing deviation. PM has approved the replacement plan below; its execution is mandatory before PR2 authorization.
+
+1. Freeze a separate 30–50 customer-question evaluation set before PR2.
+2. Keep it separate from Model K heldout, training, validation, and tuning data.
+3. Minimum fields: input message, venue fixture, expected intent, expected area, expected factual result, expected clarification behavior.
+4. Expected result and expected clarification behavior must be set or approved by Owner and PM before the dataset is frozen.
+5. The question author and labeling process must not be controlled solely by the PR1 implementation author.
+6. Execute the same frozen set against:
+   - Base `main`: `bb311de493f89880b4f5f8e7497ba21b4c14ed5a`
+   - PR1 implementation: `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`
+7. The dataset must include the known edge cases:
+   - `VIPnya` when stored area is `VIP`.
+   - Unknown area `VVIP`.
+   - Common-word area names such as `Bar`.
+   - No area mention.
+   - Exact single-area match.
+   - Multiple distinct area mentions.
+   - Overlapping area names.
+   - Zero, positive, and mixed minimum-spend values.
+8. Report failures by category:
+   - Wrong intent
+   - Wrong area
+   - Incorrect factual result
+   - Missing clarification
+   - Unsupported or invented factual answer
+9. Do not tune Model K, classifier training, or theta using this set.
+10. Describe the result as a **retrospective comparative evaluation**, not a pre-PR1 baseline.
+11. No accuracy percentage, savings figure, or evaluation result is asserted before the evaluation has actually run.
+12. The replacement evaluation is a prerequisite for PR2 authorization.
+
+#### 7. Review and CI Evidence (verified)
+Commit `4a0d76e` GitHub Actions:
+- CI — Spring Boot API: `build-test` — success.
+- CI — ML Service: `lint-test` — success.
+- Docker Build & Push (GHCR): `docker` — success.
+- Secret Scanning (Gitleaks): `secret-scan` — success.
+
+Do not claim the local 1,079-test backend suite was run after the final wording/test fix (it was reported before that fix). Do not claim Owner approval for merging PR #24.
+
+#### PR #24 Temporal Status
+At the time of this addendum (2026-12-17), PR #24 was `OPEN`. It was not merged or completed. The PR status and final merge evidence must be updated in a later documentation change after actual merge.
+
+#### 8. Known PR1 Limitations (documented, not fixed)
+- `VIPnya` does not match stored area `VIP` (no stemming/substring matching).
+- Common-word area names may match messages where the word is not intended as an area.
+- Unknown area name falls back to venue-wide minimum-spend answer.
+- Existing venue-wide zero-minimum-spend output may still display `Rp 0`.
+
+These are documented limitations; no implementation changes are made in this documentation task. Do not claim they are harmless or fully evaluated.
