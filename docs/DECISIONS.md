@@ -1191,7 +1191,7 @@ A separate 30–50 customer-question set must be created and frozen before PR1. 
 | D4 | Explicit continuation evidence and token threshold N; no numeric N without baseline evidence | PENDING PM |
 | D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | PENDING PM |
 | D6 | Phase numbering and deferred-feature heading | PENDING PM |
-| D7 | Phase 12 writer/reviewer assignment; author ≠ reviewer | PENDING PM |
+| D7 | Deviasi PR1 | DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. |
 | D8 | Baseline question-set ownership and evaluation | PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2 |
 
 Recommendations, if recorded elsewhere, are proposals and must not be presented as approved decisions.
@@ -1267,6 +1267,7 @@ NOT implemented (deferred):
 - Reported reviewer: Claude (with disclosed limitations: contributed to earlier planning/prompt preparation; did not execute tests; not every test file reviewed line by line).
 - **Implementation model: NOT VERIFIED**. The exact model/provider used for the implementation session that produced commit `4a0d76e` cannot be verified from available metadata.
 - Author/reviewer independence is not established. Do not claim independent review.
+- The D7 deviation acceptance applies only to PR1. The PR1 implementation model remains NOT VERIFIED and reviewer independence remains NOT ESTABLISHED; this acceptance does not approve D7 for subsequent PRs.
 - Future PR author/reviewer assignments remain subject to explicit approval. Author ≠ reviewer strictly enforced.
 
 #### 6. D8 — Replacement Evaluation Plan (PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2)
@@ -1311,6 +1312,8 @@ Do not claim the local 1,079-test backend suite was run after the final wording/
 
 #### PR #24 Temporal Status
 At the time of this addendum (2026-12-17), PR #24 was `OPEN`. It was not merged or completed. The PR status and final merge evidence must be updated in a later documentation change after actual merge.
+
+Update 2026-12-18: PR #25 merged 2026-12-18 03:15 WIB (`eea77d06d7568319e5888a4c8d2edbc56d6ef6de`); PR #24 merged 2026-12-18 03:45 WIB (`942a1ac2eeff1e5fa228dc0704f8b9e037a33ea9`).
 
 #### 8. Known PR1 Limitations (documented, not fixed)
 - `VIPnya` does not match stored area `VIP` (no stemming/substring matching).

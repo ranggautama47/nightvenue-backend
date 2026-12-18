@@ -407,6 +407,7 @@ riwayat dan deviasinya tidak diubah oleh fase ini.
 - Commit: `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`
 - Base: `bb311de493f89880b4f5f8e7497ba21b4c14ed5a`
 - Status PR #24 pada 2026-12-17: OPEN, belum merged. Status dan bukti merge wajib diperbarui setelah merge benar-benar terjadi.
+- Update 2026-12-18: PR #25 merged 2026-12-18 03:15 WIB (`eea77d06d7568319e5888a4c8d2edbc56d6ef6de`); PR #24 merged 2026-12-18 03:45 WIB (`942a1ac2eeff1e5fa228dc0704f8b9e037a33ea9`).
 
 **Scope aktual PR1 (area-specific minimum spend + controlled NLG):**
 - Deterministic whole-token/whole-phrase matching untuk nama area `venue_tables`.
@@ -431,11 +432,11 @@ Rincian lengkap (dataset 30–50 pertanyaan, pemisahan dari heldout/training/val
 **Prasyarat implementasi (diperbarui untuk PR1):**
 1. Phase 11 tetap `NOT STARTED` (default gate untuk Phase 12 selain PR1 ini).
 2. ADR-028 keseluruhan tetap PROPOSED; hanya pengecualian terbatas PR1 yang diterima melalui addendum 2026-12-17.
-3. D1 `DEFERRED`; D2–D5 `PENDING PM` (PR2); D6 `PENDING PM`; D7 `PENDING PM` (implementation model NOT VERIFIED); D8 `PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2`.
+3. D1 `DEFERRED`; D2–D5 `PENDING PM` (PR2); D6 `PENDING PM`; D7: deviasi PR1 DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. D8 `PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2`.
 4. Otorisasi PM/Owner eksplisit untuk PR1 diberikan 2026-12-17.
    Otorisasi ini hanya merupakan persetujuan atas pengecualian urutan Phase 11 untuk PR1, bukan persetujuan merge PR #24.
-5. Penulis: OpenCode (execution tool; implementation model NOT VERIFIED). Reviewer: Claude (dengan keterbatasan — lihat ADR-028 addendum). Author/reviewer independence not established.
-6. Penulis dan reviewer wajib merupakan model yang berbeda untuk setiap PR Phase 12. Untuk PR1, independensi belum terbukti karena implementation model NOT VERIFIED; D7 tetap PENDING PM.
+5. D7: deviasi PR1 DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. Penulis PR1 dilaporkan OpenCode (execution tool); reviewer dilaporkan Claude dengan keterbatasan sebagaimana ADR-028 addendum.
+6. Penulis dan reviewer wajib merupakan model yang berbeda untuk setiap PR Phase 12. Untuk PR1, independensi belum terbukti karena implementation model NOT VERIFIED. Deviasi D7 diterima secara terbatas untuk PR1 saja dan tidak berlaku untuk PR berikutnya.
 
 **Register keputusan Phase 12 (diperbarui)**
 
@@ -447,7 +448,7 @@ Rincian lengkap (dataset 30–50 pertanyaan, pemisahan dari heldout/training/val
 | D4 | Bukti kelanjutan dan threshold token N | PENDING PM (PR2) |
 | D5 | `effectiveIntent` dan semantik serialisasi | PENDING PM (PR2) |
 | D6 | Penomoran fase dan heading fitur ditunda | PENDING PM |
-| D7 | Penulis/reviewer Phase 12 (PR1) | PENDING PM (implementation model NOT VERIFIED; OpenCode = execution tool; reviewer = Claude with disclosed limitations) |
+| D7 | Deviasi PR1 | DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. |
 | D8 | Evaluasi retrospektif 30–50 pertanyaan sebelum PR2 | PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2 |
 
 **PR2 — Clarification, Quick Replies & One-Turn Context** (BELUM DIOTORISASI)
