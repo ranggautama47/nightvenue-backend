@@ -1,0 +1,3 @@
+WARNING: Error loading config file: open <USER_HOME>\.docker\config.json: Access is denied.
+WARNING: Error loading config file: open <USER_HOME>\.docker\config.json: Access is denied.
+unable to get image 'nightvenue-phase11-evidence-e651d1b2-ml-service': error during connect: in the default daemon configuration on Windows, the docker client must be run with elevated privileges to connect: Get "http://%2F%2F.%2Fpipe%2Fdocker_engine/v1.51/images/nightvenue-phase11-evidence-e651d1b2-ml-service/json": open //./pipe/docker_engine: Access is denied.

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.nightvenue.api.inventory.InventoryConcurrencyTests
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 51.54 s -- in com.nightvenue.api.inventory.InventoryConcurrencyTests
