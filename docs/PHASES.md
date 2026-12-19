@@ -380,11 +380,11 @@ Fase 10 dan sub-fase 10.7 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATION
 
 **DoD**
 
-- [ ] Bukti A–D memuat angka hasil pengukuran sebenarnya (ADR-016); tidak ada angka contoh
-- [ ] README: arsitektur, cara jalan, trade-off, keterbatasan jujur (BYOK, bottle QR, data sintetis)
-- [ ] Review index (`EXPLAIN`) pada query kritis
+- [x] Bukti A–D memuat angka hasil pengukuran sebenarnya (ADR-016); tidak ada angka contoh — **ACCEPTED WITH LIMITATIONS**: Evidence A (concurrency: 10 test runs, 1,000 ops, 110 successes, 890 expected rejections, 0 unexpected; local API 50 samples p50/p95/p99 373/513/519 ms); Evidence B (2026-12-19 rerun: 2 webhook deliveries HTTP 200, payment/order version 0→1, 1 event, 1 settlement audit, inventory 120→120 items unchanged, ledger 6,241→6,241 rows unchanged, provider mock); Evidence C (validation confusion matrix, synthetic forecast MAE, heldout v2 UNVERIFIED); Evidence D (pricing UNSET, cost NOT COMPUTABLE). All measurements are local/seeded/synthetic; no production workload.
+- [x] README: arsitektur, cara jalan, trade-off, keterbatasan jujur (BYOK, bottle QR, data sintetis)
+- [x] Review index (`EXPLAIN`) pada query kritis — **ACCEPTED WITH LIMITATIONS**: 2026-12-19 run produced 14 execution plans (7 demo + 7 synthetic) on PostgreSQL 17.4 with Flyway v15; `\echo` confirms `synth_order_id=2`, `synth_shift_id=1`. Synthetic dataset is not production workload; index proposals remain unapproved; no new index/migration added.
 - [ ] Deploy publik + health check pasca-deploy
-- [ ] Audit lintas-berkas akhir; narasi README oleh Owner + PM, agent menyuplai bukti
+- [x] Audit lintas-berkas akhir; narasi README oleh Owner + PM, agent menyuplai bukti
 
 ### Fase 12 — Chat UX & Domain Conversation (Tier 2)
 

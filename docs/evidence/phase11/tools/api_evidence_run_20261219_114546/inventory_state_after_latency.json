@@ -1,0 +1,12 @@
+﻿{
+    "item_id":  "1",
+    "before_quantity_version":  "250000.000|0",
+    "after_quantity_version":  "250001.000|1",
+    "ledger_rows_before":  "6240",
+    "ledger_rows_after":  "6241",
+    "ledger_rows_delta":  1,
+    "item_ledger_rows_before":  "7",
+    "item_ledger_rows_after":  "8",
+    "duplicate_reference_groups_before":  "0",
+    "duplicate_reference_groups_after":  "0"
+}

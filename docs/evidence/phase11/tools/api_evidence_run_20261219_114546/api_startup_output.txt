@@ -1,0 +1,50 @@
+﻿api-1  | 
+api-1  |   .   ____          _            __ _ _
+api-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+api-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+api-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+api-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+api-1  |  =========|_|==============|___/=/_/_/_/
+api-1  | 
+api-1  |  :: Spring Boot ::                (v4.1.2)
+api-1  | 
+api-1  | 2026-12-19T04:46:14.597Z  INFO 1 --- [nightvenue-api] [           main] c.n.api.NightVenueApiApplication         : Starting NightVenueApiApplication v0.0.1-SNAPSHOT using Java 21.0.6 with PID 1 (/app/app.jar started by appuser in /app)
+api-1  | 2026-12-19T04:46:14.609Z  INFO 1 --- [nightvenue-api] [           main] c.n.api.NightVenueApiApplication         : The following 1 profile is active: "dev"
+api-1  | 2026-12-19T04:46:18.378Z  INFO 1 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+api-1  | 2026-12-19T04:46:18.382Z  INFO 1 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+api-1  | 2026-12-19T04:46:18.462Z  INFO 1 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 40 ms. Found 0 Redis repository interfaces.
+api-1  | 2026-12-19T04:46:20.846Z  INFO 1 --- [nightvenue-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+api-1  | 2026-12-19T04:46:20.881Z  INFO 1 --- [nightvenue-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+api-1  | 2026-12-19T04:46:20.881Z  INFO 1 --- [nightvenue-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+api-1  | 2026-12-19T04:46:20.960Z  INFO 1 --- [nightvenue-api] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 6179 ms
+api-1  | 2026-12-19T04:46:22.068Z  INFO 1 --- [nightvenue-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+api-1  | 2026-12-19T04:46:22.486Z  INFO 1 --- [nightvenue-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@33891646
+api-1  | 2026-12-19T04:46:22.490Z  INFO 1 --- [nightvenue-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+api-1  | 2026-12-19T04:46:22.545Z  INFO 1 --- [nightvenue-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://postgres:5432/nightvenue (PostgreSQL 17.4)
+api-1  | 2026-12-19T04:46:22.729Z  INFO 1 --- [nightvenue-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+api-1  | 2026-12-19T04:46:22.738Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.063s)
+api-1  | 2026-12-19T04:46:22.769Z  INFO 1 --- [nightvenue-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+api-1  | 2026-12-19T04:46:22.890Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+api-1  | 2026-12-19T04:46:22.911Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - venues users customers"
+api-1  | 2026-12-19T04:46:23.010Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - catalog"
+api-1  | 2026-12-19T04:46:23.080Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - inventory"
+api-1  | 2026-12-19T04:46:23.145Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - tables and system"
+api-1  | 2026-12-19T04:46:23.199Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - category soft delete"
+api-1  | 2026-12-19T04:46:23.225Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - orders"
+api-1  | 2026-12-19T04:46:23.285Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - void logs and reference index"
+api-1  | 2026-12-19T04:46:23.334Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - payment and shift foundation"
+api-1  | 2026-12-19T04:46:23.422Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - xendit qris payment support"
+api-1  | 2026-12-19T04:46:23.478Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - bottle keeping"
+api-1  | 2026-12-19T04:46:23.536Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - cashier shift reconciliation"
+api-1  | 2026-12-19T04:46:23.570Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - stock forecasts"
+api-1  | 2026-12-19T04:46:23.603Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - chat schema"
+api-1  | 2026-12-19T04:46:23.651Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - chat route logs telemetry"
+api-1  | 2026-12-19T04:46:23.671Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - chat route logs context fingerprint"
+api-1  | 2026-12-19T04:46:23.700Z  INFO 1 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 15 migrations to schema "public", now at version v15 (execution time 00:00.488s)
+api-1  | 2026-12-19T04:46:28.287Z  INFO 1 --- [nightvenue-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+api-1  | 2026-12-19T04:46:28.529Z  INFO 1 --- [nightvenue-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+api-1  | 2026-12-19T04:46:28.560Z  INFO 1 --- [nightvenue-api] [           main] c.n.api.NightVenueApiApplication         : Started NightVenueApiApplication in 16.595 seconds (process running for 19.138)
+api-1  | 2026-12-19T04:46:29.866Z  INFO 1 --- [nightvenue-api] [nio-8080-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+api-1  | 2026-12-19T04:46:29.867Z  INFO 1 --- [nightvenue-api] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+api-1  | 2026-12-19T04:46:29.871Z  INFO 1 --- [nightvenue-api] [nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+api-1  | 2026-12-19T04:46:34.081Z  INFO 1 --- [nightvenue-api] [           main] com.nightvenue.api.seed.DemoDataSeeder   : Synthetic Phase 2 seed complete: 2 venues, 4 demo users, 120 inventory items

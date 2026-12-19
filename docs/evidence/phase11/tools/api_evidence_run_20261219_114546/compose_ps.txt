@@ -1,0 +1,5 @@
+﻿NAME                                                IMAGE                                             COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+nightvenue-phase11-evidence-b1772452-api-1          nightvenue-phase11-evidence-b1772452-api          "java -jar /app/app.…"   api          44 seconds ago   Up 29 seconds (healthy)   127.0.0.1:18081->8080/tcp
+nightvenue-phase11-evidence-b1772452-ml-service-1   nightvenue-phase11-evidence-b1772452-ml-service   "uvicorn app.main:ap…"   ml-service   44 seconds ago   Up 42 seconds (healthy)   8000/tcp
+nightvenue-phase11-evidence-b1772452-postgres-1     postgres:17.4-alpine                              "docker-entrypoint.s…"   postgres     44 seconds ago   Up 42 seconds (healthy)   5432/tcp
+nightvenue-phase11-evidence-b1772452-redis-1        redis:7.4.2-alpine                                "docker-entrypoint.s…"   redis        44 seconds ago   Up 42 seconds (healthy)   6379/tcp

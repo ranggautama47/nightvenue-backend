@@ -1,0 +1,193 @@
+﻿#1 [internal] load local bake definitions
+#1 reading from stdin 1.25kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 30B 0.0s
+#2 transferring dockerfile: 1.44kB 0.1s done
+#2 DONE 0.2s
+
+#3 [ml-service internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.55kB 0.1s done
+#3 DONE 0.2s
+
+#4 [ml-service internal] load metadata for docker.io/library/python:3.12.9-slim-bookworm
+#4 ...
+
+#5 [api internal] load metadata for docker.io/library/eclipse-temurin:21.0.6_7-jdk-jammy
+#5 DONE 0.7s
+
+#4 [ml-service internal] load metadata for docker.io/library/python:3.12.9-slim-bookworm
+#4 DONE 0.7s
+
+#6 [ml-service internal] load .dockerignore
+#6 transferring context: 227B 0.1s done
+#6 DONE 0.1s
+
+#7 [api internal] load metadata for docker.io/library/eclipse-temurin:21.0.6_7-jre-jammy
+#7 ...
+
+#8 [ml-service internal] load build context
+#8 DONE 0.0s
+
+#9 [ml-service build 1/9] FROM docker.io/library/python:3.12.9-slim-bookworm@sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44
+#9 resolve docker.io/library/python:3.12.9-slim-bookworm@sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44 0.1s done
+#9 DONE 0.2s
+
+#8 [ml-service internal] load build context
+#8 transferring context: 1.58kB 0.0s done
+#8 DONE 0.1s
+
+#10 [ml-service build 9/9] RUN python -m scripts.build_chat_model --out-dir models/chat_modelk_spec
+#10 CACHED
+
+#11 [ml-service build 3/9] RUN python -m venv /opt/venv
+#11 CACHED
+
+#12 [ml-service stage-1 5/6] COPY app/ ./app/
+#12 CACHED
+
+#13 [ml-service build 4/9] COPY requirements.txt .
+#13 CACHED
+
+#14 [ml-service stage-1 4/6] WORKDIR /app
+#14 CACHED
+
+#15 [ml-service build 2/9] WORKDIR /app
+#15 CACHED
+
+#16 [ml-service build 8/9] COPY data/chat/train_v2.jsonl ./data/chat/train_v2.jsonl
+#16 CACHED
+
+#17 [ml-service stage-1 3/6] COPY --from=build /opt/venv /opt/venv
+#17 CACHED
+
+#18 [ml-service build 6/9] COPY app/ ./app/
+#18 CACHED
+
+#19 [ml-service build 5/9] RUN pip install --no-cache-dir --upgrade pip &&     pip install --no-cache-dir -r requirements.txt
+#19 CACHED
+
+#20 [ml-service stage-1 2/6] RUN groupadd --system --gid 1001 mlgroup &&     useradd --system --uid 1001 --gid mlgroup mluser
+#20 CACHED
+
+#21 [ml-service build 7/9] COPY scripts/__init__.py scripts/build_chat_model.py ./scripts/
+#21 CACHED
+
+#22 [ml-service stage-1 6/6] COPY --from=build /app/models ./models
+#22 CACHED
+
+#23 [ml-service] exporting to image
+#23 exporting layers 0.0s done
+#23 exporting manifest sha256:e078d46f851ac871a7a3864d22147ccc71d982bab0336040fd24d0b03a35031b 0.1s done
+#23 exporting config sha256:62421c0071847153c7512059925c6c2c9e67cd971b2878f88f83fb10bbc1c370 0.0s done
+#23 exporting attestation manifest sha256:e5a41130fc14bd735d26fbe03aac2c34dc67752c9272b9ae584a8f96b2916ee7 0.1s done
+#23 exporting manifest list sha256:db75fa9bc184b47247634b24b1d1de41aef966d855cee9ab9d795b358885f16c
+#23 exporting manifest list sha256:db75fa9bc184b47247634b24b1d1de41aef966d855cee9ab9d795b358885f16c 0.0s done
+#23 naming to docker.io/library/nightvenue-phase11-evidence-b1772452-ml-service:latest done
+#23 unpacking to docker.io/library/nightvenue-phase11-evidence-b1772452-ml-service:latest 0.0s done
+#23 DONE 0.4s
+
+#7 [api internal] load metadata for docker.io/library/eclipse-temurin:21.0.6_7-jre-jammy
+#7 ...
+
+#24 [ml-service] resolving provenance for metadata file
+#24 DONE 0.1s
+
+#7 [api internal] load metadata for docker.io/library/eclipse-temurin:21.0.6_7-jre-jammy
+#7 DONE 3.1s
+
+#25 [api internal] load .dockerignore
+#25 transferring context: 94B 0.0s done
+#25 DONE 0.0s
+
+#26 [api internal] load build context
+#26 DONE 0.0s
+
+#27 [api stage-1 1/5] FROM docker.io/library/eclipse-temurin:21.0.6_7-jre-jammy@sha256:903dcea12637919198041da42cd270d549656c06bfda9126be36f182bb0de72d
+#27 resolve docker.io/library/eclipse-temurin:21.0.6_7-jre-jammy@sha256:903dcea12637919198041da42cd270d549656c06bfda9126be36f182bb0de72d 0.1s done
+#27 DONE 0.1s
+
+#28 [api build 1/8] FROM docker.io/library/eclipse-temurin:21.0.6_7-jdk-jammy@sha256:24a8854594eea72c16822953e6cb96c78d10fc3c77b7b8a60ce8e5ac440a2337
+#28 resolve docker.io/library/eclipse-temurin:21.0.6_7-jdk-jammy@sha256:24a8854594eea72c16822953e6cb96c78d10fc3c77b7b8a60ce8e5ac440a2337 0.1s done
+#28 DONE 0.1s
+
+#26 [api internal] load build context
+#26 transferring context: 30.06kB 0.1s done
+#26 DONE 0.1s
+
+#29 [api build 7/8] COPY src ./src
+#29 CACHED
+
+#30 [api stage-1 3/5] RUN groupadd --system --gid 1001 appgroup &&     useradd --system --uid 1001 --gid appgroup appuser
+#30 CACHED
+
+#31 [api build 6/8] RUN chmod +x ./mvnw && ./mvnw dependency:go-offline -B --no-transfer-progress
+#31 CACHED
+
+#32 [api stage-1 4/5] WORKDIR /app
+#32 CACHED
+
+#33 [api build 4/8] COPY mvnw mvnw.cmd pom.xml ./
+#33 CACHED
+
+#34 [api build 5/8] RUN apt-get update && apt-get install -y --no-install-recommends unzip &&     rm -rf /var/lib/apt/lists/*
+#34 CACHED
+
+#35 [api build 8/8] RUN ./mvnw package -DskipTests -B --no-transfer-progress
+#35 CACHED
+
+#36 [api stage-1 2/5] RUN apt-get update && apt-get install -y --no-install-recommends curl &&     rm -rf /var/lib/apt/lists/*
+#36 CACHED
+
+#37 [api build 2/8] WORKDIR /workspace/app
+#37 CACHED
+
+#38 [api build 3/8] COPY .mvn/ .mvn
+#38 CACHED
+
+#39 [api stage-1 5/5] COPY --from=build /workspace/app/target/*.jar app.jar
+#39 CACHED
+
+#40 [api] exporting to image
+#40 exporting layers done
+#40 exporting manifest sha256:b9baedf6c15e98c3a8e27f061bc46e75fb737abcb7afb8eeaf6063fd32801af5 0.0s done
+#40 exporting config sha256:52db6fc318dc9c94ea025ab3416786e17eca86990298888eae7f4b7b24f4c9ca
+#40 exporting config sha256:52db6fc318dc9c94ea025ab3416786e17eca86990298888eae7f4b7b24f4c9ca 0.0s done
+#40 exporting attestation manifest sha256:4bef59041365ef36c2d2c55972ed6fe5d449b5a06c76ee911f42a5b4bc8bfa56 0.1s done
+#40 exporting manifest list sha256:82f8fcce5f7351d7fc55b82c38eafc6672f07f12a753682133490a690c757a2b
+#40 exporting manifest list sha256:82f8fcce5f7351d7fc55b82c38eafc6672f07f12a753682133490a690c757a2b 0.0s done
+#40 naming to docker.io/library/nightvenue-phase11-evidence-b1772452-api:latest done
+#40 unpacking to docker.io/library/nightvenue-phase11-evidence-b1772452-api:latest 0.0s done
+#40 DONE 0.3s
+
+#41 [api] resolving provenance for metadata file
+#41 DONE 0.1s
+ nightvenue-phase11-evidence-b1772452-ml-service  Built
+ nightvenue-phase11-evidence-b1772452-api  Built
+ Network nightvenue-phase11-evidence-b1772452_default  Creating
+ Network nightvenue-phase11-evidence-b1772452_default  Created
+ Volume nightvenue-phase11-evidence-b1772452_postgres_data  Creating
+ Volume nightvenue-phase11-evidence-b1772452_postgres_data  Created
+ Container nightvenue-phase11-evidence-b1772452-postgres-1  Creating
+ Container nightvenue-phase11-evidence-b1772452-redis-1  Creating
+ Container nightvenue-phase11-evidence-b1772452-ml-service-1  Creating
+ Container nightvenue-phase11-evidence-b1772452-ml-service-1  Created
+ Container nightvenue-phase11-evidence-b1772452-redis-1  Created
+ Container nightvenue-phase11-evidence-b1772452-postgres-1  Created
+ Container nightvenue-phase11-evidence-b1772452-api-1  Creating
+ Container nightvenue-phase11-evidence-b1772452-api-1  Created
+ Container nightvenue-phase11-evidence-b1772452-ml-service-1  Starting
+ Container nightvenue-phase11-evidence-b1772452-redis-1  Starting
+ Container nightvenue-phase11-evidence-b1772452-postgres-1  Starting
+ Container nightvenue-phase11-evidence-b1772452-redis-1  Started
+ Container nightvenue-phase11-evidence-b1772452-ml-service-1  Started
+ Container nightvenue-phase11-evidence-b1772452-postgres-1  Started
+ Container nightvenue-phase11-evidence-b1772452-ml-service-1  Waiting
+ Container nightvenue-phase11-evidence-b1772452-postgres-1  Waiting
+ Container nightvenue-phase11-evidence-b1772452-redis-1  Waiting
+ Container nightvenue-phase11-evidence-b1772452-redis-1  Healthy
+ Container nightvenue-phase11-evidence-b1772452-postgres-1  Healthy
+ Container nightvenue-phase11-evidence-b1772452-ml-service-1  Healthy
+ Container nightvenue-phase11-evidence-b1772452-api-1  Starting
+ Container nightvenue-phase11-evidence-b1772452-api-1  Started
