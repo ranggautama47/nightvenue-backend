@@ -1,0 +1,122 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.nightvenue:nightvenue-api >--------------------
+[INFO] Building nightvenue-api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nightvenue-api ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 16 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nightvenue-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nightvenue-api ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nightvenue-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nightvenue-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.nightvenue.api.inventory.InventoryConcurrencyTests
+15:51:09.525 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.nightvenue.api.inventory.InventoryConcurrencyTests]: InventoryConcurrencyTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:51:10.060 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.nightvenue.api.NightVenueApiApplication for test class com.nightvenue.api.inventory.InventoryConcurrencyTests
+15:51:10.296 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.nightvenue.api.inventory.InventoryConcurrencyTests]: InventoryConcurrencyTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:51:10.321 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.nightvenue.api.NightVenueApiApplication for test class com.nightvenue.api.inventory.InventoryConcurrencyTests
+15:51:10.324 [main] WARN org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- For test class [com.nightvenue.api.inventory.InventoryConcurrencyTests], the following 'default' context configuration classes were detected but are currently ignored: com.nightvenue.api.inventory.InventoryIntegrationTestSupport$ClockConfiguration. In Spring Framework 7.1, these classes will no longer be ignored. Please update your test configuration accordingly. For details, see: https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/default-config.html
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-18T15:51:11.479+07:00  INFO 29748 --- [nightvenue-api] [           main] c.n.a.i.InventoryConcurrencyTests        : Starting InventoryConcurrencyTests using Java 21.0.12.1 with PID 29748 (started by <USER> in <REPO_ROOT>\api)
+2026-12-18T15:51:11.481+07:00  INFO 29748 --- [nightvenue-api] [           main] c.n.a.i.InventoryConcurrencyTests        : The following 1 profile is active: "test"
+2026-12-18T15:51:13.867+07:00  INFO 29748 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-18T15:51:13.870+07:00  INFO 29748 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-18T15:51:13.969+07:00  INFO 29748 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 75 ms. Found 0 Redis repository interfaces.
+2026-12-18T15:51:15.379+07:00  INFO 29748 --- [nightvenue-api] [           main] org.testcontainers.images.PullPolicy     : Image pull policy will be performed by: DefaultPullPolicy()
+2026-12-18T15:51:15.387+07:00  INFO 29748 --- [nightvenue-api] [           main] o.t.utility.ImageNameSubstitutor         : Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-12-18T15:51:15.496+07:00  INFO 29748 --- [nightvenue-api] [           main] org.testcontainers.DockerClientFactory   : Testcontainers version: 2.0.5
+2026-12-18T15:51:16.012+07:00  INFO 29748 --- [nightvenue-api] [           main] o.t.d.DockerClientProviderStrategy       : Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-12-18T15:51:16.990+07:00  INFO 29748 --- [nightvenue-api] [           main] o.t.d.DockerClientProviderStrategy       : Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+2026-12-18T15:51:16.994+07:00  INFO 29748 --- [nightvenue-api] [           main] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
+2026-12-18T15:51:17.037+07:00  INFO 29748 --- [nightvenue-api] [           main] org.testcontainers.DockerClientFactory   : Connected to docker: 
+  Server Version: 29.1.2
+  API Version: 1.52
+  Operating System: Docker Desktop
+  Total Memory: 5783 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+2026-12-18T15:51:17.309+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.testcontainers/ryuk:0.14.0            : Creating container for image: testcontainers/ryuk:0.14.0
+2026-12-18T15:51:17.604+07:00  INFO 29748 --- [nightvenue-api] [           main] o.t.utility.RegistryAuthLocator          : Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+2026-12-18T15:51:17.991+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 is starting: bfcfd2b7e96ede74dd5a0c313974e998093741a90fc9cdef8e72c19c0965c851
+2026-12-18T15:51:19.067+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 started in PT1.7582474S
+2026-12-18T15:51:19.078+07:00  INFO 29748 --- [nightvenue-api] [           main] o.t.utility.RyukResourceReaper           : Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-12-18T15:51:19.079+07:00  INFO 29748 --- [nightvenue-api] [           main] org.testcontainers.DockerClientFactory   : Checking the system...
+2026-12-18T15:51:19.080+07:00  INFO 29748 --- [nightvenue-api] [           main] org.testcontainers.DockerClientFactory   : ✔︎ Docker server version should be at least 1.6.0
+2026-12-18T15:51:19.082+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.redis:7.4.2-alpine                    : Creating container for image: redis:7.4.2-alpine
+2026-12-18T15:51:19.257+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.redis:7.4.2-alpine                    : Container redis:7.4.2-alpine is starting: e2c2556fb3d24a2c2a1b2784b6fd365043aca4fd0bcba53a842b6da8b9a12cba
+2026-12-18T15:51:20.095+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.redis:7.4.2-alpine                    : Container redis:7.4.2-alpine started in PT1.0131634S
+2026-12-18T15:51:20.096+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.postgres:17.4-alpine                  : Creating container for image: postgres:17.4-alpine
+2026-12-18T15:51:20.313+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.postgres:17.4-alpine                  : Container postgres:17.4-alpine is starting: bceabb7406de54263a53b37986e4ef6b773ec451b826d1be8e1b056c505ce198
+2026-12-18T15:51:24.534+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.postgres:17.4-alpine                  : Container postgres:17.4-alpine started in PT4.4379541S
+2026-12-18T15:51:24.535+07:00  INFO 29748 --- [nightvenue-api] [           main] tc.postgres:17.4-alpine                  : Container is started (JDBC URL: jdbc:postgresql://localhost:63094/test?loggerLevel=OFF)
+2026-12-18T15:51:26.098+07:00  INFO 29748 --- [nightvenue-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:63094/test?loggerLevel=OFF (PostgreSQL 17.4)
+2026-12-18T15:51:26.330+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-18T15:51:26.338+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.063s)
+2026-12-18T15:51:26.374+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-18T15:51:26.535+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-18T15:51:26.564+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - venues users customers"
+2026-12-18T15:51:26.679+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - catalog"
+2026-12-18T15:51:26.756+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - inventory"
+2026-12-18T15:51:26.861+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - tables and system"
+2026-12-18T15:51:26.968+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - category soft delete"
+2026-12-18T15:51:27.027+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - orders"
+2026-12-18T15:51:27.149+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - void logs and reference index"
+2026-12-18T15:51:27.230+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - payment and shift foundation"
+2026-12-18T15:51:27.350+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - xendit qris payment support"
+2026-12-18T15:51:27.445+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - bottle keeping"
+2026-12-18T15:51:27.562+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - cashier shift reconciliation"
+2026-12-18T15:51:27.646+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - stock forecasts"
+2026-12-18T15:51:27.726+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - chat schema"
+2026-12-18T15:51:27.816+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - chat route logs telemetry"
+2026-12-18T15:51:27.861+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - chat route logs context fingerprint"
+2026-12-18T15:51:27.914+07:00  INFO 29748 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 15 migrations to schema "public", now at version v15 (execution time 00:00.715s)
+2026-12-18T15:51:32.555+07:00  INFO 29748 --- [nightvenue-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-18T15:51:32.555+07:00  INFO 29748 --- [nightvenue-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-18T15:51:32.588+07:00  INFO 29748 --- [nightvenue-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-18T15:51:32.615+07:00  INFO 29748 --- [nightvenue-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 59 ms
+2026-12-18T15:51:32.916+07:00  INFO 29748 --- [nightvenue-api] [           main] c.n.a.i.InventoryConcurrencyTests        : Started InventoryConcurrencyTests in 22.374 seconds (process running for 26.219)
+2026-12-18T15:51:33.084+07:00  INFO 29748 --- [nightvenue-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-18T15:51:33.140+07:00  INFO 29748 --- [nightvenue-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@240fe338
+2026-12-18T15:51:33.167+07:00  INFO 29748 --- [nightvenue-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-18T15:51:51.057+07:00  INFO 29748 --- [nightvenue-api] [           main] com.nightvenue.api.seed.DemoDataSeeder   : Synthetic Phase 2 seed complete: 2 venues, 4 demo users, 120 inventory items
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (<WORKSPACE_ROOT>\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 45.81 s -- in com.nightvenue.api.inventory.InventoryConcurrencyTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  55.886 s
+[INFO] Finished at: 2026-12-18T15:51:56+07:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,3 @@
+WARNING: Error loading config file: open <USER_HOME>\.docker\config.json: Access is denied.
+WARNING: Error loading config file: open <USER_HOME>\.docker\config.json: Access is denied.
+error during connect: in the default daemon configuration on Windows, the docker client must be run with elevated privileges to connect: Get "http://%2F%2F.%2Fpipe%2Fdocker_engine/v1.51/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.config-hash%22%3Atrue%2C%22com.docker.compose.oneoff%3DFalse%22%3Atrue%2C%22com.docker.compose.project%3Dnightvenue-phase11-evidence-e651d1b2%22%3Atrue%2C%22com.docker.compose.service%3Dapi%22%3Atrue%7D%7D": open //./pipe/docker_engine: Access is denied.

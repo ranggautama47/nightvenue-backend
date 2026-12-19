@@ -1,0 +1,28 @@
+﻿{
+    "order_id":  "1",
+    "payment_id":  "1",
+    "reference_id":  "nv_p11_5a6a30a02c34489b8c7015beac3d9e3a",
+    "provider_request_id":  "pr-p11-d82577dae3034e1ab8f1",
+    "before_snapshot":  "PENDING|0|OPEN|0|0|0|12853971.000|6241|0",
+    "webhook_deliveries":  [
+                               {
+                                   "delivery":  1,
+                                   "http_status":  200,
+                                   "response":  [
+
+                                                ]
+                               },
+                               {
+                                   "delivery":  2,
+                                   "http_status":  200,
+                                   "response":  [
+
+                                                ]
+                               }
+                           ],
+    "after_snapshot":  "PAID|1|PAID|1|1|1|12853971.000|6241|0",
+    "mock_status_reads":  [
+                              "GET /v3/payment_requests/pr-p11-d82577dae3034e1ab8f1 status=200",
+                              "GET /v3/payment_requests/pr-p11-d82577dae3034e1ab8f1 status=200"
+                          ]
+}

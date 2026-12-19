@@ -1,0 +1,9 @@
+docker compose up failed with exit 1
+At <REPO_ROOT>\docs\evidence\phase11\tools\run_local_api_evidence
+.ps1:56 char:35
++ ... it -ne 0) { throw "docker compose up failed with exit $composeExit" } ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (docker compose up failed with exit 1:String) [], RuntimeException
+    + FullyQualifiedErrorId : docker compose up failed with exit 1
+ 
+
