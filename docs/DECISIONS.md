@@ -1134,7 +1134,7 @@ Canonical Spring theta is 0.2663504950761663 (Python 3.12.9/CI), consistent with
 **Related:** ADR-011, ADR-012, ADR-013, ADR-016, ADR-024, ADR-025, ADR-026, ADR-027, `docs/PHASES.md`, `docs/PRD.md`
 
 ### 1. Context
-Phase 10 introduced hybrid chat: Model K classification in FastAPI, Spring Boot as routing authority, local PostgreSQL-backed answers, optional BYOK LLM escalation, and deterministic Spring fallback. The current local path answers nine local intents but does not support entity-specific area/category answers or bounded one-turn conversational continuity. A local FAQ implementation already exists for selected intents; the remaining FAQ gap is its absence from the BYOK LLM context. Phase 11 is `NOT STARTED` and is the default implementation gate for Phase 12. Phase 10 remains `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15; its history, accepted deviations, pricing `UNSET`, `FR-CHAT-11/12` OPEN, and ADR-027 status are not changed by this ADR.
+Phase 10 introduced hybrid chat: Model K classification in FastAPI, Spring Boot as routing authority, local PostgreSQL-backed answers, optional BYOK LLM escalation, and deterministic Spring fallback. The current local path answers nine local intents but does not support entity-specific area/category answers or bounded one-turn conversational continuity. A local FAQ implementation already exists for selected intents; the remaining FAQ gap is its absence from the BYOK LLM context. Phase 11 belum CLOSED (IN PROGRESS), tetap gerbang default Phase 12; pengecualian PR1 tidak berubah. This status update is not evidence acceptance. Phase 10 remains `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15; its history, accepted deviations, pricing `UNSET`, `FR-CHAT-11/12` OPEN, and ADR-027 status are not changed by this ADR.
 
 ### 2. Goals and scope
 The goal is to improve the NightVenue customer chatbot, prioritizing the path without an external API key. The proposed scope consists of exactly three sequential PRs (PR1, PR2, PR3 below). Everything in this ADR is a proposal pending Owner/PM decision; no section is an accepted decision. This documentation change does not authorize implementation of any PR.
@@ -1218,7 +1218,7 @@ This addendum records a narrow, documented exception to the approval gates in §
 It does **not** constitute blanket acceptance of ADR-028 or authorization of Phase 12.
 
 #### 1. Limited Phase 11 Exception
-- Phase 11 remains `NOT STARTED` with all five DoD items open.
+- Phase 11 belum CLOSED (IN PROGRESS), tetap gerbang default Phase 12; pengecualian PR1 tidak berubah. All five DoD items remain open; this status update does not accept evidence.
 - A one-time exception was authorized by Owner (Rangga) on 2026-12-17 for PR1 only.
 - The exception applies **only** to the PR1 described below.
 - It does not waive Phase 11 for PR2, PR3, or any other Phase 12 work.
