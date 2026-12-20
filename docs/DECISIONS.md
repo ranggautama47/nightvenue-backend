@@ -33,7 +33,7 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
 | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
 | 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
-| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED** |
+| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; PR2-A scope/policy accepted by PM (2026-12-21); implementation not started** |
 
 ---
 
@@ -1322,3 +1322,81 @@ Update 2026-12-18: PR #25 merged 2026-12-18 03:15 WIB (`eea77d06d7568319e5888a4c
 - Existing venue-wide zero-minimum-spend output may still display `Rp 0`.
 
 These are documented limitations; no implementation changes are made in this documentation task. Do not claim they are harmless or fully evaluated.
+
+---
+
+## ADR-029 — Phase 11 DoD 4 deferral exception for Phase 12 work
+
+**Status:** `ACCEPTED (Owner decision); PM acknowledgement limited to PR2-A`. This entry does **not** accept ADR-028 or close Phase 11.
+**Date:** 2026-12-19
+**Related:** ADR-019, ADR-028, `docs/PHASES.md`
+
+### Context
+Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open because hosting is undecided (ADR-019). Phase 11 remains the default gate for Phase 12 work beyond the limited PR1 exception in ADR-028.
+
+### Decision
+Owner (Rangga) grants a scoped deferral exception to the Phase 11 DoD 4 gate for **PR2-A** (and names PR2-B and PR3 as intended, pending PM written confirmation).
+
+- **Exception scope:** `PR2-A` (Owner decision also names `PR2-B` and `PR3` as intended, `PENDING PM` confirmation; not authorized until PM confirms in writing).
+- **Condition on DoD 4:** DoD 4 (public deploy + post-deploy health check) must be completed before Phase 12 is closed and before the README is presented as portfolio-complete.
+- **PM acknowledgement:** PM (GPT) accepted the narrow exception in chat on 2026-12-19 for **PR2-A only** with these terms: Phase 11 stays `IN PROGRESS`; DoD 4 is NOT checked; the exception does not extend to anything outside PR2-A; D8, PR2-A policy, ADR-028 acceptance for the PR2-A scope, and author/reviewer assignment remain mandatory.
+
+### Terms
+- Phase 11 remains `IN PROGRESS`. DoD 4 is **not** checked.
+- PM acknowledgement covers **PR2-A only**. `PR2-B` and `PR3` remain unauthorized until PM confirms in writing.
+- D8 retrospective evaluation, PR2-A policies, ADR-028 acceptance for the PR2-A scope, and independent author/reviewer assignment remain mandatory before implementation.
+- This entry does not change Model K, theta, BR-24, `ml-service`, or any database/API contract.
+
+### Consequences
+- Phase 11 remains `IN PROGRESS` with DoD 4 open.
+- **Risk:** deployment or production-configuration issues may be discovered late, after Phase 12 changes are built.
+- **Mitigation:** DoD 4 (public deploy + post-deploy health check) must be completed before Phase 12 is closed and before the README is presented as portfolio-complete.
+
+---
+
+## ADR-028 Addendum — PR2-A Minimum-Spend and Area-Resolution Scope (2026-12-21)
+
+**Status:** PM accepted this PR2-A scope and policy only. ADR-028 remains `PROPOSED` overall, except for its previously recorded limited PR1 exception and this accepted PR2-A scope.
+**Related:** ADR-028, ADR-029, `docs/PHASES.md`, D8 Track B evidence in `docs/evidence/phase12/d8/results/`
+
+### Decision and relationship to the original proposal
+
+The original ADR-028 proposal defined PR2 as clarification UX, optional `quickReplies` and `lastIntent`, safe validation of client-supplied intent, and bounded one-turn context; D2–D5 were unresolved. Its general matching and no-match behavior also allowed existing venue-wide behavior to remain. Those statements remain in the ADR as historical proposals, not accepted requirements.
+
+The PM-approved PR2-A scope below conflicts with and supersedes those proposals only for PR2-A. It does not silently amend the original proposal or accept the remaining ADR-028 scope. PR2-A is limited to existing `MINIMUM_SPEND` and `VENUE_AREA` behavior:
+
+1. Exact active-area matches may be answered directly.
+2. Candidate-only normalization may remove at most one explicitly allowed terminal suffix: `-nya`, `'s`, `nya`, or `lah`.
+3. After normalization, require full exact area-name equality. Do not use fuzzy matching, arbitrary stemming, or global substring matching.
+4. A unique token-boundary partial candidate requires user confirmation before returning a price. `Bar` may suggest `Bar Side`; `floor` may suggest `Main Floor`.
+5. `VVIP` must not match `VIP`.
+6. Unknown areas such as `Skybox` must not receive an unrelated area's price. Disclose that the area is not found, list available active areas, and request a choice.
+7. Multiple area mentions require the customer to select one before answering a single-area minimum-spend question.
+8. Do not silently select an area or provide a venue-wide price summary when the user asks about a specific unresolved area.
+9. For a zero-minimum area, say that no minimum spend applies rather than representing zero as a minimum-spend price in a single-area answer.
+10. For mixed-minimum areas such as VIP, communicate that some tables have no minimum while other tables have the positive configured range.
+11. Preserve existing venue scoping and deterministic database-backed answers.
+
+### Explicit exclusions
+
+- No Model K changes or retraining.
+- No theta changes.
+- No ML service changes.
+- No new intents or classifier taxonomy.
+- No database migration or API contract change.
+- No PR2-B, PR3, quick replies, or conversation memory.
+
+D8 Track B is accepted by the PM with limitations and does not evaluate Model K accuracy. This acceptance records the PR2-A policy and scope only; PR2-A implementation had not started at the time of this documentation update. PR2-B and PR3 remain unauthorized.
+
+### PR2-A responsibility assignment
+
+| Responsibility | Assigned agent |
+|---|---|
+| Documentation/evidence correction | GitHub Copilot |
+| Implementation author | Codex |
+| Independent code reviewer | Claude |
+| QA and regression verification | Qwen |
+| PM approval | GPT |
+| Owner | Rangga |
+
+Claude is assigned to review Codex's implementation independently. Qwen is assigned to verify test evidence. These are assignments; no implementation review or QA execution is claimed as completed.
