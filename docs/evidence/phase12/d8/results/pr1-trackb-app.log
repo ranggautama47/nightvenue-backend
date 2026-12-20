@@ -1,0 +1,32 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-20T22:57:06.296+07:00  INFO 21448 --- [nightvenue-api] [           main] c.n.api.NightVenueApiApplication         : Starting NightVenueApiApplication v0.0.1-SNAPSHOT using Java 21.0.12.1 with PID 21448 (C:\Users\rangg\Documents\studikasus_hollywings\nv-d8-pr1\api\target\nightvenue-api-0.0.1-SNAPSHOT.jar started by rangg in C:\Users\rangg\Documents\studikasus_hollywings\nightvenue-backend)
+2026-12-20T22:57:06.314+07:00  INFO 21448 --- [nightvenue-api] [           main] c.n.api.NightVenueApiApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-12-20T22:57:14.083+07:00  INFO 21448 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-20T22:57:14.090+07:00  INFO 21448 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-20T22:57:14.292+07:00  INFO 21448 --- [nightvenue-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 135 ms. Found 0 Redis repository interfaces.
+2026-12-20T22:57:22.368+07:00  INFO 21448 --- [nightvenue-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18082 (http)
+2026-12-20T22:57:22.404+07:00  INFO 21448 --- [nightvenue-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-20T22:57:22.404+07:00  INFO 21448 --- [nightvenue-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-20T22:57:22.509+07:00  INFO 21448 --- [nightvenue-api] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 15654 ms
+2026-12-20T22:57:26.681+07:00  INFO 21448 --- [nightvenue-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-20T22:57:27.237+07:00  INFO 21448 --- [nightvenue-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@40013051
+2026-12-20T22:57:27.242+07:00  INFO 21448 --- [nightvenue-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-20T22:57:27.309+07:00  INFO 21448 --- [nightvenue-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:55433/nv (PostgreSQL 17.4)
+2026-12-20T22:57:27.774+07:00  INFO 21448 --- [nightvenue-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.289s)
+2026-12-20T22:57:27.827+07:00  INFO 21448 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 15
+2026-12-20T22:57:27.843+07:00  INFO 21448 --- [nightvenue-api] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-20T22:57:41.186+07:00  INFO 21448 --- [nightvenue-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-20T22:57:41.935+07:00  INFO 21448 --- [nightvenue-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18082 (http) with context path '/'
+2026-12-20T22:57:42.015+07:00  INFO 21448 --- [nightvenue-api] [           main] c.n.api.NightVenueApiApplication         : Started NightVenueApiApplication in 38.473 seconds (process running for 48.916)
+2026-12-20T22:57:49.084+07:00  INFO 21448 --- [nightvenue-api] [.1-18082-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-20T22:57:49.087+07:00  INFO 21448 --- [nightvenue-api] [.1-18082-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-20T22:57:49.087+07:00  INFO 21448 --- [nightvenue-api] [.1-18082-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms

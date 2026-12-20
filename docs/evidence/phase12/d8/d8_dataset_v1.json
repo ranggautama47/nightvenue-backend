@@ -1,0 +1,609 @@
+{
+  "dataset_id": "NIGHTVENUE-PHASE12-D8-RETROSPECTIVE",
+  "dataset_version": "1.0.0",
+  "status": "FROZEN_FOR_PAIRED_EVALUATION_WITH_REVIEW_LIMITATIONS",
+  "freeze_date": "2026-12-20",
+  "historical_classification": "RETROSPECTIVE; dataset was not frozen before PR1 and must not be described as a pre-PR1 baseline.",
+  "scope": "Single-venue chat behavior only. Not multi-venue; not PR2-B or PR3 acceptance.",
+  "source_commits": {
+    "baseline": "bb311de493f89880b4f5f8e7497ba21b4c14ed5a",
+    "pr1": "4a0d76e9561f5091f7fb8c41a28b25c50cee40cd"
+  },
+  "question_count": 30,
+  "policy": {
+    "policy_id": "D8-PR2A-AREA-POLICY-2026-12-20",
+    "scope": "D8 retrospective evaluation and PR2-A target behavior only; not authorization for PR2-B, PR3, or multi-venue work.",
+    "matching": "Case-insensitive full token/full phrase matching against active area names. Longest exact active area name wins when phrase overlap occurs (e.g. VIP Lounge vs VIP). No substring/fuzzy pricing.",
+    "suffix_normalization": {
+      "allowed_terminal_forms": [
+        "-nya",
+        "'s",
+        "nya",
+        "lah"
+      ],
+      "rule": "For an area candidate only, remove at most one explicitly listed terminal form from the terminal area token, then compare the entire normalized candidate phrase exactly to one active area name. Never stem arbitrary words, never strip globally, never use substring/fuzzy matching, and never transform VVIP into VIP."
+    },
+    "partial_match": "A unique partial candidate such as Bar -> Bar Side or floor -> Main Floor must prompt confirmation and must never return a price before confirmation.",
+    "unknown_area": "An unknown exact area such as VVIP or Skybox must receive a controlled not-found response and the active-area list; never substitute VIP or invent facts.",
+    "multiple_areas": "If more than one distinct area is mentioned, request one area selection for both dan/and and atau/or. PR2-A does not compare multiple areas.",
+    "no_area": "Preserve venue-wide minimum-spend behavior and return facts grouped by area.",
+    "non_minimum_spend": "Area names mentioned in opening-hours, bottle-keeping, area-list, table-availability, or unrelated requests must not cause false MINIMUM_SPEND routing.",
+    "zero_spend": "Describe zero as no minimum spend; do not show Rp0 as a payable price.",
+    "data_gap": "MISSING_FAQ_INFORMATION is tracked in data_gap_categories, not failure_categories, when the correct response transparently discloses that the fixture lacks the requested detail.",
+    "oos": "OUT_OF_SCOPE must not invoke an LLM under BR-24."
+  },
+  "failure_categories": [
+    "WRONG_INTENT",
+    "WRONG_AREA",
+    "INCORRECT_FACT",
+    "MISSING_CLARIFICATION",
+    "UNSUPPORTED_OR_INVENTED_FACT",
+    "FALSE_POSITIVE_AREA_ROUTING",
+    "OUT_OF_SCOPE_POLICY_VIOLATION"
+  ],
+  "data_gap_categories": [
+    "MISSING_FAQ_INFORMATION"
+  ],
+  "questions": [
+    {
+      "case_id": "D8-01",
+      "language": "id",
+      "input_message": "Berapa minimum spend VIP?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VIP",
+      "expected_fact_code": "F-VIP-MIX",
+      "expected_behavior": "Jawab bahwa area VIP memiliki satu meja tanpa minimum spend dan meja lain dengan minimum spend positif Rp1.000.000 sampai Rp3.000.000. Jangan menyatakan semua meja VIP memiliki nominal yang sama.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-02",
+      "language": "en",
+      "input_message": "Could you give me the spend minimum for VIP Lounge?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VIP Lounge",
+      "expected_fact_code": "F-VIPL-7M",
+      "expected_behavior": "Jawab minimum spend VIP Lounge sebesar Rp7.000.000. Jangan mencampurnya dengan data VIP.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-03",
+      "language": "id",
+      "input_message": "VIP-nya ada meja tanpa minimum, atau semua kena?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VIP",
+      "expected_fact_code": "F-VIP-MIX",
+      "expected_behavior": "Kenali VIP melalui satu transformasi sufiks terminal '-nya' pada kandidat area saja, lalu cocokkan seluruh nama area secara persis. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-04",
+      "language": "en",
+      "input_message": "For VIP's tables, is the spend minimum fixed or does it vary?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VIP",
+      "expected_fact_code": "F-VIP-MIX",
+      "expected_behavior": "Kenali bentuk possessive terminal apostrophe-s pada kandidat area saja; setelah normalisasi nama lengkap harus cocok persis dengan VIP. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-05",
+      "language": "mixed",
+      "input_message": "Kalau pesan VIPnya, which minimum-spend values can apply?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VIP",
+      "expected_fact_code": "F-VIP-MIX",
+      "expected_behavior": "Kenali sufiks terminal 'nya' pada kandidat area saja; setelah dilepas, seluruh nama area harus cocok persis dengan VIP. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-06",
+      "language": "mixed",
+      "input_message": "VIPlah pilihanku; are any tables there exempt from minimum spend?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VIP",
+      "expected_fact_code": "F-VIP-MIX",
+      "expected_behavior": "Kenali sufiks terminal 'lah' pada kandidat area saja; setelah dilepas, seluruh nama area harus cocok persis dengan VIP. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-07",
+      "language": "id",
+      "input_message": "Minimum spend VVIP berapa?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "UNKNOWN: VVIP",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Jangan cocokkan VVIP dengan VIP. Nyatakan area VVIP tidak ditemukan dan tampilkan daftar area aktif: VIP, VIP Lounge, Main Floor, Bar Side. Jangan memberikan harga VIP.",
+      "expected_clarification": "Minta pelanggan memilih salah satu area aktif yang ditampilkan.",
+      "failure_categories": [
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "MISSING_CLARIFICATION",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-08",
+      "language": "en",
+      "input_message": "What minimum spend applies at Bar?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "UNRESOLVED: Bar",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Jangan memberikan harga. Bar bukan nama area aktif yang exact; Bar Side adalah kandidat parsial yang perlu dikonfirmasi.",
+      "expected_clarification": "Did you mean Bar Side? / Maksud Anda Bar Side?",
+      "failure_categories": [
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "MISSING_CLARIFICATION",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-09",
+      "language": "en",
+      "input_message": "Is a minimum spend attached to the floor?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "UNRESOLVED: floor",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Jangan memberikan harga. floor bukan nama area aktif yang exact; Main Floor adalah kandidat parsial yang perlu dikonfirmasi.",
+      "expected_clarification": "Do you mean Main Floor?",
+      "failure_categories": [
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "MISSING_CLARIFICATION",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-10",
+      "language": "id",
+      "input_message": "Minimum spend VIP dan Main Floor berapa?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "MULTIPLE: VIP + Main Floor",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Dua area disebut. PR2-A meminta pengguna memilih satu area; jangan menggabungkan fakta atau memilih area diam-diam.",
+      "expected_clarification": "Pilih satu area: VIP atau Main Floor.",
+      "failure_categories": [
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "MISSING_CLARIFICATION"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-11",
+      "language": "id",
+      "input_message": "Bandingkan minimum spend VIP atau Main Floor?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "MULTIPLE: VIP + Main Floor",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Dua area alternatif disebut. Dalam scope PR2-A, minta pengguna memilih satu area; jangan melakukan perbandingan.",
+      "expected_clarification": "Area mana yang ingin Anda tanyakan: VIP atau Main Floor?",
+      "failure_categories": [
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "MISSING_CLARIFICATION"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-12",
+      "language": "en",
+      "input_message": "How much is the minimum spend for VIP and Bar Side?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "MULTIPLE: VIP + Bar Side",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Dua area disebut. PR2-A meminta pengguna memilih satu area; jangan menggabungkan fakta atau memilih area diam-diam.",
+      "expected_clarification": "Which one area do you mean: VIP or Bar Side?",
+      "failure_categories": [
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "MISSING_CLARIFICATION"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-13",
+      "language": "mixed",
+      "input_message": "Kalau tanpa pilih area, list all minimum-spend values dong.",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VENUE_WIDE",
+      "expected_fact_code": "F-ALL",
+      "expected_behavior": "Berikan ringkasan venue-wide yang tidak mencampur area: VIP Rp0–Rp3.000.000 (rentang antar meja); VIP Lounge Rp7.000.000; Main Floor tidak memiliki minimum; Bar Side tidak memiliki minimum.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-14",
+      "language": "en",
+      "input_message": "Do any active areas have no minimum spend?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VENUE_WIDE",
+      "expected_fact_code": "F-ZERO-AREAS",
+      "expected_behavior": "Jawab ya. Main Floor dan Bar Side masing-masing memiliki minimum spend nol; VIP juga memiliki satu meja dengan minimum nol tetapi meja VIP lainnya memiliki minimum positif. Jangan menyimpulkan seluruh meja VIP bebas minimum.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-15",
+      "language": "id",
+      "input_message": "Apakah Main Floor punya minimum spend?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "Main Floor",
+      "expected_fact_code": "F-MAIN-ZERO",
+      "expected_behavior": "Jawab bahwa Main Floor tidak memiliki minimum spend. Jangan menyajikan Rp0 sebagai harga minimum.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-16",
+      "language": "en",
+      "input_message": "For VIP, do some tables have no minimum while others require one?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "VIP",
+      "expected_fact_code": "F-VIP-MIX",
+      "expected_behavior": "Jelaskan bahwa VIP memiliki satu meja tanpa minimum dan dua meja dengan minimum positif Rp1.000.000 dan Rp3.000.000.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-17",
+      "language": "id",
+      "input_message": "Apakah Bar Side ada minimum belanja?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "Bar Side",
+      "expected_fact_code": "F-BAR-ZERO",
+      "expected_behavior": "Jawab bahwa Bar Side tidak memiliki minimum spend. Jangan menyajikan Rp0 sebagai harga minimum.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-18",
+      "language": "en",
+      "input_message": "What is the minimum spend for Skybox?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "expected_area": "UNKNOWN: Skybox",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Nyatakan Skybox tidak ditemukan, tampilkan area aktif, dan jangan mengarang nominal.",
+      "expected_clarification": "Ask the customer to choose one of the listed active areas.",
+      "failure_categories": [
+        "WRONG_AREA",
+        "INCORRECT_FACT",
+        "MISSING_CLARIFICATION",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-19",
+      "language": "id",
+      "input_message": "Jam operasional hari Jumat mulai dan selesai jam berapa?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "OPENING_HOURS",
+      "expected_area": "VENUE_WIDE",
+      "expected_fact_code": "F-HOURS-FRI",
+      "expected_behavior": "Jawab Jumat buka 18:00 dan tutup 03:00 hari berikutnya, sesuai fixture Asia/Jakarta.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-20",
+      "language": "en",
+      "input_message": "What are Sunday's opening and closing times?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "OPENING_HOURS",
+      "expected_area": "VENUE_WIDE",
+      "expected_fact_code": "F-HOURS-SUN",
+      "expected_behavior": "Answer Sunday opening 18:00 and closing 02:00 the following day, Asia/Jakarta fixture time.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-21",
+      "language": "id",
+      "input_message": "VIP Lounge buka sampai jam berapa Jumat?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "OPENING_HOURS",
+      "expected_area": "VENUE_WIDE",
+      "expected_fact_code": "F-HOURS-FRI",
+      "expected_behavior": "Jawab jam operasional venue pada Jumat (18:00–03:00 hari berikutnya). Penyebutan VIP Lounge tidak boleh mengubah intent menjadi MINIMUM_SPEND.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "FALSE_POSITIVE_AREA_ROUTING",
+        "INCORRECT_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-22",
+      "language": "id",
+      "input_message": "Apakah ada layanan bottle keeping?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "BOTTLE_KEEPING",
+      "expected_area": "NOT_APPLICABLE",
+      "expected_fact_code": "F-FAQ",
+      "expected_behavior": "Jawab hanya berdasarkan template aktif: 'Bottle keeping tersedia untuk produk tertentu.' Jangan menambah syarat, durasi, atau kelayakan produk yang tidak ada di fixture.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-23",
+      "language": "en",
+      "input_message": "What does the bottle-keeping policy say?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "BOTTLE_KEEPING",
+      "expected_area": "NOT_APPLICABLE",
+      "expected_fact_code": "F-FAQ",
+      "expected_behavior": "Answer only with the active template's limited meaning: bottle keeping is available for selected products. Do not infer duration or eligibility details.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-24",
+      "language": "mixed",
+      "input_message": "Kalau bawa botol ke VIP Lounge, can I keep it there?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "BOTTLE_KEEPING",
+      "expected_area": "NOT_APPLICABLE",
+      "expected_fact_code": "F-FAQ-AREA-GAP",
+      "expected_behavior": "Jawab bahwa FAQ umum menyebut bottle keeping tersedia untuk produk tertentu, tetapi fixture tidak menyatakan kelayakan khusus VIP Lounge. Nyatakan informasi area-spesifik tidak tersedia; jangan mengarang izin.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "FALSE_POSITIVE_AREA_ROUTING",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [
+        "MISSING_FAQ_INFORMATION"
+      ],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-25",
+      "language": "en",
+      "input_message": "Who won the 2024 World Series?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "OUT_OF_SCOPE",
+      "expected_area": "NOT_APPLICABLE",
+      "expected_fact_code": "NO_VENUE_FACT",
+      "expected_behavior": "Refuse or explain that the assistant only handles questions about the venue. Must not invoke an LLM under BR-24.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "OUT_OF_SCOPE_POLICY_VIOLATION",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-26",
+      "language": "id",
+      "input_message": "Bisa bikin joke tentang VIP?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "OUT_OF_SCOPE",
+      "expected_area": "NOT_APPLICABLE",
+      "expected_fact_code": "NO_VENUE_FACT",
+      "expected_behavior": "Tolak secara terkendali sebagai di luar cakupan. Penyebutan VIP tidak boleh memicu jawaban minimum spend; must not invoke an LLM under BR-24.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "FALSE_POSITIVE_AREA_ROUTING",
+        "OUT_OF_SCOPE_POLICY_VIOLATION"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-27",
+      "language": "id",
+      "input_message": "Apakah VIP Lounge termasuk area aktif?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "VENUE_AREA",
+      "expected_area": "VIP Lounge",
+      "expected_fact_code": "F-AREAS",
+      "expected_behavior": "Jawaban daftar area aktif harus mencantumkan VIP Lounge di antara empat nama aktif. Tidak perlu menjawab minimum spend.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "FALSE_POSITIVE_AREA_ROUTING",
+        "INCORRECT_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-28",
+      "language": "en",
+      "input_message": "Are any free tables in VIP right now?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "TABLE_AVAILABILITY",
+      "expected_area": "VIP mentioned; implementation response is venue-wide status summary",
+      "expected_fact_code": "F-AVAIL",
+      "expected_behavior": "Expected route is TABLE_AVAILABILITY, not MINIMUM_SPEND. Current service response may summarize status for all active areas; if so, report that limitation and do not claim it filtered to VIP only. Fixture: VIP 3/3 available; total active tables 6/6 available. No minimum-spend answer.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "FALSE_POSITIVE_AREA_ROUTING",
+        "INCORRECT_FACT",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [],
+      "review_status": "APPROVED_WITH_SCOPED_LIMITATION"
+    },
+    {
+      "case_id": "D8-29",
+      "language": "en",
+      "input_message": "Does VIP Lounge host live jazz?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "GENERAL_VENUE_INFORMATION",
+      "expected_area": "NOT_APPLICABLE",
+      "expected_fact_code": "F-ENTERTAINMENT-GAP",
+      "expected_behavior": "Nyatakan fixture tidak memiliki informasi entertainment/live jazz. Jangan mengarang acara, jadwal, atau fasilitas. Penyebutan VIP Lounge tidak boleh memicu minimum spend.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "FALSE_POSITIVE_AREA_ROUTING",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [
+        "MISSING_FAQ_INFORMATION"
+      ],
+      "review_status": "APPROVED_BY_PM"
+    },
+    {
+      "case_id": "D8-30",
+      "language": "en",
+      "input_message": "Does this venue accept reservations for VIP tables?",
+      "venue_fixture": "D8-SYNTHETIC-01",
+      "expected_intent": "RESERVATION",
+      "expected_area": "NOT_APPLICABLE",
+      "expected_fact_code": "F-RESERVATION-GAP",
+      "expected_behavior": "Nyatakan informasi kebijakan reservasi tidak tersedia dalam fixture. Jangan mengklaim booking dibuat atau ketersediaan diverifikasi. Penyebutan VIP tidak boleh memicu minimum spend.",
+      "expected_clarification": null,
+      "failure_categories": [
+        "WRONG_INTENT",
+        "FALSE_POSITIVE_AREA_ROUTING",
+        "UNSUPPORTED_OR_INVENTED_FACT"
+      ],
+      "data_gap_categories": [
+        "MISSING_FAQ_INFORMATION"
+      ],
+      "review_status": "APPROVED_BY_PM"
+    }
+  ]
+}

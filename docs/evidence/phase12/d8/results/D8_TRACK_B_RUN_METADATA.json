@@ -1,0 +1,156 @@
+{
+    "track":  "B",
+    "status":  "complete_pending_independent_review",
+    "started_or_generated_at_utc":  "2026-12-20T16:10:46.507420+00:00",
+    "scope":  "paired baseline vs PR1 backend behavior under frozen gold intents; no classifier evaluation",
+    "main_worktree":  {
+                          "branch":  "feature/phase12-pr2-chat-ux",
+                          "head":  "03d5382774347acf77b851139982fa78e365e6d6"
+                      },
+    "commits":  {
+                    "baseline":  "bb311de493f89880b4f5f8e7497ba21b4c14ed5a",
+                    "pr1":  "4a0d76e9561f5091f7fb8c41a28b25c50cee40cd"
+                },
+    "dataset":  {
+                    "path":  "docs/evidence/phase12/d8/d8_dataset_v1.json",
+                    "sha256":  "33ed4c3cb1957ab166ff90adc9c2a38dbc4ad18895029754c0002e19c58750d0",
+                    "rows":  30
+                },
+    "fixture_manifest":  {
+                             "path":  "docs/evidence/phase12/d8/d8_fixture_manifest_v1.json",
+                             "sha256":  "27d20d5d9938f3d0c28fd392075c0f923a5e9f08b3db852e52259e81bfc7b3ed",
+                             "fixture_code":  "D8-STAGE1B"
+                         },
+    "fixture_ids":  {
+                        "baseline":  1,
+                        "pr1":  1,
+                        "reinsertion":  false
+                    },
+    "environments":  {
+                         "baseline":  {
+                                          "api":  "127.0.0.1:18081",
+                                          "stub":  "127.0.0.1:19081",
+                                          "postgres":  {
+                                                           "container":  "nv-d8-pg-base",
+                                                           "image":  "postgres:17.4-alpine",
+                                                           "port":  55432
+                                                       },
+                                          "redis":  {
+                                                        "container":  "nv-d8-redis-base",
+                                                        "image":  "redis:7.4.2-alpine",
+                                                        "port":  56379
+                                                    },
+                                          "readiness":  "UP"
+                                      },
+                         "pr1":  {
+                                     "api":  "127.0.0.1:18082",
+                                     "stub":  "127.0.0.1:19082",
+                                     "postgres":  {
+                                                      "container":  "nv-d8-pg-pr1",
+                                                      "image":  "postgres:17.4-alpine",
+                                                      "port":  55433
+                                                  },
+                                     "redis":  {
+                                                   "container":  "nv-d8-redis-pr1",
+                                                   "image":  "redis:7.4.2-alpine",
+                                                   "port":  56380
+                                               },
+                                     "readiness":  "UP"
+                                 }
+                     },
+    "effective_app_settings":  {
+                                   "CHAT_RATE_LIMIT_PER_MIN":  10000,
+                                   "ML_CLASSIFY_TIMEOUT_MS":  2000,
+                                   "CHAT_CONFIDENCE_THRESHOLD":  "0.2663504950761663",
+                                   "classifier_source":  "test-only gold-intent stub",
+                                   "stub_model_version":  "d8-track-b-gold-stub",
+                                   "ML_INTERNAL_TOKEN":  "distinct temporary process-scoped tokens; redacted and not persisted",
+                                   "JWT_SECRET":  "temporary process-scoped values; redacted and not persisted",
+                                   "llm_credentials":  "none configured; no X-AI headers sent"
+                               },
+    "classifier_contract":  {
+                                "request":  {
+                                                "method":  "POST",
+                                                "path":  "/ml/chat/classify",
+                                                "json":  {
+                                                             "message":  "exact original input_message"
+                                                         },
+                                                "auth_header":  "X-Internal-Token"
+                                            },
+                                "response":  {
+                                                 "intent":  "frozen expected_intent",
+                                                 "confidence":  0.99,
+                                                 "requiresLlm":  "true only for ADVANCED_CONVERSATION",
+                                                 "modelVersion":  "d8-track-b-gold-stub"
+                                             }
+                            },
+    "harness":  {
+                    "runner":  "d8_track_b_runner.py",
+                    "runner_sha256":  "5038f4093cd37300b59e4929f9ce04bab02b70e201d5849c170532f430eaff2d",
+                    "stub":  "d8_track_b_classifier_stub.py",
+                    "stub_sha256":  "1a7872e2be526986270469cc177ce9788dd4c0fef10e1ee6d33c45bd1f5f788d",
+                    "pre_case_probe_requests":  1,
+                    "d8_case_requests":  60,
+                    "serial_delay_ms":  50,
+                    "http_statuses":  {
+                                          "all_60":  200
+                                      },
+                    "route_logs":  {
+                                       "all_60_present":  true,
+                                       "all_classifier_available":  true
+                                   },
+                    "route_distribution":  {
+                                               "baseline":  {
+                                                                "LOCAL":  28,
+                                                                "REFUSED":  2
+                                                            },
+                                               "pr1":  {
+                                                           "LOCAL":  28,
+                                                           "REFUSED":  2
+                                                       }
+                                           }
+                },
+    "runtime_versions":  {
+                             "java":  "21.0.12.1 2026-08-18 LTS",
+                             "python":  "Python 3.10.6",
+                             "postgres_image":  "postgres:17.4-alpine",
+                             "redis_image":  "redis:7.4.2-alpine"
+                         },
+    "evaluator_identity":  {
+                               "agent":  "Codex",
+                               "exact_model_build":  "NOT VERIFIED",
+                               "author_conflict_check":  "not PR1 implementation author or dataset author by evaluator identity"
+                           },
+    "deviations":  [
+                       "Existing Windows CRLF hash manifest files were verified by trimming CR from filenames and comparing every recorded digest; all compared hashes matched."
+                   ],
+    "per_environment_process_settings":  {
+                                             "baseline":  {
+                                                              "SPRING_DATASOURCE_URL":  "jdbc:postgresql://127.0.0.1:55432/nv",
+                                                              "SPRING_DATASOURCE_USERNAME":  "nv",
+                                                              "SPRING_DATASOURCE_PASSWORD":  "[redacted]",
+                                                              "REDIS_URL":  "redis://127.0.0.1:56379",
+                                                              "ML_SERVICE_URL":  "http://127.0.0.1:19081",
+                                                              "SERVER_BIND":  "127.0.0.1:18081",
+                                                              "ML_INTERNAL_TOKEN":  "[temporary process-scoped; redacted]",
+                                                              "JWT_SECRET":  "[temporary process-scoped; redacted]"
+                                                          },
+                                             "pr1":  {
+                                                         "SPRING_DATASOURCE_URL":  "jdbc:postgresql://127.0.0.1:55433/nv",
+                                                         "SPRING_DATASOURCE_USERNAME":  "nv",
+                                                         "SPRING_DATASOURCE_PASSWORD":  "[redacted]",
+                                                         "REDIS_URL":  "redis://127.0.0.1:56380",
+                                                         "ML_SERVICE_URL":  "http://127.0.0.1:19082",
+                                                         "SERVER_BIND":  "127.0.0.1:18082",
+                                                         "ML_INTERNAL_TOKEN":  "[temporary process-scoped; redacted]",
+                                                         "JWT_SECRET":  "[temporary process-scoped; redacted]"
+                                                     }
+                                         },
+    "setup_evidence":  {
+                           "hash_manifest":  "docs/evidence/phase12/d8/results/setup_sha256s.txt",
+                           "fixture_sql":  "fixture_setup.sql",
+                           "baseline_log":  "baseline-fixture-setup.log",
+                           "pr1_log":  "pr1-fixture-setup.log",
+                           "manual_hash_comparison":  "all recorded hashes matched after trimming CR from Windows CRLF manifest lines"
+                       }
+}
