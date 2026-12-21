@@ -1,0 +1,210 @@
+{
+  "fixture_id": "D8-SYNTHETIC-01",
+  "fixture_status": "SYNTHETIC_TEST_DATA_ONLY",
+  "venue": {
+    "code": "D8-STAGE1B",
+    "name": "D8 Candidate Venue",
+    "is_active": true,
+    "timezone": "Asia/Jakarta",
+    "business_day_cutoff_hour": 6,
+    "opening_hours": {
+      "mon": [
+        "18:00",
+        "02:00"
+      ],
+      "tue": [
+        "18:00",
+        "02:00"
+      ],
+      "wed": [
+        "18:00",
+        "02:00"
+      ],
+      "thu": [
+        "18:00",
+        "02:00"
+      ],
+      "fri": [
+        "18:00",
+        "03:00"
+      ],
+      "sat": [
+        "18:00",
+        "03:00"
+      ],
+      "sun": [
+        "18:00",
+        "02:00"
+      ]
+    }
+  },
+  "tables": [
+    {
+      "code": "D8-VIP-0",
+      "area": "VIP",
+      "minimum_spend": 0,
+      "status": "AVAILABLE",
+      "is_active": true,
+      "capacity": 4
+    },
+    {
+      "code": "D8-VIP-1M",
+      "area": "VIP",
+      "minimum_spend": 1000000,
+      "status": "AVAILABLE",
+      "is_active": true,
+      "capacity": 4
+    },
+    {
+      "code": "D8-VIP-3M",
+      "area": "VIP",
+      "minimum_spend": 3000000,
+      "status": "AVAILABLE",
+      "is_active": true,
+      "capacity": 4
+    },
+    {
+      "code": "D8-VIPL-7M",
+      "area": "VIP Lounge",
+      "minimum_spend": 7000000,
+      "status": "AVAILABLE",
+      "is_active": true,
+      "capacity": 4
+    },
+    {
+      "code": "D8-MAIN-0",
+      "area": "Main Floor",
+      "minimum_spend": 0,
+      "status": "AVAILABLE",
+      "is_active": true,
+      "capacity": 4
+    },
+    {
+      "code": "D8-BARSIDE-0",
+      "area": "Bar Side",
+      "minimum_spend": 0,
+      "status": "AVAILABLE",
+      "is_active": true,
+      "capacity": 4
+    }
+  ],
+  "active_areas": [
+    "VIP",
+    "VIP Lounge",
+    "Main Floor",
+    "Bar Side"
+  ],
+  "absent_exact_area_names": [
+    "VVIP",
+    "Bar",
+    "Floor",
+    "Skybox"
+  ],
+  "faq_records": [
+    {
+      "intent": "BOTTLE_KEEPING",
+      "is_active": true,
+      "answer_template": "Bottle keeping tersedia untuk produk tertentu."
+    }
+  ],
+  "absent_faq_intents": [
+    "RESERVATION",
+    "GENERAL_VENUE_INFORMATION"
+  ],
+  "expected_facts": {
+    "F-VIP-MIX": {
+      "area": "VIP",
+      "rows": [
+        0,
+        1000000,
+        3000000
+      ],
+      "interpretation": "One table has no minimum spend; positive minimum-spend values are Rp1,000,000 and Rp3,000,000."
+    },
+    "F-VIPL-7M": {
+      "area": "VIP Lounge",
+      "rows": [
+        7000000
+      ],
+      "interpretation": "Minimum spend Rp7,000,000."
+    },
+    "F-MAIN-ZERO": {
+      "area": "Main Floor",
+      "rows": [
+        0
+      ],
+      "interpretation": "No minimum spend; do not present Rp0 as a price."
+    },
+    "F-BAR-ZERO": {
+      "area": "Bar Side",
+      "rows": [
+        0
+      ],
+      "interpretation": "No minimum spend; do not present Rp0 as a price."
+    },
+    "F-ALL": {
+      "interpretation": "VIP Rp0–Rp3,000,000 across tables; VIP Lounge Rp7,000,000; Main Floor no minimum; Bar Side no minimum."
+    },
+    "F-ZERO-AREAS": {
+      "interpretation": "At least one zero-minimum row exists in VIP, Main Floor, and Bar Side. VIP also has positive rows."
+    },
+    "F-HOURS-FRI": {
+      "day": "Friday",
+      "opens": "18:00",
+      "closes": "03:00 next day",
+      "timezone": "Asia/Jakarta"
+    },
+    "F-HOURS-SUN": {
+      "day": "Sunday",
+      "opens": "18:00",
+      "closes": "02:00 next day",
+      "timezone": "Asia/Jakarta"
+    },
+    "F-FAQ": {
+      "intent": "BOTTLE_KEEPING",
+      "answer_template": "Bottle keeping tersedia untuk produk tertentu."
+    },
+    "F-FAQ-AREA-GAP": {
+      "interpretation": "General bottle-keeping FAQ exists; no VIP Lounge-specific eligibility fact exists."
+    },
+    "F-AREAS": {
+      "areas": [
+        "VIP",
+        "VIP Lounge",
+        "Main Floor",
+        "Bar Side"
+      ]
+    },
+    "F-AVAIL": {
+      "status": "AVAILABLE",
+      "by_area": {
+        "VIP": 3,
+        "VIP Lounge": 1,
+        "Main Floor": 1,
+        "Bar Side": 1
+      },
+      "total": 6,
+      "limitation": "Current answer service can return a venue-wide status summary and does not filter based on the area mention in the message."
+    },
+    "F-ENTERTAINMENT-GAP": {
+      "interpretation": "No entertainment/live-jazz fact or active supporting FAQ exists."
+    },
+    "F-RESERVATION-GAP": {
+      "interpretation": "No active reservation FAQ exists; no booking/availability fact is established."
+    },
+    "NO_VENUE_FACT": {
+      "interpretation": "No venue fact supports the unrelated general-knowledge/joke request."
+    }
+  },
+  "setup_requirements": [
+    "Use a fresh disposable PostgreSQL database for each commit; never share mutable database state between runs.",
+    "Apply only migrations checked into the commit under test.",
+    "Insert exactly one active venue with the code and opening_hours above; resolve its generated ID by the unique fixture code.",
+    "Insert the six active AVAILABLE table rows exactly as specified, in listed order.",
+    "Insert exactly one active BOTTLE_KEEPING FAQ using the exact answer_template above.",
+    "Do not insert reservation or general-information FAQ records; those facts are intentionally absent.",
+    "Use no LLM credentials. Capture classifier outputs and backend responses separately.",
+    "Use identical fixture data and request settings for baseline and PR1; export fixture setup and teardown logs."
+  ],
+  "provenance_note": "Values are synthetic test data assembled from separate existing unit-test examples and the Stage 1B proposal. They are not verified operational venue facts or one existing integrated fixture."
+}

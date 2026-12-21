@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Provides local and fallback chat answers from PostgreSQL data.
@@ -35,6 +36,30 @@ public class ChatAnswerService {
     private static final String NO_DATA = "Informasi ini belum tersedia untuk venue ini saat ini.";
     private static final int MAX_ITEMS_PER_CATEGORY = 5;
     private static final int MAX_ITEMS_TOTAL = 30;
+    /**
+     * Deterministic Indonesian/English question, domain, connector, preposition, weekday,
+     * and time vocabulary. Exact and partial area mentions are removed before this filter.
+     */
+    private static final Set<String> GENERIC_MINIMUM_SPEND_TOKENS = Set.of(
+            "a", "about", "active", "ada", "adakah", "aktif", "all", "am", "an", "and", "any", "apakah",
+            "area", "areas", "are", "as", "at", "atau", "afternoon", "apply", "applies", "attached", "be",
+            "belanja", "berapa", "berapakah", "besok", "bisa", "boleh", "bandingkan", "between", "can", "compare",
+            "comparison", "could", "day", "days", "dengan", "do", "does", "dong", "evening", "exempt",
+            "fixed", "for", "friday", "from", "have", "hari", "how", "if", "in", "is", "it", "jam",
+            "jika", "jumat", "kamis", "kapan", "ke", "kena", "kemarin", "kalau", "lah", "lebih", "list", "malam",
+            "mana", "masing", "mau", "me", "memiliki", "menjadi", "meja", "min", "minimal", "minimalnya",
+            "minimum", "minggu", "monday", "month", "morning", "much", "mohon", "my", "nanti", "night",
+            "no", "noon", "of", "on", "one", "or", "other", "others", "pagi", "please", "price",
+            "prices", "punya", "pukul", "rabu", "require", "requires", "saat", "sabtu", "saturday",
+            "sampai", "sebagian", "selasa", "semua", "senin", "siang", "some", "sore", "spend", "sunday",
+            "table", "tables", "tanpa", "tell", "that", "the", "then", "there", "this", "thursday",
+            "tiap", "today", "tomorrow", "tonight", "to", "tuesday", "untuk", "value", "values",
+            "wednesday", "week", "weekday", "weekdays", "weekend", "weekends", "weekly", "what", "when",
+            "where", "which", "while", "who", "why", "with", "without", "would", "yang", "next", "nilai",
+            "nilainya", "tarif", "pilih", "pilihanku", "pesan", "dinihari", "dan", "vary", "give", "you",
+            "di", "ya", "sih", "nih", "tolong", "orang", "harga", "info", "nya", "sini", "buat",
+            "zona", "zone", "vs", "versus", "plus", "serta", "s", "t", "d", "m", "ll", "re", "ve"
+    );
 
     private final ChatRepository chatRepository;
     private final ChatVenueTimeRepository venueTimeRepository;
@@ -147,14 +172,37 @@ public class ChatAnswerService {
 
         if (message != null && !message.isBlank()) {
             ChatAreaMatcher.Match match = ChatAreaMatcher.match(message, tables);
+            List<String> conjoinedUnknown = meaningfulAreaTokens(match.conjoinedUnresolvedTokens());
+            // Only an unresolved token immediately after a connector that follows an area mention
+            // is treated as a second requested area; unrelated conjunctions/residual words are ignored.
+            if (!conjoinedUnknown.isEmpty()) {
+                return unknownArea(tables);
+            }
             if (match instanceof ChatAreaMatcher.Matched matched) {
                 return renderAreaMinimumSpend(venueId, message, matched.area());
             }
             if (match instanceof ChatAreaMatcher.Ambiguous ambiguous) {
                 return clarification(ambiguous.displayNames());
             }
+            if (match instanceof ChatAreaMatcher.Partial partial) {
+                return "Apakah yang Anda maksud area " + partial.displayNames().get(0) + "?";
+            }
+            if (match instanceof ChatAreaMatcher.NoMatch noMatch) {
+                List<String> markerFollowers = meaningfulAreaTokens(noMatch.areaMarkerFollowers());
+                List<String> unresolved = meaningfulAreaTokens(noMatch.unresolvedTokens());
+                if (!markerFollowers.isEmpty() || unresolved.size() == 1) {
+                    return unknownArea(tables);
+                }
+            }
         }
         return buildVenueWideMinimumSpend(tables, venue);
+    }
+
+    private List<String> meaningfulAreaTokens(List<String> tokens) {
+        return tokens.stream()
+                .filter(token -> !GENERIC_MINIMUM_SPEND_TOKENS.contains(token))
+                .filter(token -> !token.chars().allMatch(Character::isDigit))
+                .toList();
     }
 
     private String buildVenueWideMinimumSpend(List<PublicTableInfo> tables, PublicVenueProfile venue) {
@@ -235,6 +283,19 @@ public class ChatAnswerService {
     private String clarification(List<String> displayNames) {
         return "Saya menemukan beberapa area yang cocok: " + String.join(", ", displayNames)
                 + ". Area mana yang Anda maksud?";
+    }
+
+    private String unknownArea(List<PublicTableInfo> tables) {
+        Map<String, String> byNormalizedName = new LinkedHashMap<>();
+        for (PublicTableInfo table : tables) {
+            if (table.area() != null && !table.area().isBlank()) {
+                String displayName = table.area().trim();
+                byNormalizedName.putIfAbsent(displayName.toLowerCase(Locale.ROOT), displayName);
+            }
+        }
+        List<String> areas = new ArrayList<>(byNormalizedName.values());
+        return "Area yang Anda maksud belum dapat dipastikan. Area aktif: "
+                + String.join(", ", areas) + ". Silakan pilih salah satu area tersebut.";
     }
 
     private String buildMenu(long venueId, PublicVenueProfile venue) {

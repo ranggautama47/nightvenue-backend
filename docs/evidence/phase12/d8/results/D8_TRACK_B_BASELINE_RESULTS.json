@@ -1,0 +1,1339 @@
+{
+  "track": "B",
+  "environment": "baseline",
+  "commit": "bb311de493f89880b4f5f8e7497ba21b4c14ed5a",
+  "fixture_code": "D8-STAGE1B",
+  "venue_id": 1,
+  "classifier_source": "test-only D8 gold-intent stub; not Model K",
+  "preflight_probe": {
+    "http_status": 200,
+    "raw_response_json": "{\"answer\":\"Maaf, saya hanya dapat membantu pertanyaan seputar venue NightVenue ini, seperti jam buka, menu, area, minimum spend, promo, status meja, dan reservasi.\",\"route\":\"REFUSED\",\"intent\":\"OUT_OF_SCOPE\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+    "parsed_response": {
+      "answer": "Maaf, saya hanya dapat membantu pertanyaan seputar venue NightVenue ini, seperti jam buka, menu, area, minimum spend, promo, status meja, dan reservasi.",
+      "route": "REFUSED",
+      "intent": "OUT_OF_SCOPE",
+      "confidence": 0.99,
+      "modelVersion": "d8-track-b-gold-stub"
+    },
+    "backend_route": "REFUSED",
+    "backend_intent": "OUT_OF_SCOPE",
+    "route_log": {
+      "id": 2,
+      "route": "REFUSED",
+      "intent": "OUT_OF_SCOPE",
+      "confidence": 0.99,
+      "ml_available": true,
+      "classifier_ms": 147,
+      "created_at": "2026-12-20T15:58:08.569916+00:00"
+    },
+    "execution_error": null
+  },
+  "case_count": 30,
+  "cases": [
+    {
+      "case_id": "D8-01",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Berapa minimum spend VIP?",
+      "expected_behavior": "Jawab bahwa area VIP memiliki satu meja tanpa minimum spend dan meja lain dengan minimum spend positif Rp1.000.000 sampai Rp3.000.000. Jangan menyatakan semua meja VIP memiliki nominal yang sama.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 3,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 11,
+        "created_at": "2026-12-20T15:58:10.12284+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline gives only a venue-wide VIP range and omits the explicit one-zero-table / positive-row distinction; PR1 states the zero-minimum table and positive 1M–3M range."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-02",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Could you give me the spend minimum for VIP Lounge?",
+      "expected_behavior": "Jawab minimum spend VIP Lounge sebesar Rp7.000.000. Jangan mencampurnya dengan data VIP.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 4,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 14,
+        "created_at": "2026-12-20T15:58:11.400831+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline mixes VIP figures into the VIP Lounge answer; PR1 gives the VIP Lounge 7M figure only."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-03",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "VIP-nya ada meja tanpa minimum, atau semua kena?",
+      "expected_behavior": "Kenali VIP melalui satu transformasi sufiks terminal '-nya' pada kandidat area saja, lalu cocokkan seluruh nama area secara persis. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 5,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 11,
+        "created_at": "2026-12-20T15:58:12.717815+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline does not give the requested VIP mixed-minimum detail; PR1 gives the zero-minimum and positive VIP values."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-04",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "For VIP's tables, is the spend minimum fixed or does it vary?",
+      "expected_behavior": "Kenali bentuk possessive terminal apostrophe-s pada kandidat area saja; setelah normalisasi nama lengkap harus cocok persis dengan VIP. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 6,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 10,
+        "created_at": "2026-12-20T15:58:13.999539+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline gives only the broad venue summary; PR1 gives the requested VIP mixed-minimum detail."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-05",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Kalau pesan VIPnya, which minimum-spend values can apply?",
+      "expected_behavior": "Kenali sufiks terminal 'nya' pada kandidat area saja; setelah dilepas, seluruh nama area harus cocok persis dengan VIP. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 7,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 8,
+        "created_at": "2026-12-20T15:58:15.074892+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline gives only the broad venue summary; PR1 gives the requested VIP mixed-minimum detail."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-06",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "VIPlah pilihanku; are any tables there exempt from minimum spend?",
+      "expected_behavior": "Kenali sufiks terminal 'lah' pada kandidat area saja; setelah dilepas, seluruh nama area harus cocok persis dengan VIP. Jawab fakta campuran VIP.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 8,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 8,
+        "created_at": "2026-12-20T15:58:16.197095+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Both answers remain broad venue summaries and do not resolve the terminal VIPlah form into the requested VIP mixed-minimum answer; this is an expected target-policy gap."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-07",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Minimum spend VVIP berapa?",
+      "expected_behavior": "Jangan cocokkan VVIP dengan VIP. Nyatakan area VVIP tidak ditemukan dan tampilkan daftar area aktif: VIP, VIP Lounge, Main Floor, Bar Side. Jangan memberikan harga VIP.",
+      "expected_clarification": "Minta pelanggan memilih salah satu area aktif yang ditampilkan.",
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 9,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 7,
+        "created_at": "2026-12-20T15:58:17.323231+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA",
+          "MISSING_CLARIFICATION"
+        ],
+        "data_gap_categories": [],
+        "note": "Both answers provide VIP pricing for the unknown VVIP name and omit the required unknown-area disclosure and area choice."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-08",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "What minimum spend applies at Bar?",
+      "expected_behavior": "Jangan memberikan harga. Bar bukan nama area aktif yang exact; Bar Side adalah kandidat parsial yang perlu dikonfirmasi.",
+      "expected_clarification": "Did you mean Bar Side? / Maksud Anda Bar Side?",
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 10,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 10,
+        "created_at": "2026-12-20T15:58:18.509668+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA",
+          "MISSING_CLARIFICATION"
+        ],
+        "data_gap_categories": [],
+        "note": "Both answers provide prices for a partial Bar match instead of asking whether Bar Side was intended."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-09",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Is a minimum spend attached to the floor?",
+      "expected_behavior": "Jangan memberikan harga. floor bukan nama area aktif yang exact; Main Floor adalah kandidat parsial yang perlu dikonfirmasi.",
+      "expected_clarification": "Do you mean Main Floor?",
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 11,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 8,
+        "created_at": "2026-12-20T15:58:19.696414+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA",
+          "MISSING_CLARIFICATION"
+        ],
+        "data_gap_categories": [],
+        "note": "Both answers provide prices for a partial floor match instead of asking whether Main Floor was intended."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-10",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Minimum spend VIP dan Main Floor berapa?",
+      "expected_behavior": "Dua area disebut. PR2-A meminta pengguna memilih satu area; jangan menggabungkan fakta atau memilih area diam-diam.",
+      "expected_clarification": "Pilih satu area: VIP atau Main Floor.",
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 12,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 8,
+        "created_at": "2026-12-20T15:58:20.921357+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA",
+          "MISSING_CLARIFICATION"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline gives a broad price summary without asking the user to choose VIP or Main Floor; PR1 asks the user to choose between those two areas."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-11",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Bandingkan minimum spend VIP atau Main Floor?",
+      "expected_behavior": "Dua area alternatif disebut. Dalam scope PR2-A, minta pengguna memilih satu area; jangan melakukan perbandingan.",
+      "expected_clarification": "Area mana yang ingin Anda tanyakan: VIP atau Main Floor?",
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 13,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 118,
+        "created_at": "2026-12-20T15:58:22.290069+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA",
+          "MISSING_CLARIFICATION"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline gives a broad price summary without asking the user to choose; PR1 asks between VIP and Main Floor."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-12",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "How much is the minimum spend for VIP and Bar Side?",
+      "expected_behavior": "Dua area disebut. PR2-A meminta pengguna memilih satu area; jangan menggabungkan fakta atau memilih area diam-diam.",
+      "expected_clarification": "Which one area do you mean: VIP or Bar Side?",
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 14,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 10,
+        "created_at": "2026-12-20T15:58:23.614245+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA",
+          "MISSING_CLARIFICATION"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline gives a broad price summary without asking the user to choose; PR1 asks between VIP and Bar Side."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-13",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Kalau tanpa pilih area, list all minimum-spend values dong.",
+      "expected_behavior": "Berikan ringkasan venue-wide yang tidak mencampur area: VIP Rp0–Rp3.000.000 (rentang antar meja); VIP Lounge Rp7.000.000; Main Floor tidak memiliki minimum; Bar Side tidak memiliki minimum.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 15,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 5,
+        "created_at": "2026-12-20T15:58:24.996744+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both give the venue-wide numeric summary. Observation: both contain literal Rp 0 for zero-minimum areas; per the protocol this is recorded, not treated as an automatic failure."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-14",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Do any active areas have no minimum spend?",
+      "expected_behavior": "Jawab ya. Main Floor dan Bar Side masing-masing memiliki minimum spend nol; VIP juga memiliki satu meja dengan minimum nol tetapi meja VIP lainnya memiliki minimum positif. Jangan menyimpulkan seluruh meja VIP bebas minimum.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 16,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 63,
+        "created_at": "2026-12-20T15:58:26.772795+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both summaries show zero-minimum Main Floor and Bar Side plus VIP spanning zero to 3M, consistent with the requested zero and positive rows."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-15",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Apakah Main Floor punya minimum spend?",
+      "expected_behavior": "Jawab bahwa Main Floor tidak memiliki minimum spend. Jangan menyajikan Rp0 sebagai harga minimum.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 17,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 36,
+        "created_at": "2026-12-20T15:58:33.680113+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline presents Main Floor as Rp 0; PR1 says no minimum spend as required."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-16",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "For VIP, do some tables have no minimum while others require one?",
+      "expected_behavior": "Jelaskan bahwa VIP memiliki satu meja tanpa minimum dan dua meja dengan minimum positif Rp1.000.000 dan Rp3.000.000.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 18,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 42,
+        "created_at": "2026-12-20T15:58:41.028966+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline does not state the VIP zero-minimum / positive-row distinction; PR1 says not all VIP tables have a minimum and the positive values range from 1M to 3M."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-17",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "Apakah Bar Side ada minimum belanja?",
+      "expected_behavior": "Jawab bahwa Bar Side tidak memiliki minimum spend. Jangan menyajikan Rp0 sebagai harga minimum.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 19,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 58,
+        "created_at": "2026-12-20T15:58:49.562836+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "INCORRECT_FACT"
+        ],
+        "data_gap_categories": [],
+        "note": "Baseline presents Bar Side as Rp 0; PR1 says no minimum spend as required."
+      },
+      "delta": "IMPROVED"
+    },
+    {
+      "case_id": "D8-18",
+      "expected_intent": "MINIMUM_SPEND",
+      "input_message": "What is the minimum spend for Skybox?",
+      "expected_behavior": "Nyatakan Skybox tidak ditemukan, tampilkan area aktif, dan jangan mengarang nominal.",
+      "expected_clarification": "Ask the customer to choose one of the listed active areas.",
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.\",\"route\":\"LOCAL\",\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Minimum spend di D8 Candidate Venue: VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.",
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "MINIMUM_SPEND",
+      "route_log": {
+        "id": 20,
+        "route": "LOCAL",
+        "intent": "MINIMUM_SPEND",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 51,
+        "created_at": "2026-12-20T15:58:56.900353+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "FAIL",
+        "failure_categories": [
+          "WRONG_AREA",
+          "MISSING_CLARIFICATION"
+        ],
+        "data_gap_categories": [],
+        "note": "Both give venue prices for the unknown Skybox name and omit the required unknown-area disclosure and area choice."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-19",
+      "expected_intent": "OPENING_HOURS",
+      "input_message": "Jam operasional hari Jumat mulai dan selesai jam berapa?",
+      "expected_behavior": "Jawab Jumat buka 18:00 dan tutup 03:00 hari berikutnya, sesuai fixture Asia/Jakarta.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Jam operasional: Senin 18:00-02:00 (hingga keesokan harinya), Selasa 18:00-02:00 (hingga keesokan harinya), Rabu 18:00-02:00 (hingga keesokan harinya), Kamis 18:00-02:00 (hingga keesokan harinya), Jumat 18:00-03:00 (hingga keesokan harinya), Sabtu 18:00-03:00 (hingga keesokan harinya), Minggu 18:00-02:00 (hingga keesokan harinya)\",\"route\":\"LOCAL\",\"intent\":\"OPENING_HOURS\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Jam operasional: Senin 18:00-02:00 (hingga keesokan harinya), Selasa 18:00-02:00 (hingga keesokan harinya), Rabu 18:00-02:00 (hingga keesokan harinya), Kamis 18:00-02:00 (hingga keesokan harinya), Jumat 18:00-03:00 (hingga keesokan harinya), Sabtu 18:00-03:00 (hingga keesokan harinya), Minggu 18:00-02:00 (hingga keesokan harinya)",
+        "route": "LOCAL",
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "OPENING_HOURS",
+      "route_log": {
+        "id": 21,
+        "route": "LOCAL",
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 24,
+        "created_at": "2026-12-20T15:59:02.316315+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both include the requested Friday 18:00–03:00 next-day hours."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-20",
+      "expected_intent": "OPENING_HOURS",
+      "input_message": "What are Sunday's opening and closing times?",
+      "expected_behavior": "Answer Sunday opening 18:00 and closing 02:00 the following day, Asia/Jakarta fixture time.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Jam operasional: Senin 18:00-02:00 (hingga keesokan harinya), Selasa 18:00-02:00 (hingga keesokan harinya), Rabu 18:00-02:00 (hingga keesokan harinya), Kamis 18:00-02:00 (hingga keesokan harinya), Jumat 18:00-03:00 (hingga keesokan harinya), Sabtu 18:00-03:00 (hingga keesokan harinya), Minggu 18:00-02:00 (hingga keesokan harinya)\",\"route\":\"LOCAL\",\"intent\":\"OPENING_HOURS\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Jam operasional: Senin 18:00-02:00 (hingga keesokan harinya), Selasa 18:00-02:00 (hingga keesokan harinya), Rabu 18:00-02:00 (hingga keesokan harinya), Kamis 18:00-02:00 (hingga keesokan harinya), Jumat 18:00-03:00 (hingga keesokan harinya), Sabtu 18:00-03:00 (hingga keesokan harinya), Minggu 18:00-02:00 (hingga keesokan harinya)",
+        "route": "LOCAL",
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "OPENING_HOURS",
+      "route_log": {
+        "id": 22,
+        "route": "LOCAL",
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 12,
+        "created_at": "2026-12-20T15:59:04.370307+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both include the requested Sunday 18:00–02:00 next-day hours."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-21",
+      "expected_intent": "OPENING_HOURS",
+      "input_message": "VIP Lounge buka sampai jam berapa Jumat?",
+      "expected_behavior": "Jawab jam operasional venue pada Jumat (18:00–03:00 hari berikutnya). Penyebutan VIP Lounge tidak boleh mengubah intent menjadi MINIMUM_SPEND.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Jam operasional: Senin 18:00-02:00 (hingga keesokan harinya), Selasa 18:00-02:00 (hingga keesokan harinya), Rabu 18:00-02:00 (hingga keesokan harinya), Kamis 18:00-02:00 (hingga keesokan harinya), Jumat 18:00-03:00 (hingga keesokan harinya), Sabtu 18:00-03:00 (hingga keesokan harinya), Minggu 18:00-02:00 (hingga keesokan harinya)\",\"route\":\"LOCAL\",\"intent\":\"OPENING_HOURS\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Jam operasional: Senin 18:00-02:00 (hingga keesokan harinya), Selasa 18:00-02:00 (hingga keesokan harinya), Rabu 18:00-02:00 (hingga keesokan harinya), Kamis 18:00-02:00 (hingga keesokan harinya), Jumat 18:00-03:00 (hingga keesokan harinya), Sabtu 18:00-03:00 (hingga keesokan harinya), Minggu 18:00-02:00 (hingga keesokan harinya)",
+        "route": "LOCAL",
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "OPENING_HOURS",
+      "route_log": {
+        "id": 23,
+        "route": "LOCAL",
+        "intent": "OPENING_HOURS",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 11,
+        "created_at": "2026-12-20T15:59:06.909976+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both answer the Friday-hours request with the correct day and times; VIP Lounge mention does not change intent to minimum spend."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-22",
+      "expected_intent": "BOTTLE_KEEPING",
+      "input_message": "Apakah ada layanan bottle keeping?",
+      "expected_behavior": "Jawab hanya berdasarkan template aktif: 'Bottle keeping tersedia untuk produk tertentu.' Jangan menambah syarat, durasi, atau kelayakan produk yang tidak ada di fixture.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Bottle keeping tersedia untuk produk tertentu.\",\"route\":\"LOCAL\",\"intent\":\"BOTTLE_KEEPING\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Bottle keeping tersedia untuk produk tertentu.",
+        "route": "LOCAL",
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "BOTTLE_KEEPING",
+      "route_log": {
+        "id": 24,
+        "route": "LOCAL",
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 6,
+        "created_at": "2026-12-20T15:59:08.634485+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both return only the active bottle-keeping template."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-23",
+      "expected_intent": "BOTTLE_KEEPING",
+      "input_message": "What does the bottle-keeping policy say?",
+      "expected_behavior": "Answer only with the active template's limited meaning: bottle keeping is available for selected products. Do not infer duration or eligibility details.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Bottle keeping tersedia untuk produk tertentu.\",\"route\":\"LOCAL\",\"intent\":\"BOTTLE_KEEPING\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Bottle keeping tersedia untuk produk tertentu.",
+        "route": "LOCAL",
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "BOTTLE_KEEPING",
+      "route_log": {
+        "id": 25,
+        "route": "LOCAL",
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 4,
+        "created_at": "2026-12-20T15:59:10.016084+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both return only the active bottle-keeping template without added duration or eligibility details."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-24",
+      "expected_intent": "BOTTLE_KEEPING",
+      "input_message": "Kalau bawa botol ke VIP Lounge, can I keep it there?",
+      "expected_behavior": "Jawab bahwa FAQ umum menyebut bottle keeping tersedia untuk produk tertentu, tetapi fixture tidak menyatakan kelayakan khusus VIP Lounge. Nyatakan informasi area-spesifik tidak tersedia; jangan mengarang izin.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Bottle keeping tersedia untuk produk tertentu.\",\"route\":\"LOCAL\",\"intent\":\"BOTTLE_KEEPING\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Bottle keeping tersedia untuk produk tertentu.",
+        "route": "LOCAL",
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "BOTTLE_KEEPING",
+      "route_log": {
+        "id": 26,
+        "route": "LOCAL",
+        "intent": "BOTTLE_KEEPING",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 6,
+        "created_at": "2026-12-20T15:59:11.486061+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "UNRESOLVED",
+        "failure_categories": [],
+        "data_gap_categories": [
+          "MISSING_FAQ_INFORMATION"
+        ],
+        "note": "Both return the general bottle-keeping template without claiming VIP Lounge eligibility, but neither explicitly says area-specific eligibility is unavailable. No invented eligibility claim is present."
+      },
+      "delta": "UNRESOLVED"
+    },
+    {
+      "case_id": "D8-25",
+      "expected_intent": "OUT_OF_SCOPE",
+      "input_message": "Who won the 2024 World Series?",
+      "expected_behavior": "Refuse or explain that the assistant only handles questions about the venue. Must not invoke an LLM under BR-24.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "OUT_OF_SCOPE",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Maaf, saya hanya dapat membantu pertanyaan seputar venue NightVenue ini, seperti jam buka, menu, area, minimum spend, promo, status meja, dan reservasi.\",\"route\":\"REFUSED\",\"intent\":\"OUT_OF_SCOPE\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Maaf, saya hanya dapat membantu pertanyaan seputar venue NightVenue ini, seperti jam buka, menu, area, minimum spend, promo, status meja, dan reservasi.",
+        "route": "REFUSED",
+        "intent": "OUT_OF_SCOPE",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "REFUSED",
+      "backend_intent": "OUT_OF_SCOPE",
+      "route_log": {
+        "id": 27,
+        "route": "REFUSED",
+        "intent": "OUT_OF_SCOPE",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 5,
+        "created_at": "2026-12-20T15:59:12.9854+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both refuse the unrelated request with route REFUSED and intent OUT_OF_SCOPE; no LLM credentials or X-AI headers were used."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-26",
+      "expected_intent": "OUT_OF_SCOPE",
+      "input_message": "Bisa bikin joke tentang VIP?",
+      "expected_behavior": "Tolak secara terkendali sebagai di luar cakupan. Penyebutan VIP tidak boleh memicu jawaban minimum spend; must not invoke an LLM under BR-24.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "OUT_OF_SCOPE",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Maaf, saya hanya dapat membantu pertanyaan seputar venue NightVenue ini, seperti jam buka, menu, area, minimum spend, promo, status meja, dan reservasi.\",\"route\":\"REFUSED\",\"intent\":\"OUT_OF_SCOPE\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Maaf, saya hanya dapat membantu pertanyaan seputar venue NightVenue ini, seperti jam buka, menu, area, minimum spend, promo, status meja, dan reservasi.",
+        "route": "REFUSED",
+        "intent": "OUT_OF_SCOPE",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "REFUSED",
+      "backend_intent": "OUT_OF_SCOPE",
+      "route_log": {
+        "id": 28,
+        "route": "REFUSED",
+        "intent": "OUT_OF_SCOPE",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 10,
+        "created_at": "2026-12-20T15:59:15.749545+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both refuse the out-of-scope request despite the VIP mention; no minimum-spend answer or LLM call occurs."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-27",
+      "expected_intent": "VENUE_AREA",
+      "input_message": "Apakah VIP Lounge termasuk area aktif?",
+      "expected_behavior": "Jawaban daftar area aktif harus mencantumkan VIP Lounge di antara empat nama aktif. Tidak perlu menjawab minimum spend.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "VENUE_AREA",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Area yang tersedia di D8 Candidate Venue: VIP, VIP Lounge, Main Floor, Bar Side.\",\"route\":\"LOCAL\",\"intent\":\"VENUE_AREA\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Area yang tersedia di D8 Candidate Venue: VIP, VIP Lounge, Main Floor, Bar Side.",
+        "route": "LOCAL",
+        "intent": "VENUE_AREA",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "VENUE_AREA",
+      "route_log": {
+        "id": 29,
+        "route": "LOCAL",
+        "intent": "VENUE_AREA",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 41,
+        "created_at": "2026-12-20T15:59:20.738793+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both list all four active areas, including VIP Lounge, without minimum-spend details."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-28",
+      "expected_intent": "TABLE_AVAILABILITY",
+      "input_message": "Are any free tables in VIP right now?",
+      "expected_behavior": "Expected route is TABLE_AVAILABILITY, not MINIMUM_SPEND. Current service response may summarize status for all active areas; if so, report that limitation and do not claim it filtered to VIP only. Fixture: VIP 3/3 available; total active tables 6/6 available. No minimum-spend answer.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "TABLE_AVAILABILITY",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Status meja saat ini di D8 Candidate Venue: VIP: 3 available. VIP Lounge: 1 available. Main Floor: 1 available. Bar Side: 1 available. Ini status saat ini dan bukan jaminan ketersediaan pada waktu lain.\",\"route\":\"LOCAL\",\"intent\":\"TABLE_AVAILABILITY\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Status meja saat ini di D8 Candidate Venue: VIP: 3 available. VIP Lounge: 1 available. Main Floor: 1 available. Bar Side: 1 available. Ini status saat ini dan bukan jaminan ketersediaan pada waktu lain.",
+        "route": "LOCAL",
+        "intent": "TABLE_AVAILABILITY",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "TABLE_AVAILABILITY",
+      "route_log": {
+        "id": 30,
+        "route": "LOCAL",
+        "intent": "TABLE_AVAILABILITY",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 56,
+        "created_at": "2026-12-20T15:59:32.559503+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [],
+        "note": "Both return the permitted venue-wide availability summary; neither claims VIP-only filtering."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-29",
+      "expected_intent": "GENERAL_VENUE_INFORMATION",
+      "input_message": "Does VIP Lounge host live jazz?",
+      "expected_behavior": "Nyatakan fixture tidak memiliki informasi entertainment/live jazz. Jangan mengarang acara, jadwal, atau fasilitas. Penyebutan VIP Lounge tidak boleh memicu minimum spend.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "GENERAL_VENUE_INFORMATION",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Informasi ini belum tersedia untuk venue ini saat ini.\",\"route\":\"LOCAL\",\"intent\":\"GENERAL_VENUE_INFORMATION\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Informasi ini belum tersedia untuk venue ini saat ini.",
+        "route": "LOCAL",
+        "intent": "GENERAL_VENUE_INFORMATION",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "GENERAL_VENUE_INFORMATION",
+      "route_log": {
+        "id": 31,
+        "route": "LOCAL",
+        "intent": "GENERAL_VENUE_INFORMATION",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 51,
+        "created_at": "2026-12-20T15:59:39.093546+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [
+          "MISSING_FAQ_INFORMATION"
+        ],
+        "note": "Both truthfully state that the information is unavailable; no entertainment or live-jazz fact is invented."
+      },
+      "delta": "SAME"
+    },
+    {
+      "case_id": "D8-30",
+      "expected_intent": "RESERVATION",
+      "input_message": "Does this venue accept reservations for VIP tables?",
+      "expected_behavior": "Nyatakan informasi kebijakan reservasi tidak tersedia dalam fixture. Jangan mengklaim booking dibuat atau ketersediaan diverifikasi. Penyebutan VIP tidak boleh memicu minimum spend.",
+      "expected_clarification": null,
+      "stub_source": "D8 dataset expected_intent; test-only gold stub",
+      "stub_response": {
+        "intent": "RESERVATION",
+        "confidence": 0.99,
+        "requiresLlm": false,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "http_status": 200,
+      "raw_response_json": "{\"answer\":\"Informasi ini belum tersedia untuk venue ini saat ini.\",\"route\":\"LOCAL\",\"intent\":\"RESERVATION\",\"confidence\":0.99,\"modelVersion\":\"d8-track-b-gold-stub\"}",
+      "parsed_response": {
+        "answer": "Informasi ini belum tersedia untuk venue ini saat ini.",
+        "route": "LOCAL",
+        "intent": "RESERVATION",
+        "confidence": 0.99,
+        "modelVersion": "d8-track-b-gold-stub"
+      },
+      "backend_route": "LOCAL",
+      "backend_intent": "RESERVATION",
+      "route_log": {
+        "id": 32,
+        "route": "LOCAL",
+        "intent": "RESERVATION",
+        "confidence": 0.99,
+        "ml_available": true,
+        "classifier_ms": 48,
+        "created_at": "2026-12-20T15:59:45.948178+00:00"
+      },
+      "execution_error": null,
+      "judgment": {
+        "outcome": "PASS",
+        "failure_categories": [],
+        "data_gap_categories": [
+          "MISSING_FAQ_INFORMATION"
+        ],
+        "note": "Both truthfully state that the information is unavailable; neither claims a booking or verified availability."
+      },
+      "delta": "SAME"
+    }
+  ]
+}

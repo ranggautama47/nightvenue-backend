@@ -3,6 +3,9 @@ package com.nightvenue.api.chat;
 import com.nightvenue.api.businessday.BusinessDateService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -36,6 +39,12 @@ class ChatAnswerServiceTests {
             "\"wed\":[\"18:00\",\"02:00\"],\"thu\":[\"18:00\",\"02:00\"]," +
             "\"fri\":[\"18:00\",\"03:00\"],\"sat\":[\"18:00\",\"03:00\"]," +
             "\"sun\":[\"18:00\",\"02:00\"]}");
+    private static final String UNKNOWN_AREA_RESPONSE = "Area yang Anda maksud belum dapat dipastikan. "
+            + "Area aktif: VIP, VIP Lounge, Main Floor, Bar Side. Silakan pilih salah satu area tersebut.";
+    private static final String VIP_MINIMUM_SPEND_RESPONSE = "Sebagian meja di area VIP tidak memiliki minimum spend. "
+            + "Untuk meja yang menerapkan minimum spend, nilainya berkisar Rp 1.000.000 sampai Rp 3.000.000.";
+    private static final String VENUE_WIDE_MINIMUM_SPEND_RESPONSE = "Minimum spend di Moon Harbor: "
+            + "VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.";
 
     @BeforeEach
     void setUp() {
@@ -90,6 +99,19 @@ class ChatAnswerServiceTests {
         String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.VENUE_AREA);
         assertNotBlank(result);
         assertNoNullLiteral(result);
+    }
+
+    @Test
+    void d8_27VenueAreaQuestionListsActiveAreasWithoutReturningMinimumSpend() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP Lounge", 7_000_000, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.VENUE_AREA,
+                "Apakah VIP Lounge termasuk area aktif?");
+        assertTrue(result.contains("VIP") && result.contains("Main Floor") && result.contains("VIP Lounge"));
+        assertFalse(result.contains("Rp "));
     }
 
     // -------------------------------------------------------------------------
@@ -486,13 +508,23 @@ class ChatAnswerServiceTests {
         assertFalse(result.contains("AI akan"), "Must not promise AI later");
     }
 
-    // -------------------------------------------------------------------------
     // MINIMUM_SPEND — area-specific slice (Phase 12 PR1)
     // -------------------------------------------------------------------------
 
     private ChatAnswerService serviceWithVariant(int variantIndex) {
         BusinessDateService bds = new BusinessDateService(FIXED_CLOCK);
         return new ChatAnswerService(chatRepo, timeRepo, bds, (seed, variants) -> variantIndex);
+    }
+
+    private void stubCompleteMinimumSpendAreas() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP", 3_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP Lounge", 7_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE"),
+            new PublicTableInfo("Bar Side", 0, "AVAILABLE")
+        ));
     }
 
     @Test
@@ -506,6 +538,229 @@ class ChatAnswerServiceTests {
         assertTrue(result.contains("VIP"), "Must name the matched area");
         assertTrue(result.contains("Rp 5.000.000"), "Must render the matched area amount");
         assertFalse(result.contains("Main Floor"), "Must not mention unmatched areas");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "VIP", "Berapa minimum spend VIP?", "VIP-nya", "VIPnya", "VIPnya,", "VIPlah", "VIP's",
+            "VIP-nya ada meja tanpa minimum, atau semua kena?",
+            "For VIP's tables, is the spend minimum fixed or does it vary?",
+            "Kalau pesan VIPnya, which minimum-spend values can apply?",
+            "VIPlah pilihanku; are any tables there exempt from minimum spend?"
+    })
+    void minimumSpendSuffixQueriesResolveToExactVipFacts(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        assertEquals(VIP_MINIMUM_SPEND_RESPONSE, serviceWithVariant(0).answerLocal(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "What's the minimum spend for VIP?",
+            "Minimum spend di VIP berapa?",
+            "minimum spend VIP ya?",
+            "Berapa minimum spend VIP untuk 4 orang?",
+            "Tolong info minimum spend VIP dong",
+            "minimum spend VIP nya berapa?",
+            "Berapakah minimum spend VIP?",
+            "Do you have a minimum spend for VIP? I'm curious",
+            "VIP, apa saja syaratnya?",
+            "Berapa minimum spend VIP, dan apakah ada promo?",
+            "VIP and what time do you open?",
+            "Is VIP, and the bar, open late?",
+            "minimum spend VIP atau tidak ada?",
+            "minimum spend VIP Skybox berapa?",
+            "minimum spend VIP with Skybox berapa?",
+            "minimum spend VIP dengan Skybox berapa?"
+    })
+    void ordinaryResidualTokensDoNotInvalidateExactVipMatch(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        assertEquals(VIP_MINIMUM_SPEND_RESPONSE, serviceWithVariant(0).answerLocal(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query));
+    }
+
+    @Test
+    void slashSeparatedVipAndUnknownNameKeepsExistingVipOnlyBehavior() {
+        stubCompleteMinimumSpendAreas();
+
+        assertEquals(VIP_MINIMUM_SPEND_RESPONSE, serviceWithVariant(0).answerLocal(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "VIP/Skybox"));
+    }
+
+    @Test
+    void genericPriceMinimumSpendQuestionKeepsVenueWideSummary() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "harga minimum spend dong");
+        assertEquals("Minimum spend di Moon Harbor: VIP Rp 5.000.000; Main Floor Rp 0.", result);
+    }
+
+    @Test
+    void unknownAreaSuggestionTrimsAndDeduplicatesCaseInsensitiveNames() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("  vip ", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP", 3_000_000, "AVAILABLE"),
+            new PublicTableInfo("vip", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo(" VIP Lounge ", 7_000_000, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "minimum spend Skybox berapa?");
+        assertEquals(1, result.split("vip,", -1).length - 1);
+        assertTrue(result.contains("Area aktif: vip, VIP Lounge."), result);
+        assertFalse(result.contains("Rp "));
+    }
+
+    @Test
+    void d8_02VipLoungeReturnsItsOwnMinimumSpendOnly() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP Lounge", 7_000_000, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "Could you give me the spend minimum for VIP Lounge?");
+        assertTrue(result.contains("VIP Lounge") && result.contains("Rp 7.000.000"));
+        assertFalse(result.contains("Rp 1.000.000"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "VIP, Skybox", "VIP & Skybox", "VIP vs Skybox", "Skybox dan VIP", "Skybox atau VIP",
+            "VIP and the Skybox", "VIP dan area Skybox", "VIP dan juga Skybox", "VIP serta Skybox",
+            "minimum spend VVIP berapa?", "minimum spend VIPS berapa?", "minimum spend Skybox berapa?",
+            "VIP and Skybox", "VIP dan Skybox", "VIP atau Skybox"
+    })
+    void unresolvedAreasReturnOnlyTheUnknownAreaResponse(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+
+        assertEquals(UNKNOWN_AREA_RESPONSE, result);
+        assertFalse(result.contains("Rp "));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "minimum spend area Skybox berapa?",
+            "minimum spend zona Skybox berapa?",
+            "minimum spend zone Skybox Ghost"
+    })
+    void explicitAreaMarkerMakesUnknownAreaRequestUnambiguous(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+
+        assertEquals(UNKNOWN_AREA_RESPONSE, result);
+        assertFalse(result.contains("Rp "));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "'Bar', 'Bar Side'",
+            "'What minimum spend applies at Bar?', 'Bar Side'",
+            "'minimum spend Bar berapa?', 'Bar Side'",
+            "'floor', 'Main Floor'",
+            "'Is a minimum spend attached to the floor?', 'Main Floor'",
+            "'minimum spend floor berapa?', 'Main Floor'"
+    })
+    void uniquePartialAreaCandidateRequiresConfirmation(String query, String candidate) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+
+        assertEquals("Apakah yang Anda maksud area " + candidate + "?", result);
+        assertFalse(result.contains("Rp "));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "'Minimum spend VIP dan Main Floor berapa?', 'Main Floor, VIP'",
+            "'Bandingkan minimum spend VIP atau Main Floor?', 'Main Floor, VIP'",
+            "'How much is the minimum spend for VIP and Bar Side?', 'Bar Side, VIP'",
+            "'minimum spend VIP and Main Floor?', 'Main Floor, VIP'"
+    })
+    void multipleExactAreaMentionsRequireSelectionWithoutPrices(String query, String areas) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+
+        assertEquals("Saya menemukan beberapa area yang cocok: " + areas + ". Area mana yang Anda maksud?", result);
+        assertFalse(result.contains("Rp "));
+    }
+
+    @Test
+    void exactAndPartialAreaMentionsRequireSelectionWithoutPrices() {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "minimum spend VIP and Bar berapa?");
+
+        assertEquals("Saya menemukan beberapa area yang cocok: Bar Side, VIP. Area mana yang Anda maksud?", result);
+        assertFalse(result.contains("Rp "));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "minimum spend berapa?",
+            "minimum spend malam Sabtu berapa?",
+            "Kalau tanpa pilih area, list all minimum-spend values dong.",
+            "Do any active areas have no minimum spend?",
+            "minimum spend nya berapa?",
+            "minimum spend-nya berapa?",
+            "berapa minimum spend di sini?",
+            "minimum spend buat 4 orang berapa?",
+            "minimum spend yang paling murah?",
+            "harga minimum spend dong"
+    })
+    void genericMinimumSpendQuestionsKeepVenueWideSummary(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        assertEquals(VENUE_WIDE_MINIMUM_SPEND_RESPONSE, service.answerLocal(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query));
+    }
+
+    @Test
+    void exactWeekdayAreaNameIsResolvedBeforeGenericFiltering() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("Saturday", 2_000_000, "AVAILABLE")
+        ));
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "minimum spend Saturday berapa?");
+        assertTrue(result.contains("Saturday") && result.contains("Rp 2.000.000"));
+    }
+
+    @Test
+    void d8_15To18ResolveSpecificAreaFactsOrAskForClarification() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP", 3_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE"),
+            new PublicTableInfo("Bar Side", 0, "AVAILABLE")
+        ));
+        String mainFloor = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "Apakah Main Floor punya minimum spend?");
+        assertTrue(mainFloor.contains("Main Floor") && mainFloor.contains("tidak"));
+        assertFalse(mainFloor.contains("Rp "));
+
+        String vip = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "For VIP, do some tables have no minimum while others require one?");
+        assertTrue(vip.contains("VIP") && vip.toLowerCase(java.util.Locale.ROOT).contains("tidak")
+                && vip.contains("Rp 1.000.000") && vip.contains("Rp 3.000.000"), vip);
+        assertFalse(vip.contains("Main Floor"));
+
+        String barSide = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "Apakah Bar Side ada minimum belanja?");
+        assertTrue(barSide.contains("Bar Side") && barSide.contains("tidak"));
+        assertFalse(barSide.contains("Rp "));
+
+        String skybox = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                "What is the minimum spend for Skybox?");
+        assertTrue(skybox.contains("belum dapat dipastikan") && skybox.contains("VIP"));
+        assertFalse(skybox.contains("Rp "));
     }
 
     @Test
