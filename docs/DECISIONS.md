@@ -33,7 +33,7 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
 | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
 | 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
-| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; PR2-A scope/policy accepted by PM (2026-12-21); implementation not started** |
+| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; PR2-A scope/policy accepted by PM (2026-12-21); implementation in progress** |
 
 ---
 
@@ -1394,9 +1394,8 @@ D8 Track B is accepted by the PM with limitations and does not evaluate Model K 
 |---|---|
 | Documentation/evidence correction | GitHub Copilot |
 | Implementation author | Codex |
-| Independent code reviewer | Claude |
-| QA and regression verification | Qwen |
+| Sole independent code reviewer and QA | Claude |
 | PM approval | GPT |
 | Owner | Rangga |
 
-Claude is assigned to review Codex's implementation independently. Qwen is assigned to verify test evidence. These are assignments; no implementation review or QA execution is claimed as completed.
+Claude is the sole independent reviewer and is assigned QA/regression verification for Codex's implementation. GitHub Copilot supports documentation and evidence. These are assignments; no independent review or QA execution is claimed as completed.
