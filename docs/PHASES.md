@@ -18,7 +18,6 @@ Setiap fase: satu atau lebih PR; penulis ≠ reviewer; test hijau; output test d
 | 5    | Order, item, Stock-at-Order, VOID          |  1   | Kritis     | PARTIAL                                     |
 | 6    | Pembayaran dan webhook                     |  1   | Kritis     | IN PROGRESS - M6 pending closure            |
 | 7    | Bottle keeping                             |  1   | Kritis     | IN PROGRESS — pending owner full regression |
-
 | 8 | Cashier shift | 1 | Kritis | IN PROGRESS — implementation and targeted tests completed; full regression and PR approval pending |
 | 9 | ML forecasting | 2 | Kritis (evaluasi) | IN PROGRESS — implementation merged to main; remote CI and final PM acceptance unverified |
 | 10 | Hybrid chat | 2 | Kritis (privasi key) | CLOSED WITH ACCEPTED DEVIATIONS |
