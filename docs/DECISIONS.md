@@ -1399,3 +1399,13 @@ D8 Track B is accepted by the PM with limitations and does not evaluate Model K 
 | Owner | Rangga |
 
 Claude is the sole independent reviewer and is assigned QA/regression verification for Codex's implementation. GitHub Copilot supports documentation and evidence. These are assignments; no independent review or QA execution is claimed as completed.
+
+### ADR-028 PR2-A Addendum: amendment to rule 8 (2026-12-22)
+
+For MINIMUM_SPEND with no matched area, no area marker and 2+ unresolved
+meaningful tokens, the venue-wide summary is returned, prefixed with a
+disclaimer that an unlisted area is not available. One unresolved token
+still returns the unknown-area response without prices.
+
+PM: approved. Owner: approved (2026-12-22).
+Known limitation: the generic-token list is incomplete.
