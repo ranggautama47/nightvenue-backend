@@ -1189,10 +1189,10 @@ A separate 30–50 customer-question set must be created and frozen before PR1. 
 | ID | Decision | Status |
 |----|----------|--------|
 | D1 | Inactive-category retrieval fix: include in PR1 or separate approved bug-fix PR | DEFERRED — OUTSIDE PR #24 |
-| D2 | Optional `lastIntent` contract and contract-test redesign | PENDING PM (PR2-B2) |
-| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | PENDING PM (PR2-B2) |
-| D4 | Explicit continuation evidence and token threshold N; no numeric N without baseline evidence | PENDING PM (PR2-B2) |
-| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | PENDING PM (PR2-B2) |
+| D2 | Optional `lastIntent` contract and contract-test redesign | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
+| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
+| D4 | Explicit one-turn continuation evidence | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
+| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
 | D6 | Phase numbering and deferred-feature heading | PENDING PM |
 | D7 | Deviasi PR1 | DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. |
 | D8 | Baseline question-set ownership and evaluation | EXECUTED; PM ACCEPTED WITH LIMITATIONS; frozen/gold-intent backend comparison, not Model K accuracy; D8-24 unresolved; corrected-report re-review pending |
@@ -1364,12 +1364,12 @@ Owner and PM approved an extension of the Phase 11 DoD 4 deferral for **PR2-B1 o
 
 #### PR2-B1 delivery and evidence status (2026-12-22)
 
-- **REPOSITORY-VERIFIED:** branch `feature/phase12-pr2b-chat-ux`, base `9a3fe013ee5e3b1896238073593b04852de777c9`, three commits above base; feature commit `ae3e120f2e19442d26ef35d2360f659d3e363c8e` is pushed to the matching remote branch. GitHub exact-head query found no PR; PR2-B1 is not merged.
+- **REPOSITORY-VERIFIED:** branch `feature/phase12-pr2b-chat-ux`, base `9a3fe013ee5e3b1896238073593b04852de777c9`, three commits above base; feature commit `ae3e120f2e19442d26ef35d2360f659d3e363c8e` is pushed to the matching remote branch. PR2-B1 was later merged into `main` (PR #30, merge `cfde96cc52d5f14af55fcf29c81edfb8316a34b3`).
 - **OWNER-CONFIRMED; existing Surefire reports inspected:** focused Maven command `./mvnw -Dtest=ChatAnswerServiceTests,ChatServiceTests,ChatOpenApiContractTests,ChatLlmServiceTests,ChatTelemetryServiceTests test` — 181 tests, 0 failures, 0 errors, 0 skipped; `BUILD SUCCESS`.
 - **OWNER-CONFIRMED; existing Surefire reports inspected:** full `./mvnw test` run on 2026-12-22 — 1,188 tests, 0 failures, 0 errors, 7 skipped; `BUILD SUCCESS`. Six `LlmProviderSmokeTest` methods (`geminiThreeFiveSmoke`, `groqPrimarySmoke`, `geminiHydrogenSmoke`, `geminiThreeEightSmoke`, `groqOneTwentySmoke`, `qwenSmoke`) were skipped because system property `llm.smoke` was absent. `XenditSmokeTest.singleCreateAgainstProviderSandbox` was skipped because `xendit.smoke` was absent.
 - Owner reported a Surefire fork-JVM shutdown warning after successful completion; its cause is **UNVERIFIED**. The warning is not recorded as a test failure.
 - **OWNER-CONFIRMED review report:** Claude reported `PASS WITH NON-BLOCKING FINDINGS`; review independence is limited because Claude participated in planning. The reported non-blocking finding includes missing explicit punctuation/Unicode edge-case tests. Do not describe this as a fully independent review.
-- **PENDING:** real `/api/v1/chat` endpoint verification using the actual Model K classifier and seeded venue areas; GitHub Actions PR CI after a PR is opened.
+- **PENDING:** real `/api/v1/chat` endpoint verification using the actual Model K classifier and seeded venue areas. GitHub Actions PR CI on head `0657cf7`: `build-test`, `docker`, `secret-scan`, `lint-test` succeeded.
 - **UNVERIFIED:** frontend consumption/rendering of `quickReplies`. Do not claim frontend compatibility.
 - **OWNER-CONFIRMED:** implementation author is Antigravity. Git commit author metadata is not evidence of which agent implemented the change.
 
@@ -1440,6 +1440,6 @@ The PR2-B1 extension and evidence record are maintained under ADR-029 above. The
 
 ### Phase 12 PR2 split status (2026-12-22)
 
-- **PR2-B1:** minimum-spend area clarification `quickReplies` only; implementation authorized under the ADR-029 extension and currently implemented/pushed. PR not opened/not merged; endpoint-level Model K verification and PR CI pending.
-- **PR2-B2:** `lastIntent`, `effectiveIntent`, bounded one-turn continuation, and associated D2–D5 decisions. Read-only design/Plan Mode is permitted; D2–D5 remain `PENDING PM`; implementation is not authorized pending separate evaluation and written PM/Owner GO.
+- **PR2-B1:** minimum-spend area clarification `quickReplies` only; implementation authorized under the ADR-029 extension and merged (PR #30, merge `cfde96cc52d5f14af55fcf29c81edfb8316a34b3`); PR CI succeeded; endpoint-level Model K verification pending.
+- **PR2-B2:** `lastIntent`, `effectiveIntent`, bounded one-turn continuation, and associated D2–D5 decisions. `DEFERRED` by PM on 2026-12-22 (option D4-c: keep B1 `quickReplies`). D2–D5 are `DEFERRED` without a decision; ADR-028 stays `PROPOSED`; reopening requires evidence that B1 is insufficient, plus separate written PM/Owner GO.
 - **PR3:** `NOT AUTHORIZED`.
