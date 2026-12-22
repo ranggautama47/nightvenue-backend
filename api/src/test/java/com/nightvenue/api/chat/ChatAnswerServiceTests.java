@@ -1017,6 +1017,140 @@ class ChatAnswerServiceTests {
     }
 
     // -------------------------------------------------------------------------
+    // MINIMUM_SPEND quickReplies (Phase 12 PR2-B1)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void quickRepliesPartialAreaEmitsSingleChipAndQueriesTablesOnce() {
+        stubCompleteMinimumSpendAreas();
+
+        ChatAnswerService.AnswerResult result = service.answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend Bar berapa?");
+
+        assertEquals("Apakah yang Anda maksud area Bar Side?", result.answer());
+        assertEquals(List.of(new QuickReply("Bar Side", "Berapa minimum spend area Bar Side?")),
+                result.quickReplies());
+        verify(chatRepo, times(1)).findActivePublicTables(VENUE_ID);
+    }
+
+    @Test
+    void quickRepliesAmbiguousAreaEmitsChipsForEachCandidate() {
+        stubCompleteMinimumSpendAreas();
+
+        ChatAnswerService.AnswerResult result = service.answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend VIP atau Main Floor berapa?");
+
+        assertEquals("Saya menemukan beberapa area yang cocok: Main Floor, VIP. Area mana yang Anda maksud?",
+                result.answer());
+        assertEquals(List.of(
+                new QuickReply("Main Floor", "Berapa minimum spend area Main Floor?"),
+                new QuickReply("VIP", "Berapa minimum spend area VIP?")),
+                result.quickReplies());
+        verify(chatRepo, times(1)).findActivePublicTables(VENUE_ID);
+    }
+
+    @Test
+    void quickRepliesUnknownAreaWithUpToThreeAreasEmitsChipsAndPreservesOutOfService() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("  vip ", 1_000_000, "AVAILABLE"),
+            new PublicTableInfo("VIP", 3_000_000, "OCCUPIED"),
+            new PublicTableInfo("Sky Deck", 2_000_000, "OUT_OF_SERVICE"),
+            new PublicTableInfo("Garden Room", 0, "AVAILABLE")
+        ));
+
+        ChatAnswerService.AnswerResult result = service.answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend Skybox berapa?");
+
+        assertEquals("Area yang Anda maksud belum dapat dipastikan. Area aktif: vip, Sky Deck, Garden Room. Silakan pilih salah satu area tersebut.",
+                result.answer());
+        assertEquals(List.of(
+                new QuickReply("vip", "Berapa minimum spend area vip?"),
+                new QuickReply("Sky Deck", "Berapa minimum spend area Sky Deck?"),
+                new QuickReply("Garden Room", "Berapa minimum spend area Garden Room?")),
+                result.quickReplies());
+        verify(chatRepo, times(1)).findActivePublicTables(VENUE_ID);
+    }
+
+    @Test
+    void quickRepliesUnknownAreaWithMoreThanThreeAreasReturnsEmpty() {
+        stubCompleteMinimumSpendAreas();
+
+        ChatAnswerService.AnswerResult result = service.answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend rooftop berapa?");
+
+        assertEquals(UNKNOWN_AREA_RESPONSE, result.answer());
+        assertEquals(List.of(), result.quickReplies());
+    }
+
+    @Test
+    void quickRepliesDisclaimerBranchAlwaysReturnsEmpty() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE"),
+            new PublicTableInfo("Main Floor", 0, "AVAILABLE")
+        ));
+
+        ChatAnswerService.AnswerResult result = service.answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend sky box berapa?");
+
+        assertTrue(result.answer().startsWith(UNKNOWN_AREA_DISCLAIMER));
+        assertEquals(List.of(), result.quickReplies());
+    }
+
+    @Test
+    void quickRepliesExactMatchReturnsEmpty() {
+        stubCompleteMinimumSpendAreas();
+
+        ChatAnswerService.AnswerResult result = serviceWithVariant(0).answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend VIP berapa?");
+
+        assertEquals(VIP_MINIMUM_SPEND_RESPONSE, result.answer());
+        assertEquals(List.of(), result.quickReplies());
+    }
+
+    @Test
+    void quickRepliesOtherIntentReturnsEmpty() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE")
+        ));
+
+        ChatAnswerService.AnswerResult result = service.answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.VENUE_AREA, "minimum spend Bar berapa?");
+
+        assertEquals(List.of(), result.quickReplies());
+    }
+
+    @Test
+    void quickRepliesOmitsOverLongAreaNameNeverTruncates() {
+        String longArea = "A".repeat(81);
+        String maxArea = "B".repeat(80);
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo(longArea, 1_000_000, "AVAILABLE"),
+            new PublicTableInfo(maxArea, 2_000_000, "AVAILABLE")
+        ));
+
+        ChatAnswerService.AnswerResult result = service.answerLocalResult(
+                VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend Skybox berapa?");
+
+        assertEquals(List.of(new QuickReply(maxArea, "Berapa minimum spend area " + maxArea + "?")),
+                result.quickReplies());
+    }
+
+    @Test
+    void quickRepliesFallbackMinimumSpendEmitsClarificationChips() {
+        when(chatRepo.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+            new PublicTableInfo("Bar Side", 0, "AVAILABLE"),
+            new PublicTableInfo("VIP", 5_000_000, "AVAILABLE")
+        ));
+
+        ChatAnswerService.AnswerResult result = service.answerFallbackResult(
+                VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND, "minimum spend Bar berapa?");
+
+        assertEquals("Apakah yang Anda maksud area Bar Side?", result.answer());
+        assertEquals(List.of(new QuickReply("Bar Side", "Berapa minimum spend area Bar Side?")),
+                result.quickReplies());
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 

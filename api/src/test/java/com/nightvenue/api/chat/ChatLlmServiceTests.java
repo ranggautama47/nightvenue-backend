@@ -175,7 +175,8 @@ class ChatLlmServiceTests {
         when(classifierClient.classify("jam buka"))
                 .thenReturn(new ChatClassifierOutcome(
                         new ChatClassification(ChatIntent.OPENING_HOURS, new BigDecimal("0.90"), "v1"), 5));
-        when(answerService.answerLocal(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka")).thenReturn("18:00-02:00");
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("18:00-02:00"));
         assertEquals("LOCAL", service.handle(VENUE_ID, "jam buka", GEMINI_CREDS).route());
 
         when(classifierClient.classify("siapa presiden"))
@@ -187,8 +188,8 @@ class ChatLlmServiceTests {
                 .thenReturn(new ChatClassifierOutcome(null, 5));
         when(fallbackMatcher.match("jam buka fallback"))
                 .thenReturn(Optional.of(ChatFallbackCategory.OPENING_HOURS));
-        when(answerService.answerFallback(VENUE_ID, VENUE, ChatFallbackCategory.OPENING_HOURS, "jam buka fallback"))
-                .thenReturn("Fallback");
+        when(answerService.answerFallbackResult(VENUE_ID, VENUE, ChatFallbackCategory.OPENING_HOURS, "jam buka fallback"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Fallback"));
         assertEquals("FALLBACK", service.handle(VENUE_ID, "jam buka fallback", GEMINI_CREDS).route());
 
         when(classifierClient.classify("rekomendasi"))

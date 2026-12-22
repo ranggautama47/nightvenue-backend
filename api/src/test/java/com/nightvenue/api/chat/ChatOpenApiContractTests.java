@@ -108,6 +108,55 @@ class ChatOpenApiContractTests {
     }
 
     @Test
+    void responseSchemaMatchesRecordComponents() throws Exception {
+        Map<String, Object> spec = loadSpec();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> components = (Map<String, Object>) spec.get("components");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> schemas = (Map<String, Object>) components.get("schemas");
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> chatResponseSchema = (Map<String, Object>) schemas.get("ChatResponse");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> responseProperties = (Map<String, Object>) chatResponseSchema.get("properties");
+        Set<String> responseComponentNames = Arrays.stream(ChatResponse.class.getRecordComponents())
+                .map(RecordComponent::getName)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        assertEquals(responseComponentNames, new LinkedHashSet<>(responseProperties.keySet()),
+                "ChatResponse property names must match record component names");
+        @SuppressWarnings("unchecked")
+        List<String> responseRequired = (List<String>) chatResponseSchema.get("required");
+        assertTrue(responseRequired.contains("quickReplies"),
+                "ChatResponse must require quickReplies");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> quickRepliesProperty = (Map<String, Object>) responseProperties.get("quickReplies");
+        assertEquals("array", quickRepliesProperty.get("type"));
+        assertEquals(3, quickRepliesProperty.get("maxItems"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> quickRepliesItems = (Map<String, Object>) quickRepliesProperty.get("items");
+        assertEquals("#/components/schemas/QuickReply", quickRepliesItems.get("$ref"));
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> quickReplySchema = (Map<String, Object>) schemas.get("QuickReply");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> quickReplyProperties = (Map<String, Object>) quickReplySchema.get("properties");
+        Set<String> quickReplyComponentNames = Arrays.stream(QuickReply.class.getRecordComponents())
+                .map(RecordComponent::getName)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        assertEquals(quickReplyComponentNames, new LinkedHashSet<>(quickReplyProperties.keySet()),
+                "QuickReply property names must match record component names");
+        assertEquals(quickReplyComponentNames,
+                new LinkedHashSet<>((List<String>) quickReplySchema.get("required")),
+                "QuickReply required names must match record component names");
+        @SuppressWarnings("unchecked")
+        Map<String, Object> labelProperty = (Map<String, Object>) quickReplyProperties.get("label");
+        assertEquals(80, labelProperty.get("maxLength"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> messageProperty = (Map<String, Object>) quickReplyProperties.get("message");
+        assertEquals(500, messageProperty.get("maxLength"));
+    }
+
+    @Test
     void requiredFieldsRejectedByEndpoint() throws Exception {
         Map<String, Object> spec = loadSpec();
         @SuppressWarnings("unchecked")

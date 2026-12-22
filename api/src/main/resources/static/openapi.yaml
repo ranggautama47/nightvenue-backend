@@ -1116,9 +1116,19 @@ components:
         message:
           type: string
           description: 1 to 500 Unicode code points after trimming
+    QuickReply:
+      type: object
+      required: [label, message]
+      properties:
+        label:
+          type: string
+          maxLength: 80
+        message:
+          type: string
+          maxLength: 500
     ChatResponse:
       type: object
-      required: [answer, route]
+      required: [answer, route, quickReplies]
       properties:
         answer: { type: string }
         route:
@@ -1128,6 +1138,10 @@ components:
         intent: { type: [string, "null"] }
         confidence: { type: [number, "null"] }
         modelVersion: { type: [string, "null"] }
+        quickReplies:
+          type: array
+          maxItems: 3
+          items: { $ref: "#/components/schemas/QuickReply" }
   responses:
     BadRequest:
       description: Invalid JSON, missing field, or password over 72 UTF-8 bytes
