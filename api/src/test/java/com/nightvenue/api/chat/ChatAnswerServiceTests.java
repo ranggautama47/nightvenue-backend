@@ -45,6 +45,8 @@ class ChatAnswerServiceTests {
             + "Untuk meja yang menerapkan minimum spend, nilainya berkisar Rp 1.000.000 sampai Rp 3.000.000.";
     private static final String VENUE_WIDE_MINIMUM_SPEND_RESPONSE = "Minimum spend di Moon Harbor: "
             + "VIP Rp 0 - Rp 3.000.000; VIP Lounge Rp 7.000.000; Main Floor Rp 0; Bar Side Rp 0.";
+    private static final String UNKNOWN_AREA_DISCLAIMER =
+            "Jika area yang Anda maksud tidak ada di daftar berikut, area tersebut belum tersedia. ";
 
     @BeforeEach
     void setUp() {
@@ -720,6 +722,76 @@ class ChatAnswerServiceTests {
 
         assertEquals(VENUE_WIDE_MINIMUM_SPEND_RESPONSE, service.answerLocal(
                 VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "minimum spend berapa kak?",
+            "berapa min spend gan?",
+            "halo kak, minimum spend berapa?",
+            "saya mau tanya minimum spend",
+            "min spend nya brp?",
+            "ada minimum spend gak?"
+    })
+    void conversationalWordingKeepsPlainVenueWideSummary(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+        assertEquals(VENUE_WIDE_MINIMUM_SPEND_RESPONSE, result);
+        assertFalse(result.contains("Jika area yang Anda maksud"), "Plain summary must not carry the disclaimer");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "minimum spend VIP, kak?",
+            "halo, minimum spend VIP berapa?"
+    })
+    void conversationalWordingStillReturnsExactVipFacts(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = serviceWithVariant(0).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+        assertEquals(VIP_MINIMUM_SPEND_RESPONSE, result);
+        assertFalse(result.contains("Main Floor"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "minimum spend sky box berapa?",
+            "minimum spend private room berapa?"
+    })
+    void multiTokenUnresolvedAreaGetsDisclaimerAndVenueWideSummary(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+        assertEquals(UNKNOWN_AREA_DISCLAIMER + VENUE_WIDE_MINIMUM_SPEND_RESPONSE, result);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "minimum spend rooftop berapa?",
+            "berapa minimum spend rooftop kak?"
+    })
+    void singleTokenUnknownAreaStillReturnsUnknownAreaResponse(String query) {
+        stubCompleteMinimumSpendAreas();
+
+        String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, query);
+        assertEquals(UNKNOWN_AREA_RESPONSE, result);
+        assertFalse(result.contains("Rp "));
+    }
+
+    @Test
+    void newlyAddedGenericTokensNeverTriggerUnknownAreaOrDisclaimer() {
+        stubCompleteMinimumSpendAreas();
+        List<String> newTokens = List.of(
+                "kak", "kakak", "ka", "gan", "bang", "mas", "mbak", "bro", "sis", "om", "pak", "bu",
+                "deh", "kok", "halo", "hai", "hi", "gak", "ga", "nggak", "berapaan", "brp", "kalo",
+                "tau", "tahu", "disini", "sekarang", "saya", "aku", "tanya", "kira", "makasih", "here",
+                "paling", "murah");
+        for (String token : newTokens) {
+            String result = service.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND,
+                    "minimum spend " + token);
+            assertEquals(VENUE_WIDE_MINIMUM_SPEND_RESPONSE, result, "Token must be generic: " + token);
+        }
     }
 
     @Test

@@ -34,6 +34,8 @@ public class ChatAnswerService {
             (seed, variants) -> Math.floorMod(seed.hashCode(), variants);
 
     private static final String NO_DATA = "Informasi ini belum tersedia untuk venue ini saat ini.";
+    private static final String UNKNOWN_AREA_DISCLAIMER =
+            "Jika area yang Anda maksud tidak ada di daftar berikut, area tersebut belum tersedia. ";
     private static final int MAX_ITEMS_PER_CATEGORY = 5;
     private static final int MAX_ITEMS_TOTAL = 30;
     /**
@@ -58,7 +60,11 @@ public class ChatAnswerService {
             "where", "which", "while", "who", "why", "with", "without", "would", "yang", "next", "nilai",
             "nilainya", "tarif", "pilih", "pilihanku", "pesan", "dinihari", "dan", "vary", "give", "you",
             "di", "ya", "sih", "nih", "tolong", "orang", "harga", "info", "nya", "sini", "buat",
-            "zona", "zone", "vs", "versus", "plus", "serta", "s", "t", "d", "m", "ll", "re", "ve"
+            "zona", "zone", "vs", "versus", "plus", "serta", "s", "t", "d", "m", "ll", "re", "ve",
+            "kak", "kakak", "ka", "gan", "bang", "mas", "mbak", "bro", "sis", "om", "pak", "bu",
+            "deh", "kok", "halo", "hai", "hi", "gak", "ga", "nggak", "berapaan", "brp", "kalo",
+            "tau", "tahu", "disini", "sekarang", "saya", "aku", "tanya", "kira", "makasih", "here",
+            "paling", "murah"
     );
 
     private final ChatRepository chatRepository;
@@ -192,6 +198,9 @@ public class ChatAnswerService {
                 List<String> unresolved = meaningfulAreaTokens(noMatch.unresolvedTokens());
                 if (!markerFollowers.isEmpty() || unresolved.size() == 1) {
                     return unknownArea(tables);
+                }
+                if (unresolved.size() >= 2) {
+                    return UNKNOWN_AREA_DISCLAIMER + buildVenueWideMinimumSpend(tables, venue);
                 }
             }
         }
