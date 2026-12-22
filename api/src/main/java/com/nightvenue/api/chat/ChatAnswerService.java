@@ -38,6 +38,19 @@ public class ChatAnswerService {
             "Jika area yang Anda maksud tidak ada di daftar berikut, area tersebut belum tersedia. ";
     private static final int MAX_ITEMS_PER_CATEGORY = 5;
     private static final int MAX_ITEMS_TOTAL = 30;
+    private static final int MAX_QUICK_REPLIES = 3;
+    private static final int MAX_QUICK_REPLY_LABEL_CODE_POINTS = 80;
+    private static final int MAX_QUICK_REPLY_MESSAGE_CODE_POINTS = 500;
+
+    record AnswerResult(String answer, List<QuickReply> quickReplies) {
+        AnswerResult {
+            quickReplies = quickReplies == null ? List.of() : List.copyOf(quickReplies);
+        }
+
+        static AnswerResult plain(String answer) {
+            return new AnswerResult(answer, List.of());
+        }
+    }
     /**
      * Deterministic Indonesian/English question, domain, connector, preposition, weekday,
      * and time vocabulary. Exact and partial area mentions are removed before this filter.
@@ -98,19 +111,23 @@ public class ChatAnswerService {
     }
 
     public String answerLocal(long venueId, PublicVenueProfile venue, ChatIntent intent, String message) {
+        return answerLocalResult(venueId, venue, intent, message).answer();
+    }
+
+    AnswerResult answerLocalResult(long venueId, PublicVenueProfile venue, ChatIntent intent, String message) {
         if (intent == null || !intent.isLocal()) {
             throw new IllegalArgumentException("Intent is not local: " + intent);
         }
         return switch (intent) {
-            case OPENING_HOURS       -> buildOpeningHours(venue);
-            case VENUE_AREA          -> buildVenueArea(venueId, venue);
+            case OPENING_HOURS       -> AnswerResult.plain(buildOpeningHours(venue));
+            case VENUE_AREA          -> AnswerResult.plain(buildVenueArea(venueId, venue));
             case MINIMUM_SPEND       -> buildMinimumSpend(venueId, venue, message);
-            case MENU_INFORMATION    -> buildMenu(venueId, venue);
-            case PROMOTION           -> buildPromotion(venueId, venue);
-            case TABLE_AVAILABILITY  -> buildTableAvailability(venueId, venue);
-            case RESERVATION         -> buildFaq(venueId, venue, intent);
-            case BOTTLE_KEEPING      -> buildFaq(venueId, venue, intent);
-            case GENERAL_VENUE_INFORMATION -> buildGeneralVenueInfo(venueId, venue, intent);
+            case MENU_INFORMATION    -> AnswerResult.plain(buildMenu(venueId, venue));
+            case PROMOTION           -> AnswerResult.plain(buildPromotion(venueId, venue));
+            case TABLE_AVAILABILITY  -> AnswerResult.plain(buildTableAvailability(venueId, venue));
+            case RESERVATION         -> AnswerResult.plain(buildFaq(venueId, venue, intent));
+            case BOTTLE_KEEPING      -> AnswerResult.plain(buildFaq(venueId, venue, intent));
+            case GENERAL_VENUE_INFORMATION -> AnswerResult.plain(buildGeneralVenueInfo(venueId, venue, intent));
             default -> throw new IllegalArgumentException("Intent is not local: " + intent);
         };
     }
@@ -120,15 +137,19 @@ public class ChatAnswerService {
     }
 
     public String answerFallback(long venueId, PublicVenueProfile venue, ChatFallbackCategory category, String message) {
+        return answerFallbackResult(venueId, venue, category, message).answer();
+    }
+
+    AnswerResult answerFallbackResult(long venueId, PublicVenueProfile venue, ChatFallbackCategory category, String message) {
         if (category == null) {
             throw new IllegalArgumentException("Category must not be null");
         }
         return switch (category) {
-            case OPENING_HOURS        -> buildOpeningHours(venue);
-            case VENUE_ADDRESS        -> buildVenueAddress(venue);
+            case OPENING_HOURS        -> AnswerResult.plain(buildOpeningHours(venue));
+            case VENUE_ADDRESS        -> AnswerResult.plain(buildVenueAddress(venue));
             case MINIMUM_SPEND        -> buildMinimumSpend(venueId, venue, message);
-            case VENUE_AREA           -> buildVenueArea(venueId, venue);
-            case BOTTLE_KEEPING_POLICY -> buildFaq(venueId, venue, ChatIntent.BOTTLE_KEEPING);
+            case VENUE_AREA           -> AnswerResult.plain(buildVenueArea(venueId, venue));
+            case BOTTLE_KEEPING_POLICY -> AnswerResult.plain(buildFaq(venueId, venue, ChatIntent.BOTTLE_KEEPING));
         };
     }
 
@@ -172,9 +193,9 @@ public class ChatAnswerService {
         return "Area yang tersedia di " + venueName(venue) + ": " + String.join(", ", areas) + ".";
     }
 
-    private String buildMinimumSpend(long venueId, PublicVenueProfile venue, String message) {
+    private AnswerResult buildMinimumSpend(long venueId, PublicVenueProfile venue, String message) {
         List<PublicTableInfo> tables = chatRepository.findActivePublicTables(venueId);
-        if (tables.isEmpty()) return NO_DATA;
+        if (tables.isEmpty()) return AnswerResult.plain(NO_DATA);
 
         if (message != null && !message.isBlank()) {
             ChatAreaMatcher.Match match = ChatAreaMatcher.match(message, tables);
@@ -185,13 +206,15 @@ public class ChatAnswerService {
                 return unknownArea(tables);
             }
             if (match instanceof ChatAreaMatcher.Matched matched) {
-                return renderAreaMinimumSpend(venueId, message, matched.area());
+                return AnswerResult.plain(renderAreaMinimumSpend(venueId, message, matched.area()));
             }
             if (match instanceof ChatAreaMatcher.Ambiguous ambiguous) {
-                return clarification(ambiguous.displayNames());
+                return new AnswerResult(clarification(ambiguous.displayNames()),
+                        buildAreaQuickReplies(ambiguous.displayNames()));
             }
             if (match instanceof ChatAreaMatcher.Partial partial) {
-                return "Apakah yang Anda maksud area " + partial.displayNames().get(0) + "?";
+                return new AnswerResult("Apakah yang Anda maksud area " + partial.displayNames().get(0) + "?",
+                        buildAreaQuickReplies(partial.displayNames()));
             }
             if (match instanceof ChatAreaMatcher.NoMatch noMatch) {
                 List<String> markerFollowers = meaningfulAreaTokens(noMatch.areaMarkerFollowers());
@@ -200,11 +223,11 @@ public class ChatAnswerService {
                     return unknownArea(tables);
                 }
                 if (unresolved.size() >= 2) {
-                    return UNKNOWN_AREA_DISCLAIMER + buildVenueWideMinimumSpend(tables, venue);
+                    return AnswerResult.plain(UNKNOWN_AREA_DISCLAIMER + buildVenueWideMinimumSpend(tables, venue));
                 }
             }
         }
-        return buildVenueWideMinimumSpend(tables, venue);
+        return AnswerResult.plain(buildVenueWideMinimumSpend(tables, venue));
     }
 
     private List<String> meaningfulAreaTokens(List<String> tokens) {
@@ -294,7 +317,7 @@ public class ChatAnswerService {
                 + ". Area mana yang Anda maksud?";
     }
 
-    private String unknownArea(List<PublicTableInfo> tables) {
+    private AnswerResult unknownArea(List<PublicTableInfo> tables) {
         Map<String, String> byNormalizedName = new LinkedHashMap<>();
         for (PublicTableInfo table : tables) {
             if (table.area() != null && !table.area().isBlank()) {
@@ -303,8 +326,31 @@ public class ChatAnswerService {
             }
         }
         List<String> areas = new ArrayList<>(byNormalizedName.values());
-        return "Area yang Anda maksud belum dapat dipastikan. Area aktif: "
+        String answer = "Area yang Anda maksud belum dapat dipastikan. Area aktif: "
                 + String.join(", ", areas) + ". Silakan pilih salah satu area tersebut.";
+        return new AnswerResult(answer, buildAreaQuickReplies(areas));
+    }
+
+    private static List<QuickReply> buildAreaQuickReplies(List<String> candidateNames) {
+        if (candidateNames.isEmpty() || candidateNames.size() > MAX_QUICK_REPLIES) {
+            return List.of();
+        }
+        List<QuickReply> replies = new ArrayList<>(candidateNames.size());
+        for (String name : candidateNames) {
+            if (name == null || name.isBlank()) {
+                continue;
+            }
+            String label = name.strip();
+            String message = "Berapa minimum spend area " + label + "?";
+            if (label.codePointCount(0, label.length()) > MAX_QUICK_REPLY_LABEL_CODE_POINTS) {
+                continue;
+            }
+            if (message.codePointCount(0, message.length()) > MAX_QUICK_REPLY_MESSAGE_CODE_POINTS) {
+                continue;
+            }
+            replies.add(new QuickReply(label, message));
+        }
+        return List.copyOf(replies);
     }
 
     private String buildMenu(long venueId, PublicVenueProfile venue) {

@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -63,8 +64,8 @@ class ChatServiceTests {
         when(classifierClient.classify("jam buka"))
                 .thenReturn(new ChatClassifierOutcome(
                         new ChatClassification(ChatIntent.OPENING_HOURS, THETA, "v1"), 12));
-        when(answerService.answerLocal(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka"))
-                .thenReturn("Jam operasional: Senin 18:00-02:00");
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Jam operasional: Senin 18:00-02:00"));
 
         ChatResponse response = service.handle(VENUE_ID, "jam buka");
 
@@ -72,7 +73,7 @@ class ChatServiceTests {
         assertEquals("OPENING_HOURS", response.intent());
         assertEquals(0, THETA.compareTo(response.confidence()));
         assertEquals("v1", response.modelVersion());
-        verify(answerService).answerLocal(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka");
+        verify(answerService).answerLocalResult(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka");
 
         ArgumentCaptor<ChatRouteLogEntry> captor = ArgumentCaptor.forClass(ChatRouteLogEntry.class);
         verify(chatRepository, times(1)).insertChatRouteLog(captor.capture());
@@ -101,7 +102,7 @@ class ChatServiceTests {
         ChatResponse response = service.handle(VENUE_ID, "jam buka");
 
         assertEquals("ADVANCED_AI_REQUIRED", response.route());
-        verify(answerService, never()).answerLocal(anyLong(), any(), any(), anyString());
+        verify(answerService, never()).answerLocalResult(anyLong(), any(), any(), anyString());
         verify(answerService).advancedAiRequiredAnswer();
         verify(chatRepository, times(1)).insertChatRouteLog(any());
     }
@@ -115,7 +116,7 @@ class ChatServiceTests {
         ChatResponse response = service.handle(VENUE_ID, "rekomendasi");
 
         assertEquals("ADVANCED_AI_REQUIRED", response.route());
-        verify(answerService, never()).answerLocal(anyLong(), any(), any(), anyString());
+        verify(answerService, never()).answerLocalResult(anyLong(), any(), any(), anyString());
         verify(answerService).advancedAiRequiredAnswer();
     }
 
@@ -128,7 +129,7 @@ class ChatServiceTests {
         ChatResponse response = service.handle(VENUE_ID, "siapa presiden");
 
         assertEquals("REFUSED", response.route());
-        verify(answerService, never()).answerLocal(anyLong(), any(), any(), anyString());
+        verify(answerService, never()).answerLocalResult(anyLong(), any(), any(), anyString());
         verify(answerService).refusalAnswer();
     }
 
@@ -142,7 +143,7 @@ class ChatServiceTests {
         ChatResponse response = service.handle(VENUE_ID, "apa kabar");
 
         assertEquals("ADVANCED_AI_REQUIRED", response.route());
-        verify(answerService, never()).answerLocal(anyLong(), any(), any(), anyString());
+        verify(answerService, never()).answerLocalResult(anyLong(), any(), any(), anyString());
         verify(answerService).advancedAiRequiredAnswer();
     }
 
@@ -152,8 +153,8 @@ class ChatServiceTests {
                 .thenReturn(new ChatClassifierOutcome(null, 2001));
         when(fallbackMatcher.match("jam buka"))
                 .thenReturn(Optional.of(ChatFallbackCategory.OPENING_HOURS));
-        when(answerService.answerFallback(VENUE_ID, VENUE, ChatFallbackCategory.OPENING_HOURS, "jam buka"))
-                .thenReturn("Jam operasional fallback");
+        when(answerService.answerFallbackResult(VENUE_ID, VENUE, ChatFallbackCategory.OPENING_HOURS, "jam buka"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Jam operasional fallback"));
 
         ChatResponse response = service.handle(VENUE_ID, "jam buka");
 
@@ -161,7 +162,7 @@ class ChatServiceTests {
         assertNull(response.intent());
         assertNull(response.confidence());
         assertNull(response.modelVersion());
-        verify(answerService).answerFallback(VENUE_ID, VENUE, ChatFallbackCategory.OPENING_HOURS, "jam buka");
+        verify(answerService).answerFallbackResult(VENUE_ID, VENUE, ChatFallbackCategory.OPENING_HOURS, "jam buka");
 
         ArgumentCaptor<ChatRouteLogEntry> captor = ArgumentCaptor.forClass(ChatRouteLogEntry.class);
         verify(chatRepository, times(1)).insertChatRouteLog(captor.capture());
@@ -210,8 +211,8 @@ class ChatServiceTests {
         when(classifierClient.classify("jam buka"))
                 .thenReturn(new ChatClassifierOutcome(
                         new ChatClassification(ChatIntent.OPENING_HOURS, THETA, "v1"), 5));
-        when(answerService.answerLocal(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka"))
-                .thenReturn("Jam operasional");
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.OPENING_HOURS, "jam buka"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Jam operasional"));
         doThrow(new DataAccessResourceFailureException("db down"))
                 .when(chatRepository).insertChatRouteLog(any());
 
@@ -231,14 +232,15 @@ class ChatServiceTests {
         when(classifierClient.classify("Minimum spend VIP berapa?"))
                 .thenReturn(new ChatClassifierOutcome(
                         new ChatClassification(ChatIntent.MINIMUM_SPEND, THETA, "v1"), 7));
-        when(answerService.answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "Minimum spend VIP berapa?"))
-                .thenReturn("Minimum spend area VIP Rp 5.000.000.");
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "Minimum spend VIP berapa?"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Minimum spend area VIP Rp 5.000.000."));
 
         ChatResponse response = service.handle(VENUE_ID, "Minimum spend VIP berapa?");
 
         assertEquals("LOCAL", response.route());
         assertEquals("Minimum spend area VIP Rp 5.000.000.", response.answer());
-        verify(answerService).answerLocal(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "Minimum spend VIP berapa?");
+        assertEquals(List.of(), response.quickReplies());
+        verify(answerService).answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "Minimum spend VIP berapa?");
     }
 
     @Test
@@ -247,14 +249,50 @@ class ChatServiceTests {
                 .thenReturn(new ChatClassifierOutcome(null, 2001));
         when(fallbackMatcher.match("minimum spend vip berapa?"))
                 .thenReturn(Optional.of(ChatFallbackCategory.MINIMUM_SPEND));
-        when(answerService.answerFallback(VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND,
-                "minimum spend vip berapa?")).thenReturn("Minimum spend area VIP Rp 5.000.000.");
+        when(answerService.answerFallbackResult(VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND,
+                "minimum spend vip berapa?"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Minimum spend area VIP Rp 5.000.000."));
 
         ChatResponse response = service.handle(VENUE_ID, "minimum spend vip berapa?");
 
         assertEquals("FALLBACK", response.route());
         assertEquals("Minimum spend area VIP Rp 5.000.000.", response.answer());
-        verify(answerService).answerFallback(VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND,
+        assertEquals(List.of(), response.quickReplies());
+        verify(answerService).answerFallbackResult(VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND,
                 "minimum spend vip berapa?");
+    }
+
+    @Test
+    void localAndFallbackRoutesForwardQuickRepliesFromAnswerService() {
+        List<QuickReply> chips = List.of(
+                new QuickReply("Bar Side", "Berapa minimum spend area Bar Side?")
+        );
+        when(classifierClient.classify("minimum spend Bar berapa?"))
+                .thenReturn(new ChatClassifierOutcome(
+                        new ChatClassification(ChatIntent.MINIMUM_SPEND, THETA, "v1"), 7));
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "minimum spend Bar berapa?"))
+                .thenReturn(new ChatAnswerService.AnswerResult("Apakah yang Anda maksud area Bar Side?", chips));
+
+        ChatResponse localResponse = service.handle(VENUE_ID, "minimum spend Bar berapa?");
+        assertEquals("LOCAL", localResponse.route());
+        assertEquals(chips, localResponse.quickReplies());
+
+        when(classifierClient.classify("minimum spend Bar fallback?"))
+                .thenReturn(new ChatClassifierOutcome(null, 2001));
+        when(fallbackMatcher.match("minimum spend Bar fallback?"))
+                .thenReturn(Optional.of(ChatFallbackCategory.MINIMUM_SPEND));
+        when(answerService.answerFallbackResult(VENUE_ID, VENUE, ChatFallbackCategory.MINIMUM_SPEND,
+                "minimum spend Bar fallback?"))
+                .thenReturn(new ChatAnswerService.AnswerResult("Apakah yang Anda maksud area Bar Side?", chips));
+
+        ChatResponse fallbackResponse = service.handle(VENUE_ID, "minimum spend Bar fallback?");
+        assertEquals("FALLBACK", fallbackResponse.route());
+        assertEquals(chips, fallbackResponse.quickReplies());
+    }
+
+    @Test
+    void chatResponseNormalizesNullQuickRepliesToEmptyList() {
+        ChatResponse response = new ChatResponse("ok", "LOCAL", "OPENING_HOURS", THETA, "v1", null);
+        assertEquals(List.of(), response.quickReplies());
     }
 }

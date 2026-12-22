@@ -11,6 +11,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -106,6 +107,7 @@ public class ChatService {
 
         ChatRoute route;
         String answer;
+        List<QuickReply> quickReplies = List.of();
         boolean mlAvailable;
         String intent;
         BigDecimal confidence;
@@ -122,12 +124,17 @@ public class ChatService {
         if (outcome.available()) {
             ChatClassification classification = outcome.classification();
             route = routingPolicy.route(classification);
-            answer = switch (route) {
-                case LOCAL -> answerService.answerLocal(venueId, venue, classification.intent(), strippedMessage);
-                case REFUSED -> answerService.refusalAnswer();
-                case ADVANCED_AI_REQUIRED -> answerService.advancedAiRequiredAnswer();
+            switch (route) {
+                case LOCAL -> {
+                    ChatAnswerService.AnswerResult result =
+                            answerService.answerLocalResult(venueId, venue, classification.intent(), strippedMessage);
+                    answer = result.answer();
+                    quickReplies = result.quickReplies();
+                }
+                case REFUSED -> answer = answerService.refusalAnswer();
+                case ADVANCED_AI_REQUIRED -> answer = answerService.advancedAiRequiredAnswer();
                 default -> throw new IllegalStateException("Unexpected route for classifier outcome");
-            };
+            }
             mlAvailable = true;
             intent = classification.intent().name();
             confidence = classification.confidence();
@@ -184,11 +191,16 @@ public class ChatService {
         } else {
             Optional<ChatFallbackCategory> category = fallbackMatcher.match(strippedMessage);
             route = routingPolicy.routeOnClassifierFailure(category.isPresent());
-            answer = switch (route) {
-                case FALLBACK -> answerService.answerFallback(venueId, venue, category.orElseThrow(), strippedMessage);
-                case ADVANCED_AI_REQUIRED -> answerService.advancedAiRequiredAnswer();
+            switch (route) {
+                case FALLBACK -> {
+                    ChatAnswerService.AnswerResult result =
+                            answerService.answerFallbackResult(venueId, venue, category.orElseThrow(), strippedMessage);
+                    answer = result.answer();
+                    quickReplies = result.quickReplies();
+                }
+                case ADVANCED_AI_REQUIRED -> answer = answerService.advancedAiRequiredAnswer();
                 default -> throw new IllegalStateException("Unexpected route on classifier failure");
-            };
+            }
             mlAvailable = false;
             intent = null;
             confidence = null;
@@ -219,7 +231,7 @@ public class ChatService {
             throw new ChatServiceUnavailable();
         }
 
-        return new ChatResponse(answer, route.name(), intent, confidence, modelVersion);
+        return new ChatResponse(answer, route.name(), intent, confidence, modelVersion, quickReplies);
     }
 
     private static String toStoredLlmProvider(LlmProviderType provider) {

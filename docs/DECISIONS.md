@@ -33,7 +33,8 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
 | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
 | 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
-| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; PR2-A scope/policy accepted by PM (2026-12-21); implementation in progress** |
+| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; limited PR1 exception, PR2-A scope, and PR2-B1 slice recorded in dated addenda; no overall acceptance** |
+| 029 | Phase 11 DoD 4 deferral exception for Phase 12 work | Accepted — scoped exceptions for PR1, PR2-A, and PR2-B1 only; Phase 11 remains IN PROGRESS |
 
 ---
 
@@ -1129,15 +1130,17 @@ Canonical Spring theta is 0.2663504950761663 (Python 3.12.9/CI), consistent with
 
 ## ADR-028 — Phase 12 Chat UX & Domain Conversation
 
-**Status:** `PROPOSED` (documentation proposal only; no implementation is authorized)
+**Status:** `PROPOSED overall`. Limited PR1 exception, PR2-A scope/policy, and PR2-B1 `quickReplies` slice are recorded in dated addenda; this is not blanket acceptance. PR2-B2 implementation and PR3 remain unauthorized.
 **Date:** 2026-12-16
 **Related:** ADR-011, ADR-012, ADR-013, ADR-016, ADR-024, ADR-025, ADR-026, ADR-027, `docs/PHASES.md`, `docs/PRD.md`
 
+The original proposal is dated 2026-12-16. Its scope and status statements below describe that proposal at the time; later dated addenda authorize only their explicitly limited scopes. ADR-028 remains PROPOSED overall.
+
 ### 1. Context
-Phase 10 introduced hybrid chat: Model K classification in FastAPI, Spring Boot as routing authority, local PostgreSQL-backed answers, optional BYOK LLM escalation, and deterministic Spring fallback. The current local path answers nine local intents but does not support entity-specific area/category answers or bounded one-turn conversational continuity. A local FAQ implementation already exists for selected intents; the remaining FAQ gap is its absence from the BYOK LLM context. Phase 11 belum CLOSED (IN PROGRESS), tetap gerbang default Phase 12; pengecualian PR1 tidak berubah. This status update is not evidence acceptance. Phase 10 remains `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15; its history, accepted deviations, pricing `UNSET`, `FR-CHAT-11/12` OPEN, and ADR-027 status are not changed by this ADR.
+Phase 10 introduced hybrid chat: Model K classification in FastAPI, Spring Boot as routing authority, local PostgreSQL-backed answers, optional BYOK LLM escalation, and deterministic Spring fallback. The current local path answers nine local intents but does not support entity-specific area/category answers or bounded one-turn conversational continuity. A local FAQ implementation already exists for selected intents; the remaining FAQ gap is its absence from the BYOK LLM context. At the time ADR-028 was drafted (2026-12-16), Phase 11 was IN PROGRESS and remained the default Phase 12 gate; the limited PR1 exception was unchanged. This historical status was not evidence acceptance. Later dated addenda record the current limited exceptions. Phase 10 remains `CLOSED WITH ACCEPTED DEVIATIONS` as of 2026-12-15; its history, accepted deviations, pricing `UNSET`, `FR-CHAT-11/12` OPEN, and ADR-027 status are not changed by this ADR.
 
 ### 2. Goals and scope
-The goal is to improve the NightVenue customer chatbot, prioritizing the path without an external API key. The proposed scope consists of exactly three sequential PRs (PR1, PR2, PR3 below). Everything in this ADR is a proposal pending Owner/PM decision; no section is an accepted decision. This documentation change does not authorize implementation of any PR.
+The goal is to improve the NightVenue customer chatbot, prioritizing the path without an external API key. The original proposed scope consists of exactly three sequential PRs (PR1, PR2, PR3 below). At the time this proposal was written, no section was an accepted decision and the documentation did not authorize implementation. Later dated addenda record narrow exceptions and approvals only for their named scopes.
 
 ### 3. Proposed architectural decisions
 - Preserve Model K, canonical theta `0.2663504950761663`, the FastAPI classification contract, and Spring Boot as the system of record and routing authority.
@@ -1148,9 +1151,9 @@ The goal is to improve the NightVenue customer chatbot, prioritizing the path wi
 - Preserve the existing local FAQ implementation. Add retrieval of all active FAQs for the target venue to `LlmContextBuilder` for BYOK context only, in deterministic order; no semantic relevance algorithm is proposed.
 - Reorder BYOK context to venue profile, address and opening hours, active promotions, active FAQs, active tables, active products. The current code places tables and products before promotions; the reorder is intentional.
 - Replace `break` with skip-and-continue truncation while preserving the configured 4,000-code-point budget.
-All of the above remain proposals until the approval gates in section 12 are met.
+These proposed architectural decisions remain proposals except where a later dated addendum explicitly accepts a limited scope. No proposal outside those addenda is approved.
 
-### 4. PR1–PR3
+### 4. Original proposed PR1–PR3 scope (2026-12-16; later addenda are separately scoped)
 | PR | Proposed branch | Proposed scope |
 |----|-----------------|----------------|
 | PR1 | `feature/phase12-chat-area-category` | Pass the customer message into local answer handling; active area/category matching with token/phrase boundaries; VIP/VVIP distinction; multi-word names; unique match only; clarification on ambiguity; safe no-match behavior; VVIP inserted explicitly in tests; D1 recorded as unresolved. |
@@ -1158,9 +1161,9 @@ All of the above remain proposals until the approval gates in section 12 are met
 | PR3 | `feature/phase12-chat-llm-context` | Preserve local FAQ behavior; retrieve all active FAQs for the target venue in deterministic order for BYOK context; explicit context reorder; preserve 4,000-code-point budget; skip-and-continue truncation; update context tests. This PR improves BYOK context only, not the no-key path. |
 
 ### 5. API compatibility considerations
-Current contract: `POST /api/v1/chat` uses `ChatRequest` (`venueId`, `message`, both required) and `ChatResponse` (`answer`, `route`, `intent`, `confidence`, `modelVersion`), documented in the hand-written static `api/src/main/resources/static/openapi.yaml`. The existing `ChatOpenApiContractTests` treats every Java record component of `ChatRequest` as required, so an explicit design/test decision is required before an optional `lastIntent` can be implemented; this issue is not fixed by this ADR.
+Current contract: `POST /api/v1/chat` uses `ChatRequest` (`venueId`, `message`, both required) and `ChatResponse` (`answer`, `route`, `intent`, `confidence`, `modelVersion`, `quickReplies`), documented in the hand-written static `api/src/main/resources/static/openapi.yaml`. `quickReplies` is a required non-null array, empty when no suggestions apply, with at most three `{label, message}` items; labels are capped at 80 Unicode code points and messages at 500. Frontend consumption/compatibility remains unverified. The existing `ChatOpenApiContractTests` treats every Java record component of `ChatRequest` as required, so an explicit design/test decision is required before an optional `lastIntent` can be implemented; this issue is not fixed by this ADR.
 
-Proposed API candidates, none approved: `venueId` and `message` remain required; `lastIntent` is optional and validated; `quickReplies` is a non-null array, empty when no suggestions apply; `effectiveIntent` is a candidate only until D5 is approved. `intent` continues to mean the original Model K classifier prediction. The meaning of `chat_route_logs.intent` is unchanged and no database migration is proposed. Serialization semantics for `effectiveIntent` remain an open decision under D5.
+PR2-B2 API candidates, not approved: `lastIntent` is optional and validated; `effectiveIntent` is a candidate only until D5 is approved. `intent` continues to mean the original Model K classifier prediction. The meaning of `chat_route_logs.intent` is unchanged and no database migration is proposed. Serialization semantics for `effectiveIntent` remain an open decision under D5.
 
 ### 6. BR-24/OOS safety
 BR-24 is not amended by this ADR. `OUT_OF_SCOPE` never calls an LLM, and no LLM call is allowed for any context-resolution exception. D3 remains unresolved: Option A permits only qualifying low-confidence `OUT_OF_SCOPE` continuations to resolve locally with all safety conditions and an explicit narrow BR-24 amendment; Option B never overrides any `OUT_OF_SCOPE` prediction. Any future narrow BR-24 amendment requires explicit approval, and its tests must be written and executed before merge, not before implementation.
@@ -1186,13 +1189,13 @@ A separate 30–50 customer-question set must be created and frozen before PR1. 
 | ID | Decision | Status |
 |----|----------|--------|
 | D1 | Inactive-category retrieval fix: include in PR1 or separate approved bug-fix PR | DEFERRED — OUTSIDE PR #24 |
-| D2 | Optional `lastIntent` contract and contract-test redesign | PENDING PM |
-| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | PENDING PM |
-| D4 | Explicit continuation evidence and token threshold N; no numeric N without baseline evidence | PENDING PM |
-| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | PENDING PM |
+| D2 | Optional `lastIntent` contract and contract-test redesign | PENDING PM (PR2-B2) |
+| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | PENDING PM (PR2-B2) |
+| D4 | Explicit continuation evidence and token threshold N; no numeric N without baseline evidence | PENDING PM (PR2-B2) |
+| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | PENDING PM (PR2-B2) |
 | D6 | Phase numbering and deferred-feature heading | PENDING PM |
 | D7 | Deviasi PR1 | DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. |
-| D8 | Baseline question-set ownership and evaluation | PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2 |
+| D8 | Baseline question-set ownership and evaluation | EXECUTED; PM ACCEPTED WITH LIMITATIONS; frozen/gold-intent backend comparison, not Model K accuracy; D8-24 unresolved; corrected-report re-review pending |
 
 Recommendations, if recorded elsewhere, are proposals and must not be presented as approved decisions.
 
@@ -1270,8 +1273,8 @@ NOT implemented (deferred):
 - The D7 deviation acceptance applies only to PR1. The PR1 implementation model remains NOT VERIFIED and reviewer independence remains NOT ESTABLISHED; this acceptance does not approve D7 for subsequent PRs.
 - Future PR author/reviewer assignments remain subject to explicit approval. Author ≠ reviewer strictly enforced.
 
-#### 6. D8 — Replacement Evaluation Plan (PM APPROVED — RETROSPECTIVE EVALUATION PLAN; EXECUTION REQUIRED BEFORE PR2)
-The original requirement to freeze a 30–50 customer-question baseline before PR1 was not met. This is recorded as an accepted timing deviation. PM has approved the replacement plan below; its execution is mandatory before PR2 authorization.
+#### 6. D8 — Replacement Evaluation Plan (approved 2026-12-17; historical plan)
+The original requirement to freeze a 30–50 customer-question baseline before PR1 was not met. This is recorded as an accepted timing deviation. PM approved the replacement plan below; at the time, execution was required before PR2 authorization.
 
 1. Freeze a separate 30–50 customer-question evaluation set before PR2.
 2. Keep it separate from Model K heldout, training, validation, and tuning data.
@@ -1301,6 +1304,12 @@ The original requirement to freeze a 30–50 customer-question baseline before P
 11. No accuracy percentage, savings figure, or evaluation result is asserted before the evaluation has actually run.
 12. The replacement evaluation is a prerequisite for PR2 authorization.
 
+##### D8 Track B execution and disposition (2026-12-21)
+
+The 30-case retrospective paired evaluation was executed against baseline `bb311de493f89880b4f5f8e7497ba21b4c14ed5a` and PR1 `4a0d76e9561f5091f7fb8c41a28b25c50cee40cd`. It used a test-only frozen gold-intent stub, not Model K, and therefore does not evaluate classifier accuracy. The PM accepted Track B with limitations; this is not a prospective baseline frozen before PR1.
+
+Corrected adjudication: baseline 16 FAIL / 13 PASS / 1 UNRESOLVED; PR1 6 FAIL / 23 PASS / 1 UNRESOLVED; delta 10 IMPROVED / 19 SAME / 1 UNRESOLVED / 0 WORSE. D8-24 remains unresolved. The corrected report/adjudication records that its independent re-review is still pending; acceptance with limitations does not erase this status or the observed gaps. See `docs/evidence/phase12/d8/results/D8_TRACK_B_COMPARISON.md` and `D8_TRACK_B_CORRECTION_ADJUDICATION.md`.
+
 #### 7. Review and CI Evidence (verified)
 Commit `4a0d76e` GitHub Actions:
 - CI — Spring Boot API: `build-test` — success.
@@ -1327,25 +1336,42 @@ These are documented limitations; no implementation changes are made in this doc
 
 ## ADR-029 — Phase 11 DoD 4 deferral exception for Phase 12 work
 
-**Status:** `ACCEPTED (Owner decision); PM acknowledgement limited to PR2-A`. This entry does **not** accept ADR-028 or close Phase 11.
-**Date:** 2026-12-19
+**Status:** `ACCEPTED (Owner decision); PM acknowledgement for PR2-A and scoped extension for PR2-B1 only`. ADR-028 remains `PROPOSED` overall; this ADR does not close Phase 11.
+**Date:** 2026-12-19; amended 2026-12-22
 **Related:** ADR-019, ADR-028, `docs/PHASES.md`
 
 ### Context
-Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open because hosting is undecided (ADR-019). Phase 11 remains the default gate for Phase 12 work beyond the limited PR1 exception in ADR-028.
+Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open because hosting is undecided (ADR-019). Phase 11 remains the default gate for Phase 12 work except for the separately dated, limited exceptions recorded for PR1, PR2-A, and PR2-B1.
 
 ### Decision
-Owner (Rangga) grants a scoped deferral exception to the Phase 11 DoD 4 gate for **PR2-A** (and names PR2-B and PR3 as intended, pending PM written confirmation).
+#### Original decision (2026-12-19; historical record)
 
-- **Exception scope:** `PR2-A` (Owner decision also names `PR2-B` and `PR3` as intended, `PENDING PM` confirmation; not authorized until PM confirms in writing).
+- Owner (Rangga) granted a scoped deferral exception to the Phase 11 DoD 4 gate for **PR2-A**. At the time, the Owner also named PR2-B and PR3 as intended scopes pending PM written confirmation.
+- **Exception scope at that date:** `PR2-A`; the intended PR2-B/PR3 scopes were not authorized without PM confirmation.
 - **Condition on DoD 4:** DoD 4 (public deploy + post-deploy health check) must be completed before Phase 12 is closed and before the README is presented as portfolio-complete.
-- **PM acknowledgement:** PM (GPT) accepted the narrow exception in chat on 2026-12-19 for **PR2-A only** with these terms: Phase 11 stays `IN PROGRESS`; DoD 4 is NOT checked; the exception does not extend to anything outside PR2-A; D8, PR2-A policy, ADR-028 acceptance for the PR2-A scope, and author/reviewer assignment remain mandatory.
+- **PM acknowledgement on 2026-12-19:** PM (GPT) accepted the narrow exception for **PR2-A only**. Phase 11 stayed `IN PROGRESS`; DoD 4 remained open; this acknowledgement did not extend to other scope.
 
-### Terms
+#### Current terms (after the 2026-12-22 amendment)
+
 - Phase 11 remains `IN PROGRESS`. DoD 4 is **not** checked.
-- PM acknowledgement covers **PR2-A only**. `PR2-B` and `PR3` remain unauthorized until PM confirms in writing.
-- D8 retrospective evaluation, PR2-A policies, ADR-028 acceptance for the PR2-A scope, and independent author/reviewer assignment remain mandatory before implementation.
-- This entry does not change Model K, theta, BR-24, `ml-service`, or any database/API contract.
+- PM acknowledgement covers the original PR2-A exception and the narrowly scoped PR2-B1 extension below only. PR2-B2 implementation and PR3 remain unauthorized.
+- DoD 4 must be completed before Phase 12 closes and before the README is presented as portfolio-complete.
+- These exceptions do not constitute blanket acceptance of ADR-028. No approval is given here for Model K, theta, BR-24, `ml-service`, or unrelated API/database scope.
+
+### Amendment — PR2-B1 only (2026-12-22)
+
+Owner and PM approved an extension of the Phase 11 DoD 4 deferral for **PR2-B1 only**, limited to minimum-spend area-clarification `quickReplies`. Phase 11 remains `IN PROGRESS`; DoD 4 remains open and unchecked. This extension does not authorize PR2-B2 implementation or PR3 and is not blanket acceptance of ADR-028. It does not approve changes to Model K, theta, BR-24, `ml-service`, migrations, or other unrelated scope.
+
+#### PR2-B1 delivery and evidence status (2026-12-22)
+
+- **REPOSITORY-VERIFIED:** branch `feature/phase12-pr2b-chat-ux`, base `9a3fe013ee5e3b1896238073593b04852de777c9`, three commits above base; feature commit `ae3e120f2e19442d26ef35d2360f659d3e363c8e` is pushed to the matching remote branch. GitHub exact-head query found no PR; PR2-B1 is not merged.
+- **OWNER-CONFIRMED; existing Surefire reports inspected:** focused Maven command `./mvnw -Dtest=ChatAnswerServiceTests,ChatServiceTests,ChatOpenApiContractTests,ChatLlmServiceTests,ChatTelemetryServiceTests test` — 181 tests, 0 failures, 0 errors, 0 skipped; `BUILD SUCCESS`.
+- **OWNER-CONFIRMED; existing Surefire reports inspected:** full `./mvnw test` run on 2026-12-22 — 1,188 tests, 0 failures, 0 errors, 7 skipped; `BUILD SUCCESS`. Six `LlmProviderSmokeTest` methods (`geminiThreeFiveSmoke`, `groqPrimarySmoke`, `geminiHydrogenSmoke`, `geminiThreeEightSmoke`, `groqOneTwentySmoke`, `qwenSmoke`) were skipped because system property `llm.smoke` was absent. `XenditSmokeTest.singleCreateAgainstProviderSandbox` was skipped because `xendit.smoke` was absent.
+- Owner reported a Surefire fork-JVM shutdown warning after successful completion; its cause is **UNVERIFIED**. The warning is not recorded as a test failure.
+- **OWNER-CONFIRMED review report:** Claude reported `PASS WITH NON-BLOCKING FINDINGS`; review independence is limited because Claude participated in planning. The reported non-blocking finding includes missing explicit punctuation/Unicode edge-case tests. Do not describe this as a fully independent review.
+- **PENDING:** real `/api/v1/chat` endpoint verification using the actual Model K classifier and seeded venue areas; GitHub Actions PR CI after a PR is opened.
+- **UNVERIFIED:** frontend consumption/rendering of `quickReplies`. Do not claim frontend compatibility.
+- **OWNER-CONFIRMED:** implementation author is Antigravity. Git commit author metadata is not evidence of which agent implemented the change.
 
 ### Consequences
 - Phase 11 remains `IN PROGRESS` with DoD 4 open.
@@ -1386,7 +1412,7 @@ The PM-approved PR2-A scope below conflicts with and supersedes those proposals 
 - No database migration or API contract change.
 - No PR2-B, PR3, quick replies, or conversation memory.
 
-D8 Track B is accepted by the PM with limitations and does not evaluate Model K accuracy. This acceptance records the PR2-A policy and scope only; PR2-A implementation had not started at the time of this documentation update. PR2-B and PR3 remain unauthorized.
+D8 Track B was accepted by the PM with limitations and does not evaluate Model K accuracy. This 2026-12-21 addendum records only the PR2-A policy and scope; PR2-A had not started at the time. PR2-B and PR3 were unauthorized at that date. A separate PR2-B1-only exception was recorded on 2026-12-22 under ADR-029; it does not widen or rewrite this PR2-A approval.
 
 ### PR2-A responsibility assignment
 
@@ -1409,3 +1435,11 @@ still returns the unknown-area response without prices.
 
 PM: approved. Owner: approved (2026-12-22).
 Known limitation: the generic-token list is incomplete.
+
+The PR2-B1 extension and evidence record are maintained under ADR-029 above. The PR2-A addendum and its exclusions remain limited to the PR2-A scope as approved on 2026-12-21; the later PR2-B1 exception does not widen or rewrite that approval.
+
+### Phase 12 PR2 split status (2026-12-22)
+
+- **PR2-B1:** minimum-spend area clarification `quickReplies` only; implementation authorized under the ADR-029 extension and currently implemented/pushed. PR not opened/not merged; endpoint-level Model K verification and PR CI pending.
+- **PR2-B2:** `lastIntent`, `effectiveIntent`, bounded one-turn continuation, and associated D2–D5 decisions. Read-only design/Plan Mode is permitted; D2–D5 remain `PENDING PM`; implementation is not authorized pending separate evaluation and written PM/Owner GO.
+- **PR3:** `NOT AUTHORIZED`.
