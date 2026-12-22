@@ -1415,4 +1415,4 @@ Known limitation: the generic-token list is incomplete.
 The Phase 11 DoD 4 deferral is extended to PR2-B1 (minimum-spend
 clarification quickReplies). PM: approved. Owner: approved (2026-12-22).
 Phase 11 stays IN PROGRESS and DoD 4 stays open. Not valid for PR2-B2.
-Author: OpenCode or Codex. Independent reviewer: Claude. Maven: Owner.
+Author: Antigravity. Independent reviewer: Claude. Maven: Owner.
