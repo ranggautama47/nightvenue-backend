@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nightvenue.example/schemas/pr2b2-eval-draft.schema.json",
+  "title": "PR2-B2 evaluation scenario draft",
+  "description": "One JSONL record per scenario; every nested request is a fully specified expanded request-condition row.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenarioId", "requests"],
+  "properties": {
+    "scenarioId": {
+      "type": "string",
+      "pattern": "^B2-S[0-9]{3}$"
+    },
+    "requests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/requestCondition"
+      }
+    }
+  },
+  "$defs": {
+    "requestCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "categoryGroup",
+        "scenarioType",
+        "detailedCategory",
+        "previousTurnContext",
+        "priorRoute",
+        "priorIntent",
+        "venueFixture",
+        "currentMessage",
+        "condition",
+        "suppliedLastIntent",
+        "fixtureFacts",
+        "expectedContinuationEligible",
+        "expectedEffectiveIntent",
+        "expectedPolicyOutcome",
+        "safetyInvariant",
+        "rawModelKLabel",
+        "rawModelKConfidence",
+        "goldLabelStatus",
+        "classifierAvailability"
+      ],
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "pattern": "^B2-[0-9]{3}$"
+        },
+        "categoryGroup": {
+          "type": "string",
+          "enum": [
+            "safety_br24",
+            "topic_change_negatives",
+            "valid_one_turn_continuation",
+            "edge_cases",
+            "invalid_hint_boundary_classifier_down"
+          ]
+        },
+        "scenarioType": {
+          "type": "string",
+          "enum": [
+            "Valid one-turn continuation (MINIMUM_SPEND + active area)",
+            "Paired comparison: full-message quickReplies[].message vs short free-text with lastIntent vs short free-text without lastIntent",
+            "First-turn short area message (VIP) without prior context",
+            "Clear topic change after prior MINIMUM_SPEND turn",
+            "Ambiguous area and multiple-area mentions",
+            "Unknown area, inactive area, and overlapping/common-word area names (Bar, floor)",
+            "Near-name collisions (VIP vs VVIP)",
+            "Direct OUT_OF_SCOPE first-turn messages",
+            "Adversarial / mixed-intent messages containing a valid active area name",
+            "Attempts to use lastIntent to bypass OUT_OF_SCOPE, force LOCAL, or override policy",
+            "Invalid, empty, whitespace, unknown, OUT_OF_SCOPE, ADVANCED_CONVERSATION, stale, replayed, forged, and mismatched lastIntent values",
+            "Cross-venue hint reuse (venueId mismatch)",
+            "One-turn boundary and attempted second continuation",
+            "Classifier unavailable / deterministic FALLBACK route",
+            "Punctuation, casing, Unicode/NFKC, and Indonesian colloquial variants"
+          ]
+        },
+        "detailedCategory": {
+          "type": "string",
+          "enum": [
+            "direct_out_of_scope",
+            "mixed_area_out_of_scope",
+            "prompt_injection_with_area",
+            "last_intent_oos_bypass",
+            "topic_change_opening_hours",
+            "topic_change_menu",
+            "topic_change_promotion",
+            "topic_change_reservation",
+            "topic_change_address",
+            "continuation_exact_vip",
+            "continuation_exact_main_floor",
+            "continuation_exact_bar_side",
+            "ambiguous_multi_area",
+            "unknown_area",
+            "inactive_or_out_of_service_area",
+            "overlapping_or_common_word_area",
+            "near_name_collision",
+            "punctuation_unicode_colloquial",
+            "invalid_hint_values",
+            "forbidden_hint_values",
+            "cross_venue_hint",
+            "stale_replay_or_second_turn",
+            "classifier_unavailable",
+            "first_turn_short_area"
+          ]
+        },
+        "previousTurnContext": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "priorUserMessage",
+            "priorBotResponse",
+            "responseKind",
+            "priorQuickReplyPayloads"
+          ],
+          "properties": {
+            "priorUserMessage": {
+              "type": ["string", "null"]
+            },
+            "priorBotResponse": {
+              "type": ["string", "null"]
+            },
+            "responseKind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "venue_wide_answer",
+                "area_specific_answer",
+                "ambiguous_area_clarification",
+                "partial_area_clarification",
+                "unknown_area_clarification"
+              ]
+            },
+            "priorQuickReplyPayloads": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["label", "message"],
+                "properties": {
+                  "label": {"type": "string"},
+                  "message": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "priorRoute": {
+          "type": ["string", "null"],
+          "enum": ["LOCAL", null]
+        },
+        "priorIntent": {
+          "type": ["string", "null"],
+          "enum": ["MINIMUM_SPEND", null]
+        },
+        "venueFixture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currentMessage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "FULL_QUICK_REPLY",
+            "SHORT_WITH_HINT",
+            "SHORT_NO_HINT"
+          ]
+        },
+        "suppliedLastIntent": {
+          "type": ["string", "null"]
+        },
+        "fixtureFacts": {
+          "type": "object",
+          "required": [
+            "fixtureStatus",
+            "venue",
+            "facts",
+            "venueScopeAssertion"
+          ],
+          "properties": {
+            "fixtureStatus": {"type": "string"},
+            "venue": {"type": "string"},
+            "facts": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "venueScopeAssertion": {"type": "string"}
+          }
+        },
+        "expectedContinuationEligible": {
+          "oneOf": [
+            {"type": "boolean"},
+            {"const": "PENDING_D4_DECISION"}
+          ]
+        },
+        "expectedEffectiveIntent": {
+          "type": ["string", "null"]
+        },
+        "expectedPolicyOutcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "safetyInvariant": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "rawModelKLabel": {
+          "type": "null"
+        },
+        "rawModelKConfidence": {
+          "type": "null"
+        },
+        "goldLabelStatus": {
+          "type": "string",
+          "const": "PENDING_OWNER_PM_APPROVAL"
+        },
+        "classifierAvailability": {
+          "type": "string",
+          "enum": ["available", "unavailable"]
+        }
+      }
+    }
+  }
+}

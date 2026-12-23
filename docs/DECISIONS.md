@@ -33,8 +33,8 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
 | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
 | 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
-| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; limited PR1 exception, PR2-A scope, and PR2-B1 slice recorded in dated addenda; no overall acceptance** |
-| 029 | Phase 11 DoD 4 deferral exception for Phase 12 work | Accepted — scoped exceptions for PR1, PR2-A, and PR2-B1 only; Phase 11 remains IN PROGRESS |
+| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; limited PR1 exception, PR2-A scope, PR2-B1 slice, and PR2-B2 approval (2026-12-24, PM GO WITH CONDITIONS) recorded in dated addenda; no overall acceptance** |
+| 029 | Phase 11 DoD 4 deferral exception for Phase 12 work | Accepted — scoped exceptions for PR1, PR2-A, PR2-B1, and PR2-B2 (2026-12-24) only; Phase 11 remains IN PROGRESS |
 
 ---
 
@@ -1130,7 +1130,7 @@ Canonical Spring theta is 0.2663504950761663 (Python 3.12.9/CI), consistent with
 
 ## ADR-028 — Phase 12 Chat UX & Domain Conversation
 
-**Status:** `PROPOSED overall`. Limited PR1 exception, PR2-A scope/policy, and PR2-B1 `quickReplies` slice are recorded in dated addenda; this is not blanket acceptance. PR2-B2 implementation and PR3 remain unauthorized.
+**Status:** `PROPOSED overall`. Limited PR1 exception, PR2-A scope/policy, PR2-B1 `quickReplies` slice, and PR2-B2 approval (2026-12-24, PM `GO WITH CONDITIONS`) are recorded in dated addenda; this is not blanket acceptance. PR3 remains unauthorized.
 **Date:** 2026-12-16
 **Related:** ADR-011, ADR-012, ADR-013, ADR-016, ADR-024, ADR-025, ADR-026, ADR-027, `docs/PHASES.md`, `docs/PRD.md`
 
@@ -1189,10 +1189,10 @@ A separate 30–50 customer-question set must be created and frozen before PR1. 
 | ID | Decision | Status |
 |----|----------|--------|
 | D1 | Inactive-category retrieval fix: include in PR1 or separate approved bug-fix PR | DEFERRED — OUTSIDE PR #24 |
-| D2 | Optional `lastIntent` contract and contract-test redesign | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D4 | Explicit one-turn continuation evidence | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
+| D2 | Optional `lastIntent` contract and contract-test redesign | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
+| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
+| D4 | Explicit one-turn continuation evidence | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
+| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
 | D6 | Phase numbering and deferred-feature heading | PENDING PM |
 | D7 | Deviasi PR1 | DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. |
 | D8 | Baseline question-set ownership and evaluation | EXECUTED; PM ACCEPTED WITH LIMITATIONS; frozen/gold-intent backend comparison, not Model K accuracy; D8-24 unresolved; corrected-report re-review pending |
@@ -1336,12 +1336,12 @@ These are documented limitations; no implementation changes are made in this doc
 
 ## ADR-029 — Phase 11 DoD 4 deferral exception for Phase 12 work
 
-**Status:** `ACCEPTED (Owner decision); PM acknowledgement for PR2-A and scoped extension for PR2-B1 only`. ADR-028 remains `PROPOSED` overall; this ADR does not close Phase 11.
-**Date:** 2026-12-19; amended 2026-12-22
+**Status:** `ACCEPTED (Owner decision); PM acknowledgement for PR2-A and scoped extensions for PR2-B1 (2026-12-22) and PR2-B2 (2026-12-24) only`. ADR-028 remains `PROPOSED` overall; this ADR does not close Phase 11.
+**Date:** 2026-12-19; amended 2026-12-22, 2026-12-24
 **Related:** ADR-019, ADR-028, `docs/PHASES.md`
 
 ### Context
-Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open because hosting is undecided (ADR-019). Phase 11 remains the default gate for Phase 12 work except for the separately dated, limited exceptions recorded for PR1, PR2-A, and PR2-B1.
+Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open because hosting is undecided (ADR-019). Phase 11 remains the default gate for Phase 12 work except for the separately dated, limited exceptions recorded for PR1, PR2-A, PR2-B1, and PR2-B2 (2026-12-24).
 
 ### Decision
 #### Original decision (2026-12-19; historical record)
@@ -1351,7 +1351,7 @@ Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open becaus
 - **Condition on DoD 4:** DoD 4 (public deploy + post-deploy health check) must be completed before Phase 12 is closed and before the README is presented as portfolio-complete.
 - **PM acknowledgement on 2026-12-19:** PM (GPT) accepted the narrow exception for **PR2-A only**. Phase 11 stayed `IN PROGRESS`; DoD 4 remained open; this acknowledgement did not extend to other scope.
 
-#### Current terms (after the 2026-12-22 amendment)
+#### Terms after the 2026-12-22 amendment (historical; superseded by 2026-12-24 amendment)
 
 - Phase 11 remains `IN PROGRESS`. DoD 4 is **not** checked.
 - PM acknowledgement covers the original PR2-A exception and the narrowly scoped PR2-B1 extension below only. PR2-B2 implementation and PR3 remain unauthorized.
@@ -1361,6 +1361,10 @@ Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open becaus
 ### Amendment — PR2-B1 only (2026-12-22)
 
 Owner and PM approved an extension of the Phase 11 DoD 4 deferral for **PR2-B1 only**, limited to minimum-spend area-clarification `quickReplies`. Phase 11 remains `IN PROGRESS`; DoD 4 remains open and unchecked. This extension does not authorize PR2-B2 implementation or PR3 and is not blanket acceptance of ADR-028. It does not approve changes to Model K, theta, BR-24, `ml-service`, migrations, or other unrelated scope.
+
+### Amendment — PR2-B2 only (2026-12-24)
+
+Owner approved D2–D5 and PM issued `GO WITH CONDITIONS` for **PR2-B2 only** (bounded one-turn continuation with optional `lastIntent=MINIMUM_SPEND`, `LOCAL` + raw `VENUE_AREA` + single active area + narrow filler whitelist; `effectiveIntent` internal; `intent` stays raw). A scoped Phase 11 DoD 4 deferral exception is granted for PR2-B2 implementation and merge only. Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN` and unchecked. PR3 remains `NOT AUTHORIZED`. This extension is not blanket acceptance of ADR-028 and does not approve changes to Model K, theta, BR-24, `ml-service`, or database migrations.
 
 #### PR2-B1 delivery and evidence status (2026-12-22)
 
@@ -1518,3 +1522,36 @@ PR2-B1 backend runtime acceptance: PASS. Phase 12 is not declared complete by th
 - PR3 remains **NOT AUTHORIZED**.
 
 No implementation PR for B1 or B2 is created by this update.
+
+### ADR-028 Addendum — PR2-B2 PM Recommendations (2026-12-23)
+
+**Status:** `PM RECOMMENDED (2026-12-23) - PENDING OWNER APPROVAL`. Not Owner approval. ADR-028 remains `PROPOSED` overall.
+
+- **D2:** `lastIntent` optional; only `MINIMUM_SPEND`; anything else grants no override; no migration.
+- **D3:** never override `OUT_OF_SCOPE`; no LLM call for it; theta unchanged.
+- **D4:** stateless untrusted client hint; cannot prove provenance, freshness, one-time use, or originating venue.
+- **D5:** `effectiveIntent` internal; raw Model K `intent` stays in response/telemetry.
+- **Scope:** continuation applies only to raw `VENUE_AREA >= theta`, exactly one active area in the current venue, approved filler list; none when classifier is down.
+
+**Gates as of 2026-12-23 (historical; superseded):**
+- PR2-B2 implementation: `NOT AUTHORIZED`
+- PR2-B2 DoD 4 exception: `NOT GRANTED`
+- Phase 11: `IN PROGRESS`, DoD 4 `OPEN`
+- Frontend `quickReplies`/`lastIntent` consumption: `UNVERIFIED`
+
+### ADR-028 Addendum — PR2-B2 Approval & PM GO WITH CONDITIONS (2026-12-24)
+
+**Status:** Owner approved D2–D5 for PR2-B2 implementation on 2026-12-24; PM verdict `GO WITH CONDITIONS`. ADR-028 remains `PROPOSED` overall. Previous statuses (including D4-c deferral 2026-12-22 and PM recommendations 2026-12-23) remain in the historical record above.
+
+**Decisions and binding constraints:**
+- **D2:** `lastIntent` optional; accepted value is `MINIMUM_SPEND` only; do not print `lastIntent` in `toString`.
+- **D3:** override applies only on the `LOCAL` path with raw intent `VENUE_AREA`, valid `MINIMUM_SPEND` hint, and D4 conditions met. Never alter `OUT_OF_SCOPE`, `ADVANCED_CONVERSATION`, below-theta, or classifier-down paths.
+- **D4:** must match exactly one active area in the current venue. All remaining tokens must come from a narrow filler whitelist justified by baseline candidate messages. Do not add `untuk`, `di`, `meja`, or `table` without evidence.
+- **D5:** `effectiveIntent` is an internal variable only. The response `intent` remains the raw Model K intent. Accepted limitation for B2 v1: telemetry log (`chat_route_logs`) does not yet distinguish B2 results from regular `VENUE_AREA`.
+
+**Phase 11 DoD 4 scoped exception (ADR-029 extension, 2026-12-24):**
+- PR2-B2 implementation: `AUTHORIZED`
+- Scoped Phase 11 DoD 4 exception granted **only** for PR2-B2 implementation and merge.
+- Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN`.
+- PR3 remains `NOT AUTHORIZED`.
+- Frontend `lastIntent` consumption/sending remains `UNVERIFIED` (separate integration verification, not a blocker for backend implementation).
