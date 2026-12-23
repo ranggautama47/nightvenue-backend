@@ -1440,6 +1440,81 @@ The PR2-B1 extension and evidence record are maintained under ADR-029 above. The
 
 ### Phase 12 PR2 split status (2026-12-22)
 
-- **PR2-B1:** minimum-spend area clarification `quickReplies` only; implementation authorized under the ADR-029 extension and merged (PR #30, merge `cfde96cc52d5f14af55fcf29c81edfb8316a34b3`); PR CI succeeded; endpoint-level Model K verification pending.
-- **PR2-B2:** `lastIntent`, `effectiveIntent`, bounded one-turn continuation, and associated D2–D5 decisions. `DEFERRED` by PM on 2026-12-22 (option D4-c: keep B1 `quickReplies`). D2–D5 are `DEFERRED` without a decision; ADR-028 stays `PROPOSED`; reopening requires evidence that B1 is insufficient, plus separate written PM/Owner GO.
+- **PR2-B1:** minimum-spend area clarification `quickReplies` only; implementation authorized under the ADR-029 extension and merged (PR #30, merge `cfde96cc52d5f14af55fcf29c81edfb8316a34b3`); PR CI succeeded; PR #31 merged the documentation/governance reconciliation; **backend runtime verification using actual Model K classifier: PASS** (OpenCode owner-provided runtime report, 2026-12-23; archived at `docs/evidence/phase12/pr2b1-runtime/report.md`, cases R1–R12). No further implementation PR planned for B1.
+- **PR2-B2:** `lastIntent`, `effectiveIntent`, bounded one-turn continuation, and associated D2–D5 decisions. `DEFERRED` by PM on 2026-12-22 (option D4-c: keep B1 `quickReplies`). Reopened by Owner instruction 2026-12-23 for **design and evaluation preparation only**; D2–D5 are reopened for PM/Owner decisions, not accepted automatically. Previous D4-c deferral remains in the historical record. Evaluation dataset preparation is permitted. **Implementation is NOT AUTHORIZED yet.** No B2-specific Phase 11 DoD 4 implementation exception has been granted.
 - **PR3:** `NOT AUTHORIZED`.
+
+
+### ADR-028 Addendum — PR2-B1 Runtime Evidence (2026-12-23)
+
+**Status:** Record of owner-provided runtime verification; does not change ADR-028 overall `PROPOSED` status.
+**Date:** 2026-12-23
+**Related:** ADR-028, ADR-029, `docs/PHASES.md`, `docs/evidence/phase12/pr2b1-runtime/`
+
+#### Runtime verification scope
+
+OpenCode owner-provided read-only runtime verification against `POST http://localhost:8080/api/v1/chat` using the actual Model K classifier (`chat-modelk-lr-d98a37b805f0f770`), venueId 2, 12 cases R1–R12, paced at 8-second intervals after a 65-second initial wait. No source code, documentation, model, theta, BR-24, or database changes were made. No Maven tests were executed. No Docker images were rebuilt.
+
+#### Results (full detail in archived report)
+
+| Case | Message class | HTTP | Route | Intent | quickReplies | Outcome |
+|---|---|---|---|---|---|---|
+| R1 | Opening hours | 200 | LOCAL | OPENING_HOURS | 0 | PASS |
+| R2 | Minimum spend VIP | 200 | LOCAL | MINIMUM_SPEND | 0 | PASS — Rp 5.000.000 |
+| R3 | Minimum spend VIP + Main Floor | 200 | LOCAL | MINIMUM_SPEND | 2 | PASS — clarification quickReplies |
+| R4 | Venue areas | 200 | LOCAL | VENUE_AREA | 0 | PASS — Main Floor, VIP, Bar Side |
+| R5 | Tax question | 200 | LOCAL | VENUE_AREA | 0 | FINDING-01 — misclassified as VENUE_AREA (confidence 0.2799); OPEN |
+| R6 | Gibberish | 200 | REFUSED | OUT_OF_SCOPE | 0 | PASS — safe refusal |
+| R7 | Invalid venue 999999 | 404 | — | — | — | PASS — Venue not found; no route-log row |
+| R8 | 501-char message | 422 | — | — | — | PASS — validation error; no route-log row |
+| R9 | Minimum spend VVIP | 200 | LOCAL | MINIMUM_SPEND | 3 | PASS — safe unknown-area clarification; no VIP price leaked |
+| R10 | Minimum spend VIPnya | 200 | LOCAL | MINIMUM_SPEND | 0 | PASS — Rp 5.000.000 |
+| R11 | Minimum spend Bar | 200 | LOCAL | MINIMUM_SPEND | 1 | PASS — Bar Side clarification |
+| R12 | Minimum spend Skybox | 200 | LOCAL | MINIMUM_SPEND | 3 | PASS — safe unknown-area clarification |
+
+All 10 successful chat responses produced `ml_available=true` route-log rows with `classifier_ms` populated; R7 and R8 created no route-log rows.
+
+#### Archived evidence
+
+`docs/evidence/phase12/pr2b1-runtime/`:
+- `report.md` — full runtime report
+- `results.jsonl` — per-request records (payload, HTTP status, complete raw body, parsed fields)
+- `api-container.log` — complete API container logs captured for privacy search
+- `test_phrases.txt` — phrases used in privacy log search
+- `privacy_matches.txt` — privacy grep output (empty)
+- `db_rows.txt` — full `chat_route_logs` rows after tests
+- `SHA256SUMS.txt` — SHA-256 checksums for all archived files
+
+Checksums verified with `sha256sum -c`; all OK.
+
+#### Privacy
+
+Complete available API container logs were searched (no 30-minute restriction) for all 12 actual test-message phrases. Matches: 0; output empty. This negative log search covers only the available API container logs for the listed phrases; it does not prove absence of message text in every other form of storage, telemetry, or log location.
+
+#### Known findings
+
+- **FINDING-01 (OPEN — classifier quality):** R5 tax question `"Berapa pajak yang dikenakan di venue ini?"` classified as `VENUE_AREA` (confidence 0.2799) and answered with an area list. Pre-existing classifier-quality finding; no Model K or theta changes made.
+- **FINDING-02 (UNVERIFIED):** BR-24 behavior with an actual BYOK key has not been verified at runtime. No credentials used or invented.
+- **FINDING-03 (UNVERIFIED):** Frontend `quickReplies` consumption/rendering has not been verified.
+
+#### Route-log controls
+
+Two earlier `FALLBACK` route-log entries (IDs 2 and 3, `ml_available=false`) are classifier-down controls from before this verification, not positive Model K tests.
+
+#### Disposition
+
+PR2-B1 backend runtime acceptance: PASS. Phase 12 is not declared complete by this verification. PR2-B2 remains governed by the separate PR2-B2 governance update below. PR3 remains `NOT AUTHORIZED`.
+
+### PR2-B2 Governance Update (2026-12-23)
+
+**Record:** Owner instruction dated 2026-12-23.
+
+- PR2-B2 is **REOPENED for DESIGN AND EVALUATION PREPARATION ONLY**.
+- D2–D5 are **reopened for PM/Owner decisions**, not accepted automatically.
+- Previous D4-c deferral (PM, 2026-12-22: keep B1 `quickReplies`) remains in the historical record.
+- Evaluation dataset preparation is **permitted**.
+- **Implementation is NOT AUTHORIZED yet.**
+- No B2-specific Phase 11 DoD 4 implementation exception has been granted.
+- PR3 remains **NOT AUTHORIZED**.
+
+No implementation PR for B1 or B2 is created by this update.

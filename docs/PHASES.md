@@ -385,11 +385,11 @@ Fase 10 dan sub-fase 10.7 ditutup pada 2026-12-15 dengan ACCEPTED WITH DEVIATION
 - [ ] Deploy publik + health check pasca-deploy
 - [x] Audit lintas-berkas akhir; narasi README oleh Owner + PM, agent menyuplai bukti
 
-> **Catatan pengecualian DoD 4 (diperbarui 2026-12-22):** Phase 11 tetap `IN PROGRESS`; DoD 4 (`Deploy publik + health check pasca-deploy`) belum dicentang. Berdasarkan ADR-029, pengecualian terbatas berlaku untuk PR1, PR2-A, dan PR2-B1 saja. Pengecualian PR2-B1 disetujui Owner dan PM pada 2026-12-22 untuk scope minimum-spend clarification `quickReplies` saja. Pengecualian tersebut tidak berlaku untuk PR2-B2 atau PR3, tidak menutup Phase 11, dan tidak menghapus kewajiban menyelesaikan DoD 4 sebelum Phase 12 ditutup atau README dinyatakan portfolio-complete. Desain PR2-B2 secara read-only/Plan Mode bukan otorisasi implementasi.
+> **Catatan pengecualian DoD 4 (diperbarui 2026-12-22):** Phase 11 tetap `IN PROGRESS`; DoD 4 (`Deploy publik + health check pasca-deploy`) belum dicentang. Berdasarkan ADR-029, pengecualian terbatas berlaku untuk PR1, PR2-A, dan PR2-B1 saja. Pengecualian PR2-B1 disetujui Owner dan PM pada 2026-12-22 untuk scope minimum-spend clarification `quickReplies` saja. Pengecualian tersebut tidak berlaku untuk PR2-B2 atau PR3, tidak menutup Phase 11, dan tidak menghapus kewajiban menyelesaikan DoD 4 sebelum Phase 12 ditutup atau README dinyatakan portfolio-complete. Tidak ada pengecualian DoD 4 spesifik untuk implementasi PR2-B2 yang diberikan (PR2-B2 governance update 2026-12-23). Desain PR2-B2 secara read-only/Plan Mode bukan otorisasi implementasi.
 
 ### Fase 12 — Chat UX & Domain Conversation (Tier 2)
 
-**Status (2026-12-22): IN PROGRESS — PR1 (#24), PR2-A (#28), AND POST-MERGE FIX (#29) MERGED; D8 TRACK B EXECUTED AND PM-ACCEPTED WITH LIMITATIONS (FROZEN/GOLD-INTENT BACKEND COMPARISON, NOT MODEL K ACCURACY); PR2-B1 IMPLEMENTED + PUSHED; OWNER-RUN FOCUSED 181/181 AND FULL 1,188 (7 SKIPPED) MAVEN BUILDS SUCCESSFUL; CLAUDE QA PASS WITH NON-BLOCKING FINDINGS (REVIEW INDEPENDENCE LIMITED); B1 MERGED (#30), PR CI 4/4 SUCCESS; ENDPOINT MODEL K VERIFICATION PENDING; PR2-B2 DEFERRED; PR3 NOT AUTHORIZED.**
+**Status (2026-12-22; evidence update 2026-12-23): IN PROGRESS — PR1 (#24), PR2-A (#28), AND POST-MERGE FIX (#29) MERGED; D8 TRACK B EXECUTED AND PM-ACCEPTED WITH LIMITATIONS (FROZEN/GOLD-INTENT BACKEND COMPARISON, NOT MODEL K ACCURACY); PR2-B1 IMPLEMENTED + PUSHED; OWNER-RUN FOCUSED 181/181 AND FULL 1,188 (7 SKIPPED) MAVEN BUILDS SUCCESSFUL; CLAUDE QA PASS WITH NON-BLOCKING FINDINGS (REVIEW INDEPENDENCE LIMITED); B1 MERGED (#30), PR CI 4/4 SUCCESS; PR #31 merged the documentation/governance reconciliation; ENDPOINT MODEL K VERIFICATION PASS (OpenCode owner-provided runtime report, archived at `docs/evidence/phase12/pr2b1-runtime/report.md`, cases R1–R12); PR2-B2 REOPENED for design and evaluation preparation only (Owner instruction 2026-12-23; implementation NOT AUTHORIZED); PR3 NOT AUTHORIZED.**
 
 **Riwayat status 2026-12-17:** ADR-028 keseluruhan berstatus PROPOSED; hanya pengecualian terbatas PR1 yang diterima saat itu. Phase 11 tetap menjadi gerbang default untuk scope Phase 12 lainnya; lihat pembaruan terkini di bawah dan ADR-029.
 
@@ -440,10 +440,10 @@ Baseline 30–50 pertanyaan yang dibekukan sebelum PR1 **tidak tercapai**; evalu
 | ID | Keputusan | Status |
 |----|-----------|--------|
 | D1 | Koreksi retrieval kategori nonaktif | **DEFERRED — OUTSIDE PR #24** |
-| D2 | `lastIntent` opsional dan desain ulang contract test | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D3 | Kebijakan OOS: Option A atau Option B | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D4 | Bukti kelanjutan satu giliran | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D5 | `effectiveIntent` dan semantik `intent`/telemetry/serialisasi | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
+| D2 | `lastIntent` opsional dan desain ulang contract test | REOPENED for PM/Owner decision (PR2-B2 governance update 2026-12-23; previous D4-c deferral remains in historical record) |
+| D3 | Kebijakan OOS: Option A atau Option B | REOPENED for PM/Owner decision (PR2-B2 governance update 2026-12-23; previous D4-c deferral remains in historical record) |
+| D4 | Bukti kelanjutan satu giliran | REOPENED for PM/Owner decision (PR2-B2 governance update 2026-12-23; previous D4-c deferral remains in historical record) |
+| D5 | `effectiveIntent` dan semantik `intent`/telemetry/serialisasi | REOPENED for PM/Owner decision (PR2-B2 governance update 2026-12-23; previous D4-c deferral remains in historical record) |
 | D6 | Penomoran fase dan heading fitur ditunda | PENDING PM |
 | D7 | Deviasi PR1 | DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. |
 | D8 | Evaluasi retrospektif Track B, 30 pertanyaan | EXECUTED; PM ACCEPTED WITH LIMITATIONS (gold-intent backend comparison, not Model K accuracy); D8-24 unresolved; corrected-report re-review pending |
@@ -468,9 +468,9 @@ Baseline 30–50 pertanyaan yang dibekukan sebelum PR1 **tidak tercapai**; evalu
 - **REPOSITORY-VERIFIED:** branch `feature/phase12-pr2b-chat-ux`, base `9a3fe013ee5e3b1896238073593b04852de777c9`, tiga commit di atas base. Feature commit `ae3e120f2e19442d26ef35d2360f659d3e363c8e` sudah di-push; remote branch cocok. B1 kemudian merged ke `main` (PR #30, merge `cfde96cc52d5f14af55fcf29c81edfb8316a34b3`).
 - **OWNER-CONFIRMED; Surefire reports inspected:** focused Maven 181 tests, 0 failures/errors/skips; full Maven 1,188 tests, 0 failures/errors, 7 skipped; kedua run `BUILD SUCCESS`. Owner menjalankan suite; hasil ini bukan GitHub Actions.
 - Claude melaporkan `PASS WITH NON-BLOCKING FINDINGS`; independensi review terbatas karena Claude ikut planning. Celah eksplisit pada test punctuation/Unicode dilaporkan non-blocking.
-- **PENDING:** uji `/api/v1/chat` dengan Model K aktual dan seeded venue areas. GitHub Actions PR CI pada head `0657cf7`: `build-test`, `docker`, `secret-scan`, `lint-test` success.
+- **PENDING (historical, superseded):** uji `/api/v1/chat` dengan Model K aktual dan seeded venue areas. GitHub Actions PR CI pada head `0657cf7`: `build-test`, `docker`, `secret-scan`, `lint-test` success. Superseded by OpenCode owner-provided runtime verification 2026-12-23: backend runtime PASS using actual Model K classifier; cases R1–R12 archived at `docs/evidence/phase12/pr2b1-runtime/report.md`. PR #31 merged the documentation/governance reconciliation.
 - **UNVERIFIED:** frontend consumption/rendering `quickReplies`; sebab Surefire fork-JVM shutdown warning. Rincian tujuh skip tercatat pada `docs/DECISIONS.md`.
-- Phase 11 tetap `IN PROGRESS`; DoD 4 tetap terbuka. ADR-029 exception hanya berlaku bagi PR1, PR2-A, dan PR2-B1. PR2-B2 DEFERRED (keputusan PM 2026-12-22); tidak ada implementasi, perubahan API, atau perubahan routing. PR3 `NOT AUTHORIZED`.
+- Phase 11 tetap `IN PROGRESS`; DoD 4 tetap terbuka. ADR-029 exception hanya berlaku bagi PR1, PR2-A, dan PR2-B1. PR2-B2 REOPENED for design and evaluation preparation only (Owner instruction 2026-12-23); implementation NOT AUTHORIZED; tidak ada implementasi, perubahan API, atau perubahan routing dari B2. PR3 `NOT AUTHORIZED`. Tidak ada implementation PR baru untuk B1.
 
 ---
 
