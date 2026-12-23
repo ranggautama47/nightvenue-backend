@@ -1189,10 +1189,10 @@ A separate 30–50 customer-question set must be created and frozen before PR1. 
 | ID | Decision | Status |
 |----|----------|--------|
 | D1 | Inactive-category retrieval fix: include in PR1 or separate approved bug-fix PR | DEFERRED — OUTSIDE PR #24 |
-| D2 | Optional `lastIntent` contract and contract-test redesign | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D4 | Explicit one-turn continuation evidence | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
-| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | DEFERRED — PR2-B2 deferred by PM (2026-12-22) |
+| D2 | Optional `lastIntent` contract and contract-test redesign | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
+| D3 | OOS policy: Option A (narrow BR-24 amendment) or Option B (never override) | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
+| D4 | Explicit one-turn continuation evidence | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
+| D5 | `effectiveIntent` candidate, `intent` semantics, route-log semantics, serialization | OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS (previous D4-c deferral and 2026-12-23 PM recommendation remain in historical record) |
 | D6 | Phase numbering and deferred-feature heading | PENDING PM |
 | D7 | Deviasi PR1 | DITERIMA TERBATAS (implementation model NOT VERIFIED; independensi reviewer NOT ESTABLISHED). Penugasan author/reviewer untuk PR berikutnya tetap PENDING PM. |
 | D8 | Baseline question-set ownership and evaluation | EXECUTED; PM ACCEPTED WITH LIMITATIONS; frozen/gold-intent backend comparison, not Model K accuracy; D8-24 unresolved; corrected-report re-review pending |
@@ -1518,3 +1518,36 @@ PR2-B1 backend runtime acceptance: PASS. Phase 12 is not declared complete by th
 - PR3 remains **NOT AUTHORIZED**.
 
 No implementation PR for B1 or B2 is created by this update.
+
+### ADR-028 Addendum — PR2-B2 PM Recommendations (2026-12-23)
+
+**Status:** `PM RECOMMENDED (2026-12-23) - PENDING OWNER APPROVAL`. Not Owner approval. ADR-028 remains `PROPOSED` overall.
+
+- **D2:** `lastIntent` optional; only `MINIMUM_SPEND`; anything else grants no override; no migration.
+- **D3:** never override `OUT_OF_SCOPE`; no LLM call for it; theta unchanged.
+- **D4:** stateless untrusted client hint; cannot prove provenance, freshness, one-time use, or originating venue.
+- **D5:** `effectiveIntent` internal; raw Model K `intent` stays in response/telemetry.
+- **Scope:** continuation applies only to raw `VENUE_AREA >= theta`, exactly one active area in the current venue, approved filler list; none when classifier is down.
+
+**Current gates:**
+- PR2-B2 implementation: `NOT AUTHORIZED`
+- PR2-B2 DoD 4 exception: `NOT GRANTED`
+- Phase 11: `IN PROGRESS`, DoD 4 `OPEN`
+- Frontend `quickReplies`/`lastIntent` consumption: `UNVERIFIED`
+
+### ADR-028 Addendum — PR2-B2 Approval & PM GO WITH CONDITIONS (2026-12-24)
+
+**Status:** Owner approved D2–D5 for PR2-B2 implementation on 2026-12-24; PM verdict `GO WITH CONDITIONS`. ADR-028 remains `PROPOSED` overall. Previous statuses (including D4-c deferral 2026-12-22 and PM recommendations 2026-12-23) remain in the historical record above.
+
+**Decisions and binding constraints:**
+- **D2:** `lastIntent` optional; accepted value is `MINIMUM_SPEND` only; do not print `lastIntent` in `toString`.
+- **D3:** override applies only on the `LOCAL` path with raw intent `VENUE_AREA`, valid `MINIMUM_SPEND` hint, and D4 conditions met. Never alter `OUT_OF_SCOPE`, `ADVANCED_CONVERSATION`, below-theta, or classifier-down paths.
+- **D4:** must match exactly one active area in the current venue. All remaining tokens must come from a narrow filler whitelist justified by baseline candidate messages. Do not add `untuk`, `di`, `meja`, or `table` without evidence.
+- **D5:** `effectiveIntent` is an internal variable only. The response `intent` remains the raw Model K intent. Accepted limitation for B2 v1: telemetry log (`chat_route_logs`) does not yet distinguish B2 results from regular `VENUE_AREA`.
+
+**Phase 11 DoD 4 scoped exception (ADR-029 extension, 2026-12-24):**
+- PR2-B2 implementation: `AUTHORIZED`
+- Scoped Phase 11 DoD 4 exception granted **only** for PR2-B2 implementation and merge.
+- Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN`.
+- PR3 remains `NOT AUTHORIZED`.
+- Frontend `lastIntent` consumption/sending remains `UNVERIFIED` (separate integration verification, not a blocker for backend implementation).
