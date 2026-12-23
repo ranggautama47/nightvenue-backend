@@ -98,3 +98,13 @@ The original sentence above ("No Maven tests, builds, Docker rebuilds, endpoint 
 - PR2-B2 DoD 4 exception: `NOT GRANTED`
 - Phase 11: `IN PROGRESS`, DoD 4 `OPEN`
 - Frontend `quickReplies`/`lastIntent` consumption: `UNVERIFIED`
+
+## Addendum (2026-12-24)
+
+Superseding the 2026-12-23 authorization status above (preserved as history):
+
+- D2–D5: `OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS`
+- PR2-B2 implementation: `AUTHORIZED` (scoped Phase 11 DoD 4 exception granted for PR2-B2 implementation and merge only via ADR-029)
+- Phase 11: `IN PROGRESS`, DoD 4 `OPEN`
+- PR3: `NOT AUTHORIZED`
+- Frontend `quickReplies`/`lastIntent` consumption: `UNVERIFIED`

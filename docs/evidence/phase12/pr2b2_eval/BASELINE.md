@@ -88,3 +88,15 @@ Under the PM-recommended guard (continuation applies only to raw `VENUE_AREA >= 
 - **Area split of the 9 `VENUE_AREA` candidates:** VIP **2**, Main Floor **6**, Bar Side **1**.
 - 7 of the 9 candidates are in areas with `minimum_spend = 0`, so the potential user value is limited.
 - **Governance status:** D2–D5 `PM RECOMMENDED (2026-12-23) - PENDING OWNER APPROVAL`; PR2-B2 implementation `NOT AUTHORIZED`; PR2-B2 DoD 4 exception `NOT GRANTED`; Phase 11 `IN PROGRESS`, DoD 4 `OPEN`; frontend `quickReplies`/`lastIntent` consumption `UNVERIFIED`.
+
+---
+
+## 6. Addendum — Authorization Update (2026-12-24)
+
+Superseding the 2026-12-23 authorization status in Section 5 (preserved as history):
+
+- D2–D5: `OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS`
+- PR2-B2 implementation: `AUTHORIZED` (scoped Phase 11 DoD 4 exception granted for PR2-B2 implementation and merge only via ADR-029)
+- Phase 11: `IN PROGRESS`, DoD 4 `OPEN`
+- PR3: `NOT AUTHORIZED`
+- Frontend `quickReplies`/`lastIntent` consumption: `UNVERIFIED`
