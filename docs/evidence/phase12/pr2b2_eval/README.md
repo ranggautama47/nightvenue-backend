@@ -3,7 +3,7 @@
 **Status:** Owner/PM review draft. Not approved, frozen, or executed.
 **Draft ID:** `pr2b2-eval-v1.0.0-draft`
 **Branch base:** `26642a201252ed0d0c2d9ff1702ff9c02978fa60`
-**Scope:** Design and evaluation preparation only. PR2-B2 implementation remains unauthorized.
+**Scope:** Design and evaluation preparation only. This dataset remains `DRAFT`, not frozen, not executed, and without approved gold labels. As of 2026-12-24, PR2-B2 implementation is **AUTHORIZED** with conditions and a scoped Phase 11 DoD 4 exception (implementation and merge only via ADR-029); see the 2026-12-24 addendum below. Frontend `lastIntent` sending/consumption remains `UNVERIFIED`.
 
 The dataset separates each scenario from its request-condition rows. Every expanded row repeats the required context and expected-value fields, so the test runner need not infer field values from its parent scenario. See [schema.json](./schema.json) and [coverage-matrix.md](./coverage-matrix.md).
 
@@ -43,11 +43,11 @@ Each row records the previous user message, the prior bot response, response kin
 `expectedEffectiveIntent` and `expectedPolicyOutcome` separately require the raw classifier label, confidence, supplied hint validation, area match, filler-list approval, classifier availability, and existing confidence-based routing:
 
 1. Record the raw Model K prediction and confidence at execution time. Both fields remain null in this draft.
-2. Validate the optional hint under the still-provisional D2 decision.
-3. Apply lexical/context eligibility under the still-provisional D4 decision.
+2. Validate the optional hint under the D2 decision (provisional at draft time; Owner approved 2026-12-24: `MINIMUM_SPEND` only).
+3. Apply lexical/context eligibility under the D4 decision (provisional at draft time; Owner approved 2026-12-24: exactly one active area in the current venue and narrow filler whitelist).
 4. Preserve the existing raw-intent routing policy unless written D2–D5 decisions authorize a continuation override.
-5. Under the conservative proposed policy, never override raw `OUT_OF_SCOPE` or call an LLM for it. Do not override `ADVANCED_CONVERSATION` without explicit approval.
-6. When the classifier is unavailable, do not invent an intent or apply a continuation override. Continuation behavior is `PENDING_D4_DECISION`; retain deterministic fallback or existing fail-closed behavior.
+5. Under approved D3 (2026-12-24), override applies only on the `LOCAL` path with raw intent `VENUE_AREA`, valid `MINIMUM_SPEND` hint, and D4 conditions met. Never override `OUT_OF_SCOPE`, `ADVANCED_CONVERSATION`, below-theta, or classifier-down paths.
+6. When the classifier is unavailable, do not invent an intent or apply a continuation override. At draft time this was labeled `PENDING_D4_DECISION` (historical); under the 2026-12-24 decision, classifier-down paths must not be overridden—retain deterministic fallback or existing fail-closed behavior.
 
 No draft row predicts a Model K label, confidence, route, or answer from a live classifier run. Gold labels remain pending Owner/PM approval.
 
@@ -79,9 +79,10 @@ The JSON Schema uses Draft 2020-12. Each JSONL line is one scenario record with 
 
 ## Governance and evaluation gates
 
-- D2–D5 remain provisional and reopened for written Owner/PM decisions.
-- Phase 11 remains `IN PROGRESS`; DoD 4 remains open. No B2-specific implementation exception or implementation GO exists.
-- PR2-B2 implementation and PR3 remain unauthorized.
+- **Historical (at draft time, superseded 2026-12-24):** D2–D5 were provisional/reopened, no B2-specific exception existed, and PR2-B2 implementation was unauthorized. Current status (see 2026-12-24 addendum below): D2–D5 `OWNER APPROVED (2026-12-24); PM verdict GO WITH CONDITIONS`; PR2-B2 implementation `AUTHORIZED` with scoped Phase 11 DoD 4 exception (implementation and merge only via ADR-029).
+- Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN`.
+- PR3 remains `NOT AUTHORIZED`.
+- Frontend `quickReplies`/`lastIntent` consumption remains `UNVERIFIED`.
 - Keep this draft separate from Model K training, validation, tuning, and heldout data. Do not use results to retrain Model K or retune theta.
 - Obtain written Owner/PM approval, independent label review, approved fixture recipes, and exact model/runtime identity before freezing any dataset.
 - Require zero BR-24, wrong-area-price, invalid/forbidden-hint, or unintended-LLM violations. Report topic-change false continuations and correct continuation outcomes separately. Paired rows are not independent samples.

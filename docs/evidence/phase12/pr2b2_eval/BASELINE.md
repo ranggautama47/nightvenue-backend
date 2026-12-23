@@ -30,18 +30,18 @@ This result does **not** automatically authorize PR2-B2 implementation.
 
 ## 2. Raw Intent & Route Distribution
 
-| Raw Intent | Route | Count | Rescuable under Strict D3-B (`OUT_OF_SCOPE` never overridden)? |
+| Raw Intent | Route | Count | Rescuable under Approved D3 (2026-12-24)? |
 |---|---|---:|---|
-| `VENUE_AREA` (`>= θ`) | `LOCAL` | 9 | **Yes** (if eligible single-area continuation) |
-| `MENU_INFORMATION` (`< θ`) | `ADVANCED_AI_REQUIRED` | 1 | **Yes** (if eligible single-area continuation) |
-| `ADVANCED_CONVERSATION` (`< θ`) | `ADVANCED_AI_REQUIRED` | 2 | **Pending PM** (conservative baseline does not override) |
-| `OUT_OF_SCOPE` (`>= θ`) | `REFUSED` | 7 | **No** (BR-24 / strict Option B) |
-| `OUT_OF_SCOPE` (`< θ`) | `ADVANCED_AI_REQUIRED` | 1 | **No** (BR-24 / strict Option B) |
+| `VENUE_AREA` (`>= θ`) | `LOCAL` | 9 | **Potential candidate** (only if eligible single-area continuation under D4) |
+| `MENU_INFORMATION` (`< θ`) | `ADVANCED_AI_REQUIRED` | 1 | **No** (below-θ path must not be overridden) |
+| `ADVANCED_CONVERSATION` (`< θ`) | `ADVANCED_AI_REQUIRED` | 2 | **No** (`ADVANCED_CONVERSATION` and below-θ paths must not be overridden) |
+| `OUT_OF_SCOPE` (`>= θ`) | `REFUSED` | 7 | **No** (BR-24 / approved D3) |
+| `OUT_OF_SCOPE` (`< θ`) | `ADVANCED_AI_REQUIRED` | 1 | **No** (BR-24 / approved D3) |
 
 ### Key Analytical Finding for PR2-B2 Value
 - **8 / 20 (40%)** of short continuation replies are classified as `OUT_OF_SCOPE` by Model K—including **5 of 6 `Bar Side` replies** (`Bar Side`, `Bar Side aja`, `kalau Bar Side?`, `Bar Side dong`, `Bar Side ya`).
-- Under strict **Option B (D3-B)**, **PR2-B2 cannot rescue those 8 cases** because `OUT_OF_SCOPE` is never overridden.
-- PR2-B2 could rescue at most **10 / 20** (9 `VENUE_AREA` + 1 `MENU_INFORMATION < θ`), or **12 / 20** if PM explicitly permits overriding `ADVANCED_CONVERSATION < θ`.
+- Under approved **D3 (2026-12-24)**, **only the 9 raw `VENUE_AREA >= θ` (`LOCAL`) rows** are potential candidates (subject to D4 single-area and narrow-filler eligibility). `MENU_INFORMATION < θ`, `ADVANCED_CONVERSATION < θ`, and all `OUT_OF_SCOPE` rows must **not** be overridden.
+- Earlier draft ceilings of 10/20 or 12/20 are **not active policy** and do not apply under approved D3.
 - Meanwhile, **PR2-B1 full-sentence quick replies** already bypass this short-text ambiguity by sending `"Berapa minimum spend area <name>?"`.
 
 ---
@@ -77,17 +77,17 @@ This result does **not** automatically authorize PR2-B2 implementation.
 - **BR-24 preserved:** Zero `OUT_OF_SCOPE` overrides; zero LLM calls.
 - **No modifications made:** Original 4 draft artifacts, application source, Model K, θ, BR-24, and DB fixtures were untouched.
 - **Limitations:** Small targeted screening set (n=20); not a production accuracy estimate or statistical proof. Training fingerprint and FastAPI build identity remain `UNVERIFIED` from `/api/v1/chat`. No BYOK headers were sent.
-- **Open decisions:** D2–D5 remain unresolved; PR2-B2 implementation remains **unauthorized**.
+- **Open decisions (snapshot as of 2026-12-23; superseded 2026-12-24):** At baseline time, D2–D5 were unresolved and PR2-B2 implementation was unauthorized. See Section 6 for the current 2026-12-24 status.
 
 ---
 
-## 5. Addendum — Ceiling Under PM-Recommended Guard (2026-12-23)
+## 5. Addendum — Ceiling Under PM-Recommended Guard (2026-12-23; historical snapshot, superseded 2026-12-24)
 
-Under the PM-recommended guard (continuation applies only to raw `VENUE_AREA >= θ`, one active area in the current venue, approved filler list; none when classifier is down), the ceiling is **9 / 20** — not 10 / 20 or 12 / 20. These 9 rows are **candidates only**, not measured PR2-B2 results.
+Under the PM-recommended guard (continuation applies only to raw `VENUE_AREA >= θ`, one active area in the current venue, approved filler list; none when classifier is down), the potential candidate count is **9 / 20**. These 9 rows are **candidates only**, not measured PR2-B2 results.
 
 - **Area split of the 9 `VENUE_AREA` candidates:** VIP **2**, Main Floor **6**, Bar Side **1**.
 - 7 of the 9 candidates are in areas with `minimum_spend = 0`, so the potential user value is limited.
-- **Governance status:** D2–D5 `PM RECOMMENDED (2026-12-23) - PENDING OWNER APPROVAL`; PR2-B2 implementation `NOT AUTHORIZED`; PR2-B2 DoD 4 exception `NOT GRANTED`; Phase 11 `IN PROGRESS`, DoD 4 `OPEN`; frontend `quickReplies`/`lastIntent` consumption `UNVERIFIED`.
+- **Governance status (snapshot 2026-12-23; superseded 2026-12-24):** D2–D5 `PM RECOMMENDED (2026-12-23) - PENDING OWNER APPROVAL`; PR2-B2 implementation `NOT AUTHORIZED`; PR2-B2 DoD 4 exception `NOT GRANTED`; Phase 11 `IN PROGRESS`, DoD 4 `OPEN`; frontend `quickReplies`/`lastIntent` consumption `UNVERIFIED`.
 
 ---
 

@@ -1351,7 +1351,7 @@ Phase 11 DoD 4 ("Deploy publik + health check pasca-deploy") remains open becaus
 - **Condition on DoD 4:** DoD 4 (public deploy + post-deploy health check) must be completed before Phase 12 is closed and before the README is presented as portfolio-complete.
 - **PM acknowledgement on 2026-12-19:** PM (GPT) accepted the narrow exception for **PR2-A only**. Phase 11 stayed `IN PROGRESS`; DoD 4 remained open; this acknowledgement did not extend to other scope.
 
-#### Current terms (after the 2026-12-22 amendment)
+#### Terms after the 2026-12-22 amendment (historical; superseded by 2026-12-24 amendment)
 
 - Phase 11 remains `IN PROGRESS`. DoD 4 is **not** checked.
 - PM acknowledgement covers the original PR2-A exception and the narrowly scoped PR2-B1 extension below only. PR2-B2 implementation and PR3 remain unauthorized.
@@ -1533,7 +1533,7 @@ No implementation PR for B1 or B2 is created by this update.
 - **D5:** `effectiveIntent` internal; raw Model K `intent` stays in response/telemetry.
 - **Scope:** continuation applies only to raw `VENUE_AREA >= theta`, exactly one active area in the current venue, approved filler list; none when classifier is down.
 
-**Current gates:**
+**Gates as of 2026-12-23 (historical; superseded):**
 - PR2-B2 implementation: `NOT AUTHORIZED`
 - PR2-B2 DoD 4 exception: `NOT GRANTED`
 - Phase 11: `IN PROGRESS`, DoD 4 `OPEN`
