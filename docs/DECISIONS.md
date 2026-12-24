@@ -1555,3 +1555,16 @@ No implementation PR for B1 or B2 is created by this update.
 - Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN`.
 - PR3 remains `NOT AUTHORIZED`.
 - Frontend `lastIntent` consumption/sending remains `UNVERIFIED` (separate integration verification, not a blocker for backend implementation).
+
+### ADR-028 Addendum — Limited D3/D4 Amendment for Area-Only Resolution (2026-12-24)
+
+**Status:** Owner approved (2026-12-24) on branch `fix/chat-area-resolution`. ADR-028 remains `PROPOSED` overall.
+
+- **D3 (limited amendment):** When the classifier is available and the message satisfies `areaOnly` (exact single active area via `ChatAreaMatcher.Matched`, empty `conjoinedUnresolvedTokens`, and all `unresolvedTokens` inside `{area, ya, yang, aja, kalau, saja, dong}`), the backend routes `LOCAL` deterministically regardless of raw classifier label/confidence (including `OUT_OF_SCOPE`, `ADVANCED_CONVERSATION`, or below-theta):
+  - With `lastIntent = MINIMUM_SPEND`: effective intent is `MINIMUM_SPEND` (existing minimum-spend handler).
+  - With no `lastIntent` (null/blank): effective intent is `VENUE_AREA` (existing venue-area handler).
+- **D4 (filler update):** `dong` is added to the approved filler whitelist for `areaOnly` resolution.
+- **Classifier evidence:** Raw Model K `intent`, `confidence`, and `modelVersion` remain untouched in both `ChatResponse` and `chat_route_logs`. Route `LOCAL` may therefore be logged alongside a raw `OUT_OF_SCOPE` intent.
+- **LLM & BR-24:** Resolved `areaOnly` requests never invoke an LLM, even with BYOK credentials present. `BR-24` is unchanged.
+- **Out of scope:** `quickReplies` with more than three options remain out of scope for separate work.
+- **Governance:** Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN` (exception scoped to this PR only). PR3 remains `NOT AUTHORIZED`.
