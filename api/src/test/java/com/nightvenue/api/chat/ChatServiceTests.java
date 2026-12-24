@@ -340,15 +340,45 @@ class ChatServiceTests {
         assertEquals("LOCAL", mainFloor.route());
         assertEquals("VENUE_AREA", mainFloor.intent());
         assertFalse(mainFloor.answer().contains("Rp 0"), "Must not print Rp 0: " + mainFloor.answer());
+        assertTrue(mainFloor.answer().contains("minimum spend"),
+                "Expected minimum-spend answer for Main Floor: " + mainFloor.answer());
 
         ChatResponse barSide = serviceWithRealAnswers.handle(VENUE_ID, "area Bar Side", Optional.empty(), "MINIMUM_SPEND");
         assertEquals("LOCAL", barSide.route());
         assertEquals("VENUE_AREA", barSide.intent());
         assertFalse(barSide.answer().contains("Rp 0"), "Must not print Rp 0: " + barSide.answer());
+        assertTrue(barSide.answer().contains("minimum spend"),
+                "Expected minimum-spend answer for Bar Side: " + barSide.answer());
 
         ArgumentCaptor<ChatRouteLogEntry> captor = ArgumentCaptor.forClass(ChatRouteLogEntry.class);
         verify(chatRepository, times(3)).insertChatRouteLog(captor.capture());
         assertTrue(captor.getAllValues().stream().allMatch(log -> "VENUE_AREA".equals(log.intent())));
+    }
+
+    @Test
+    void venueAreaQuestionWithoutAreaMatchDoesNotUseMinimumSpendContinuation() {
+        String message = "Berapa pajak yang dikenakan di venue ini?";
+        BigDecimal confidence = new BigDecimal("0.2799");
+        when(chatRepository.findActivePublicTables(VENUE_ID)).thenReturn(List.of(
+                new PublicTableInfo("VIP", 5_000_000L, "AVAILABLE")
+        ));
+        when(classifierClient.classify(message))
+                .thenReturn(new ChatClassifierOutcome(
+                        new ChatClassification(ChatIntent.VENUE_AREA, confidence, "v1"), 7));
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.VENUE_AREA, message))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Informasi venue tersedia."));
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, message))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Minimum spend VIP Rp 5.000.000."));
+
+        ChatResponse response = service.handle(VENUE_ID, message, Optional.empty(), "MINIMUM_SPEND");
+
+        assertTrue(confidence.compareTo(THETA) > 0);
+        assertEquals("LOCAL", response.route());
+        assertEquals("VENUE_AREA", response.intent());
+        assertFalse(response.answer().contains("5.000.000"));
+        verify(chatRepository).findActivePublicTables(VENUE_ID);
+        verify(answerService).answerLocalResult(VENUE_ID, VENUE, ChatIntent.VENUE_AREA, message);
+        verify(answerService, never()).answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, message);
     }
 
     @Test
