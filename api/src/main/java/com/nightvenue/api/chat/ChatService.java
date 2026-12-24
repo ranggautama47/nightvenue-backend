@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class ChatService {
@@ -24,6 +25,9 @@ public class ChatService {
             Never claim to create, change, cancel, or pay for a booking or order, and never promise to do so.
             Reply in plain text only; never output code fences or code blocks.
             If the supplied facts do not contain the answer, say so plainly and briefly.""";
+
+    private static final Set<String> CONTINUATION_FILLERS =
+            Set.of("area", "ya", "yang", "aja", "kalau", "saja");
 
     private final ChatRepository chatRepository;
     private final ChatClassifierClient classifierClient;
@@ -96,10 +100,20 @@ public class ChatService {
 
     public ChatResponse handle(long venueId, String strippedMessage, LlmCredentials credentials) {
         return handle(venueId, strippedMessage,
-                credentials == null ? Optional.empty() : Optional.of(credentials));
+                credentials == null ? Optional.empty() : Optional.of(credentials), null);
     }
 
     public ChatResponse handle(long venueId, String strippedMessage, Optional<LlmCredentials> credentials) {
+        return handle(venueId, strippedMessage, credentials, null);
+    }
+
+    public ChatResponse handle(long venueId, String strippedMessage, LlmCredentials credentials, String lastIntent) {
+        return handle(venueId, strippedMessage,
+                credentials == null ? Optional.empty() : Optional.of(credentials), lastIntent);
+    }
+
+    public ChatResponse handle(long venueId, String strippedMessage, Optional<LlmCredentials> credentials,
+                               String lastIntent) {
         PublicVenueProfile venue = chatRepository.findActivePublicVenue(venueId)
                 .orElseThrow(VenueNotFound::new);
 
@@ -126,8 +140,10 @@ public class ChatService {
             route = routingPolicy.route(classification);
             switch (route) {
                 case LOCAL -> {
+                    ChatIntent effectiveIntent = resolveEffectiveIntent(
+                            venueId, classification.intent(), strippedMessage, lastIntent);
                     ChatAnswerService.AnswerResult result =
-                            answerService.answerLocalResult(venueId, venue, classification.intent(), strippedMessage);
+                            answerService.answerLocalResult(venueId, venue, effectiveIntent, strippedMessage);
                     answer = result.answer();
                     quickReplies = result.quickReplies();
                 }
@@ -232,6 +248,20 @@ public class ChatService {
         }
 
         return new ChatResponse(answer, route.name(), intent, confidence, modelVersion, quickReplies);
+    }
+
+    private ChatIntent resolveEffectiveIntent(long venueId, ChatIntent rawIntent, String message, String lastIntent) {
+        if (rawIntent != ChatIntent.VENUE_AREA || !"MINIMUM_SPEND".equals(lastIntent)) {
+            return rawIntent;
+        }
+        List<PublicTableInfo> tables = chatRepository.findActivePublicTables(venueId);
+        ChatAreaMatcher.Match match = ChatAreaMatcher.match(message, tables);
+        if (match instanceof ChatAreaMatcher.Matched
+                && match.conjoinedUnresolvedTokens().isEmpty()
+                && CONTINUATION_FILLERS.containsAll(match.unresolvedTokens())) {
+            return ChatIntent.MINIMUM_SPEND;
+        }
+        return rawIntent;
     }
 
     private static String toStoredLlmProvider(LlmProviderType provider) {
