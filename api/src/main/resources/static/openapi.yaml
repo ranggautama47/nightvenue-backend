@@ -1116,6 +1116,9 @@ components:
         message:
           type: string
           description: 1 to 500 Unicode code points after trimming
+        lastIntent:
+          type: string
+          description: Optional untrusted client hint for one-turn continuation (only MINIMUM_SPEND is honored)
     QuickReply:
       type: object
       required: [label, message]

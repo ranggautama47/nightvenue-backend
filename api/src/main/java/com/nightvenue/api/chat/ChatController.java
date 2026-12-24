@@ -38,6 +38,7 @@ public class ChatController {
         if (stripped.codePointCount(0, stripped.length()) > MAX_MESSAGE_CODE_POINTS) {
             throw new BusinessRuleViolation("message must not exceed 500 code points");
         }
-        return chatService.handle(request.venueId(), stripped, LlmCredentials.parse(provider, key));
+        return chatService.handle(request.venueId(), stripped, LlmCredentials.parse(provider, key),
+                request.lastIntent());
     }
 }

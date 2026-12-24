@@ -103,8 +103,10 @@ class ChatOpenApiContractTests {
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         assertEquals(componentNames, new LinkedHashSet<>(properties.keySet()),
                 "ChatRequest property names must match record component names");
-        assertEquals(componentNames, new LinkedHashSet<>((List<String>) chatRequestSchema.get("required")),
-                "ChatRequest required names must match record component names");
+        Set<String> expectedRequired = new LinkedHashSet<>(componentNames);
+        expectedRequired.remove("lastIntent");
+        assertEquals(expectedRequired, new LinkedHashSet<>((List<String>) chatRequestSchema.get("required")),
+                "ChatRequest required names must keep venueId and message required (only lastIntent is optional)");
     }
 
     @Test

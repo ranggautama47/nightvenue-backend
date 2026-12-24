@@ -476,6 +476,70 @@ class ChatApiIntegrationTests {
                         org.hamcrest.Matchers.containsString("Rp 1.000.000"))));
     }
 
+    @Test
+    void minimumSpendContinuationViaHttpJsonOverridesOnlyValidMatchedArea() throws Exception {
+        insertTable(activeVenueId, "T01", "VIP", 5_000_000, "AVAILABLE", true);
+        insertTable(activeVenueId, "T02", "Main Floor", 0, "AVAILABLE", true);
+        insertTable(activeVenueId, "T03", "Bar Side", 0, "AVAILABLE", true);
+        stub.respond(200, "{\"intent\":\"VENUE_AREA\",\"confidence\":0.9,\"modelVersion\":\"k-v1\"}");
+
+        // With valid hint -> VIP minimum spend, raw intent stays VENUE_AREA
+        mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"VIP\",\"lastIntent\":\"MINIMUM_SPEND\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("LOCAL"))
+                .andExpect(jsonPath("$.intent").value("VENUE_AREA"))
+                .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.containsString("Rp 5.000.000")));
+
+        // Without hint -> area list, unchanged
+        mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"VIP\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.route").value("LOCAL"))
+                .andExpect(jsonPath("$.intent").value("VENUE_AREA"))
+                .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("Main Floor"),
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Rp 5.000.000")))));
+
+        // Non-string lastIntent (number / object): never produces an override
+        var numberResult = mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"VIP\",\"lastIntent\":123}"))
+                .andReturn().getResponse();
+        assertFalse(numberResult.getContentAsString().contains("Rp 5.000.000"),
+                "Numeric lastIntent (status=" + numberResult.getStatus() + ") must never trigger override");
+
+        var objectResult = mvc.perform(post(CHAT_URL)
+                        .contentType("application/json")
+                        .content("{\"venueId\":" + activeVenueId + ",\"message\":\"VIP\",\"lastIntent\":{}}"))
+                .andReturn().getResponse();
+        assertFalse(objectResult.getContentAsString().contains("Rp 5.000.000"),
+                "Object lastIntent (status=" + objectResult.getStatus() + ") must never trigger override");
+
+        // Partial ("Bar") and unknown ("Skybox") with hint: no price, same answer as without hint
+        for (String message : new String[]{"Bar", "Skybox"}) {
+            String withoutHint = mvc.perform(post(CHAT_URL)
+                            .contentType("application/json")
+                            .content("{\"venueId\":" + activeVenueId + ",\"message\":\"" + message + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.route").value("LOCAL"))
+                    .andExpect(jsonPath("$.intent").value("VENUE_AREA"))
+                    .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Rp"))))
+                    .andReturn().getResponse().getContentAsString();
+            String withHint = mvc.perform(post(CHAT_URL)
+                            .contentType("application/json")
+                            .content("{\"venueId\":" + activeVenueId + ",\"message\":\"" + message + "\",\"lastIntent\":\"MINIMUM_SPEND\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.route").value("LOCAL"))
+                    .andExpect(jsonPath("$.intent").value("VENUE_AREA"))
+                    .andExpect(jsonPath("$.answer").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Rp"))))
+                    .andReturn().getResponse().getContentAsString();
+            assertEquals(withoutHint, withHint, message + " with hint must match response without hint");
+        }
+    }
+
     private void insertTable(long venueId, String code, String area, long minimumSpend, String status, boolean active) {
         jdbc.update("""
                 INSERT INTO venue_tables (venue_id, code, area, capacity, minimum_spend, status, is_active, version)
