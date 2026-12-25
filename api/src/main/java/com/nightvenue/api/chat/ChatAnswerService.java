@@ -77,7 +77,9 @@ public class ChatAnswerService {
             "kak", "kakak", "ka", "gan", "bang", "mas", "mbak", "bro", "sis", "om", "pak", "bu",
             "deh", "kok", "halo", "hai", "hi", "gak", "ga", "nggak", "berapaan", "brp", "kalo",
             "tau", "tahu", "disini", "sekarang", "saya", "aku", "tanya", "kira", "makasih", "here",
-            "paling", "murah"
+            "paling", "murah",
+            "kan", "tuh", "loh", "lho", "yah", "mah", "doang", "bos", "boss", "guys",
+            "mimin", "admin", "cuy", "gimana", "gmn", "kayak", "emang"
     );
 
     private final ChatRepository chatRepository;
