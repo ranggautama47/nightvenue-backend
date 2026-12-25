@@ -584,4 +584,85 @@ class ChatServiceTests {
         }
         verify(answerService, never()).answerLocalResult(anyLong(), any(), any(), anyString());
     }
+
+    @Test
+    void conversationalMinimumSpendQuestionsResolveBarSideWithoutRpZero() {
+        List<PublicTableInfo> tables = List.of(
+                new PublicTableInfo("VIP", 5_000_000L, "AVAILABLE"),
+                new PublicTableInfo("Main Floor", 0L, "AVAILABLE"),
+                new PublicTableInfo("Bar Side", 0L, "AVAILABLE")
+        );
+        when(chatRepository.findActivePublicTables(VENUE_ID)).thenReturn(tables);
+
+        ChatAnswerService realAnswerService = new ChatAnswerService(
+                chatRepository, mock(ChatVenueTimeRepository.class), mock(BusinessDateService.class));
+        ChatProperties props = new ChatProperties();
+        props.setConfidenceThreshold(THETA);
+        ChatService serviceWithRealAnswers = new ChatService(
+                chatRepository, classifierClient, new ChatRoutingPolicy(props),
+                realAnswerService, fallbackMatcher, FIXED_CLOCK);
+
+        List<String> conversational = List.of(
+                "Kak, minimum spend Bar Side berapa ya?",
+                "Bro, Bar Side min spend berapaan?",
+                "Min, kalau Bar Side kena minimum spend nggak?",
+                "Bar Side tuh ada minimum spend nggak sih?",
+                "Buat area Bar Side minimal spend-nya berapa, Bang?",
+                "Kalau duduk di Bar Side, kena minimum charge nggak?",
+                "Bar Side free minimum spend kan?",
+                "Area Bar Side nih berapa min spend-nya?"
+        );
+
+        for (String message : conversational) {
+            when(classifierClient.classify(message))
+                    .thenReturn(new ChatClassifierOutcome(
+                            new ChatClassification(ChatIntent.MINIMUM_SPEND, new BigDecimal("0.90"), "v1"), 5));
+
+            ChatResponse response = serviceWithRealAnswers.handle(VENUE_ID, message, Optional.empty(), null);
+            assertEquals("LOCAL", response.route(), message);
+            assertEquals("MINIMUM_SPEND", response.intent(), message);
+            assertTrue(response.answer().contains("Bar Side"), message + " -> " + response.answer());
+            assertTrue(response.answer().contains("minimum spend"), message + " -> " + response.answer());
+            assertFalse(response.answer().contains("Rp 0"), message + " -> " + response.answer());
+        }
+    }
+
+    @Test
+    void continuationWithApprovedFillersOverridesAndNonApprovedFillersDoNot() {
+        List<PublicTableInfo> tables = List.of(
+                new PublicTableInfo("VIP", 5_000_000L, "AVAILABLE"),
+                new PublicTableInfo("Bar Side", 0L, "AVAILABLE")
+        );
+        when(chatRepository.findActivePublicTables(VENUE_ID)).thenReturn(tables);
+
+        ChatAnswerService realAnswerService = new ChatAnswerService(
+                chatRepository, mock(ChatVenueTimeRepository.class), mock(BusinessDateService.class));
+        ChatProperties props = new ChatProperties();
+        props.setConfidenceThreshold(THETA);
+        ChatService serviceWithRealAnswers = new ChatService(
+                chatRepository, classifierClient, new ChatRoutingPolicy(props),
+                realAnswerService, fallbackMatcher, FIXED_CLOCK);
+
+        // Approved D4 fillers: override OUT_OF_SCOPE -> LOCAL (effective MINIMUM_SPEND)
+        for (String message : List.of("Bar Side dong", "Bar Side aja", "Yang Bar Side ya")) {
+            when(classifierClient.classify(message))
+                    .thenReturn(new ChatClassifierOutcome(
+                            new ChatClassification(ChatIntent.OUT_OF_SCOPE, THETA, "v1"), 5));
+            ChatResponse response = serviceWithRealAnswers.handle(VENUE_ID, message, Optional.empty(), "MINIMUM_SPEND");
+            assertEquals("LOCAL", response.route(), message);
+            assertEquals("OUT_OF_SCOPE", response.intent(), message);
+            assertTrue(response.answer().contains("Bar Side"), message + " -> " + response.answer());
+            assertFalse(response.answer().contains("Rp 0"), message + " -> " + response.answer());
+        }
+
+        // Fillers NOT in approved D4 CONTINUATION_FILLERS: must NOT override OUT_OF_SCOPE
+        for (String message : List.of("Bar Side nih", "Kalau Bar Side gimana?", "Bar Side berapa ya?", "Area Bar Side, Kak")) {
+            when(classifierClient.classify(message))
+                    .thenReturn(new ChatClassifierOutcome(
+                            new ChatClassification(ChatIntent.OUT_OF_SCOPE, THETA, "v1"), 5));
+            ChatResponse response = serviceWithRealAnswers.handle(VENUE_ID, message, Optional.empty(), "MINIMUM_SPEND");
+            assertEquals("REFUSED", response.route(), message);
+            assertEquals("OUT_OF_SCOPE", response.intent(), message);
+        }
+    }
 }
