@@ -56,6 +56,7 @@ public class ChatAnswerService {
      * and time vocabulary. Exact and partial area mentions are removed before this filter.
      */
     private static final Set<String> GENERIC_MINIMUM_SPEND_TOKENS = Set.of(
+
             "a", "about", "active", "ada", "adakah", "aktif", "all", "am", "an", "and", "any", "apakah",
             "area", "areas", "are", "as", "at", "atau", "afternoon", "apply", "applies", "attached", "be",
             "belanja", "berapa", "berapakah", "besok", "bisa", "boleh", "bandingkan", "between", "can", "compare",
@@ -205,14 +206,33 @@ public class ChatAnswerService {
             // Only an unresolved token immediately after a connector that follows an area mention
             // is treated as a second requested area; unrelated conjunctions/residual words are ignored.
             if (!conjoinedUnknown.isEmpty()) {
+                ChatAreaMatcher.MultiAreaAnalysis multi = ChatAreaMatcher.analyzeMultiArea(message, tables);
+                if (multi.hasAreaExclusionNegation()) {
+                    return exclusionClarification(tables, multi.excludedDisplayNames());
+                }
+                if (multi.hasAlternativeConnector() || multi.hasUnresolvedAlternativeConnector()) {
+                    if (conjoinedUnknown.size() == 1 && !multi.exactAreas().isEmpty()) {
+                        return unknownAreaWithConfirmed(tables, multi.exactAreas(), " atau ");
+                    }
+                    return unknownArea(tables);
+                }
+                if (conjoinedUnknown.size() == 1 && !multi.exactAreas().isEmpty()) {
+                    return unknownAreaWithConfirmed(tables, multi.exactAreas(), " dan ");
+                }
                 return unknownArea(tables);
             }
             if (match instanceof ChatAreaMatcher.Matched matched) {
+                ChatAreaMatcher.MultiAreaAnalysis multi = ChatAreaMatcher.analyzeMultiArea(message, tables);
+                if (multi.hasAreaExclusionNegation()) {
+                    return exclusionClarification(tables, multi.excludedDisplayNames());
+                }
+                if (multi.hasAdjacentUnresolvedAreaCandidate()) {
+                    return unknownAreaWithConfirmed(tables, List.of(matched.area()), " dan ");
+                }
                 return AnswerResult.plain(renderAreaMinimumSpend(venueId, message, matched.area()));
             }
             if (match instanceof ChatAreaMatcher.Ambiguous ambiguous) {
-                return new AnswerResult(clarification(ambiguous.displayNames()),
-                        buildAreaQuickReplies(ambiguous.displayNames()));
+                return buildMultiAreaResponse(message, ambiguous, tables);
             }
             if (match instanceof ChatAreaMatcher.Partial partial) {
                 return new AnswerResult("Apakah yang Anda maksud area " + partial.displayNames().get(0) + "?",
@@ -312,6 +332,122 @@ public class ChatAnswerService {
             "Minimum spend area " + name + " berkisar " + range + ".",
             "Untuk area " + name + ", minimum spend berada di rentang " + range + ".",
             "Area " + name + " punya minimum spend yang berbeda-beda, dari " + range + ".");
+    }
+
+    private AnswerResult buildMultiAreaResponse(String message, ChatAreaMatcher.Ambiguous ambiguous,
+                                                  List<PublicTableInfo> tables) {
+        ChatAreaMatcher.MultiAreaAnalysis multi = ChatAreaMatcher.analyzeMultiArea(message, tables);
+        if (multi.hasAreaExclusionNegation()) {
+            List<String> allowed = ambiguous.displayNames().stream()
+                    .filter(name -> multi.excludedDisplayNames().stream().noneMatch(ex -> ex.equalsIgnoreCase(name)))
+                    .toList();
+            return new AnswerResult(clarification(ambiguous.displayNames()),
+                    buildAreaQuickReplies(allowed));
+        }
+        if (multi.hasAlternativeConnector()) {
+            return new AnswerResult(clarification(ambiguous.displayNames()),
+                    buildAreaQuickReplies(ambiguous.displayNames()));
+        }
+        if (!multi.partialDisplayNames().isEmpty()) {
+            List<QuickReply> chips = buildCombinedQuickReplies(
+                    multi.exactAreas().stream().map(ChatAreaMatcher.AreaFacts::displayName).toList(),
+                    multi.partialDisplayNames(), " dan ");
+            return new AnswerResult(clarification(ambiguous.displayNames()), chips);
+        }
+        if (multi.hasConjunctiveConnector() && multi.exactAreas().size() >= 2) {
+            return AnswerResult.plain(formatMultiAreaFacts(multi.exactAreas()));
+        }
+        return new AnswerResult(clarification(ambiguous.displayNames()),
+                buildAreaQuickReplies(ambiguous.displayNames()));
+    }
+
+    private String formatMultiAreaFacts(List<ChatAreaMatcher.AreaFacts> areas) {
+        List<String> parts = new ArrayList<>(areas.size());
+        for (ChatAreaMatcher.AreaFacts area : areas) {
+            parts.add(area.displayName() + ": " + formatAreaFactValue(area));
+        }
+        return String.join(". ", parts) + ".";
+    }
+
+    private String formatAreaFactValue(ChatAreaMatcher.AreaFacts area) {
+        if (area.allValuesZero()) {
+            return "tidak ada minimum spend";
+        }
+        if (area.hasZeroMinimumSpend()) {
+            String range = area.positiveValuesIdentical()
+                    ? formatRupiah(area.minPositiveSpend())
+                    : formatRupiah(area.minPositiveSpend()) + " sampai " + formatRupiah(area.maxPositiveSpend());
+            return "sebagian meja tanpa minimum spend, meja lainnya " + range;
+        }
+        if (area.positiveValuesIdentical()) {
+            return formatRupiah(area.minPositiveSpend());
+        }
+        return formatRupiah(area.minPositiveSpend()) + " sampai " + formatRupiah(area.maxPositiveSpend());
+    }
+
+    private AnswerResult unknownAreaWithConfirmed(List<PublicTableInfo> tables,
+                                                  List<ChatAreaMatcher.AreaFacts> confirmedAreas,
+                                                  String connector) {
+        Map<String, String> byNormalizedName = new LinkedHashMap<>();
+        for (PublicTableInfo table : tables) {
+            if (table.area() != null && !table.area().isBlank()) {
+                String displayName = table.area().trim();
+                byNormalizedName.putIfAbsent(displayName.toLowerCase(Locale.ROOT), displayName);
+            }
+        }
+        List<String> allAreas = new ArrayList<>(byNormalizedName.values());
+        List<String> confirmedNames = confirmedAreas.stream()
+                .map(ChatAreaMatcher.AreaFacts::displayName)
+                .toList();
+        List<String> candidates = allAreas.stream()
+                .filter(name -> confirmedNames.stream().noneMatch(c -> c.equalsIgnoreCase(name)))
+                .toList();
+        String answer = "Area yang Anda maksud belum dapat dipastikan. Area aktif: "
+                + String.join(", ", allAreas) + ". Silakan pilih salah satu area tersebut.";
+        return new AnswerResult(answer, buildCombinedQuickReplies(confirmedNames, candidates, connector));
+    }
+
+    private static List<QuickReply> buildCombinedQuickReplies(List<String> confirmedNames,
+                                                              List<String> candidates,
+                                                              String connector) {
+        if (candidates.isEmpty() || candidates.size() > MAX_QUICK_REPLIES) {
+            return List.of();
+        }
+        List<QuickReply> replies = new ArrayList<>(candidates.size());
+        for (String candidate : candidates) {
+            if (candidate == null || candidate.isBlank()) {
+                continue;
+            }
+            String label = candidate.strip();
+            if (label.codePointCount(0, label.length()) > MAX_QUICK_REPLY_LABEL_CODE_POINTS) {
+                continue;
+            }
+            List<String> combined = new ArrayList<>(confirmedNames);
+            combined.add(label);
+            String message = "Berapa minimum spend area " + String.join(connector, combined) + "?";
+            if (message.codePointCount(0, message.length()) > MAX_QUICK_REPLY_MESSAGE_CODE_POINTS) {
+                continue;
+            }
+            replies.add(new QuickReply(label, message));
+        }
+        return List.copyOf(replies);
+    }
+
+    private AnswerResult exclusionClarification(List<PublicTableInfo> tables, List<String> excludedNames) {
+        Map<String, String> byNormalizedName = new LinkedHashMap<>();
+        for (PublicTableInfo table : tables) {
+            if (table.area() != null && !table.area().isBlank()) {
+                String displayName = table.area().trim();
+                byNormalizedName.putIfAbsent(displayName.toLowerCase(Locale.ROOT), displayName);
+            }
+        }
+        List<String> allAreas = new ArrayList<>(byNormalizedName.values());
+        List<String> allowed = allAreas.stream()
+                .filter(name -> excludedNames.stream().noneMatch(ex -> ex.equalsIgnoreCase(name)))
+                .toList();
+        String answer = "Area yang Anda maksud belum dapat dipastikan. Area aktif: "
+                + String.join(", ", allAreas) + ". Silakan pilih salah satu area tersebut.";
+        return new AnswerResult(answer, buildAreaQuickReplies(allowed));
     }
 
     private String clarification(List<String> displayNames) {

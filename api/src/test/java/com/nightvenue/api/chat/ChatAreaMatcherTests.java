@@ -224,4 +224,69 @@ class ChatAreaMatcherTests {
         assertInstanceOf(ChatAreaMatcher.NoMatch.class,
                 ChatAreaMatcher.match("minimum spend !!!", tables("VIP", "5000000")));
     }
+
+    @Test
+    void analyzeMultiAreaPreservesOrderAndDeduplicatesExactAreas() {
+        ChatAreaMatcher.MultiAreaAnalysis analysis = ChatAreaMatcher.analyzeMultiArea(
+                "Minimum spend Bar Side dan VIP dan Bar Side berapa?",
+                tables("VIP", "5000000", "Bar Side", "0"));
+
+        assertEquals(List.of("Bar Side", "VIP"),
+                analysis.exactAreas().stream().map(ChatAreaMatcher.AreaFacts::displayName).toList());
+        assertTrue(analysis.partialDisplayNames().isEmpty());
+        assertTrue(analysis.hasConjunctiveConnector());
+        assertFalse(analysis.hasAlternativeConnector());
+        assertFalse(analysis.hasAreaExclusionNegation());
+    }
+
+    @Test
+    void analyzeMultiAreaDetectsAlternativeConnectorOnlyBetweenAreas() {
+        ChatAreaMatcher.MultiAreaAnalysis alt = ChatAreaMatcher.analyzeMultiArea(
+                "Bandingkan minimum spend VIP atau Main Floor?",
+                tables("VIP", "5000000", "Main Floor", "0"));
+        assertTrue(alt.hasAlternativeConnector());
+
+        ChatAreaMatcher.MultiAreaAnalysis conj = ChatAreaMatcher.analyzeMultiArea(
+                "VIP dan Bar Side tidak ada minimum spend kan?",
+                tables("VIP", "5000000", "Bar Side", "0"));
+        assertTrue(conj.hasConjunctiveConnector());
+        assertFalse(conj.hasAlternativeConnector());
+        assertFalse(conj.hasAreaExclusionNegation());
+    }
+
+    @Test
+    void analyzeMultiAreaDetectsAreaExclusionWithoutBlockingPredicateNegation() {
+        List<PublicTableInfo> rows = tables("VIP", "5000000", "Bar Side", "0");
+        assertTrue(ChatAreaMatcher.analyzeMultiArea("Bukan VIP, Bar Side.", rows).hasAreaExclusionNegation());
+        assertTrue(ChatAreaMatcher.analyzeMultiArea("VIP, bukan Bar Side.", rows).hasAreaExclusionNegation());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea(
+                "VIP dan Bar Side tidak ada minimum spend kan?", rows).hasAreaExclusionNegation());
+    }
+
+    @Test
+    void adjacentUnresolvedAreaCandidateMustBeCapitalizedAndNotMatchKnownArea() {
+        List<PublicTableInfo> rows = tables("VIP", "5000000", "Bar Side", "0");
+
+        assertTrue(ChatAreaMatcher.analyzeMultiArea("VIP Skybox", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertTrue(ChatAreaMatcher.analyzeMultiArea("VIP with Skybox", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea("VIP/Skybox", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea("VIP / Skybox", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea("VIP dengan Skybox", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea("VIP with Bar", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea("VIP, apa saja syaratnya?", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea(
+                "Do you have a minimum spend for VIP? I'm curious", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea("VIP and what time do you open?", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+        assertFalse(ChatAreaMatcher.analyzeMultiArea("Is VIP, and the bar, open late?", rows)
+                .hasAdjacentUnresolvedAreaCandidate());
+    }
 }
