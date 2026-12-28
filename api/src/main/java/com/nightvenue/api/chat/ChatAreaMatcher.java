@@ -27,6 +27,11 @@ final class ChatAreaMatcher {
             "^([\\p{L}\\p{M}\\p{N}]+?)(?:-nya|nya|lah|['’]s)$", Pattern.CASE_INSENSITIVE);
     private static final Set<String> AREA_CONNECTORS = Set.of(
             "and", "dan", "or", "atau", "vs", "versus", "plus", "serta");
+    private static final Set<String> ALTERNATIVE_CONNECTORS = Set.of("or", "atau");
+    private static final Set<String> CONJUNCTIVE_CONNECTORS = Set.of("and", "dan");
+    private static final Set<String> AREA_CANDIDATE_LINKERS = Set.of("with");
+    private static final Set<String> AREA_EXCLUSION_MARKERS = Set.of(
+            "bukan", "selain", "tanpa", "kecuali", "except", "without", "exclude");
     private static final Set<String> AREA_MARKERS = Set.of("area", "zona", "zone");
     private static final Set<String> CLAUSE_OPENERS = Set.of(
             "apa", "apakah", "bagaimana", "berapa", "dimana", "kapan", "siapa", "tidak", "bukan", "no",
@@ -77,6 +82,159 @@ final class ChatAreaMatcher {
 
     record Partial(List<String> displayNames, List<String> unresolvedTokens,
                    List<String> conjoinedUnresolvedTokens, List<String> areaMarkerFollowers) implements Match {
+    }
+
+    /** Multi-area breakdown for MINIMUM_SPEND without altering single-area Match semantics. */
+    record MultiAreaAnalysis(List<AreaFacts> exactAreas,
+                             List<String> partialDisplayNames,
+                             List<String> excludedDisplayNames,
+                             boolean hasConjunctiveConnector,
+                             boolean hasAlternativeConnector,
+                             boolean hasUnresolvedAlternativeConnector,
+                             boolean hasAreaExclusionNegation,
+                             boolean hasAdjacentUnresolvedAreaCandidate) {
+    }
+
+    static MultiAreaAnalysis analyzeMultiArea(String message, List<PublicTableInfo> tables) {
+        if (message == null || message.isBlank() || tables == null || tables.isEmpty()) {
+            return new MultiAreaAnalysis(List.of(), List.of(), List.of(), false, false, false, false, false);
+        }
+        List<QueryWord> words = queryWords(message);
+        if (words.isEmpty()) {
+            return new MultiAreaAnalysis(List.of(), List.of(), List.of(), false, false, false, false, false);
+        }
+        TokenView exactView = tokenView(words, false);
+        TokenView suffixView = tokenView(words, true);
+        List<Hit> hits = new ArrayList<>();
+        for (Candidate candidate : candidates(tables)) {
+            collectHits(candidate, exactView, suffixView, hits);
+        }
+        List<Hit> allHits = List.copyOf(hits);
+        hits.removeIf(hit -> isCommonNounClauseHit(hit, words, allHits));
+
+        List<Mention> mentions = mergeOverlapping(hits);
+        Map<String, AreaFacts> exactByKey = new LinkedHashMap<>();
+        List<String> partialNames = new ArrayList<>();
+        for (Mention mention : mentions) {
+            if (mention.hasExactHit()) {
+                for (Candidate c : mention.bestCandidates()) {
+                    exactByKey.putIfAbsent(c.key(), c.facts());
+                }
+            } else {
+                for (Candidate c : mention.bestCandidates()) {
+                    if (!partialNames.contains(c.displayName())) {
+                        partialNames.add(c.displayName());
+                    }
+                }
+            }
+        }
+
+        boolean hasConjunctive = false;
+        boolean hasAlternative = false;
+        for (int i = 0; i + 1 < mentions.size(); i++) {
+            int betweenStart = mentions.get(i).end() + 1;
+            int betweenEnd = mentions.get(i + 1).start();
+            for (int w = betweenStart; w < betweenEnd; w++) {
+                List<String> toks = words.get(w).exactTokens();
+                if (toks.size() == 1) {
+                    if (CONJUNCTIVE_CONNECTORS.contains(toks.get(0))) {
+                        hasConjunctive = true;
+                    } else if (ALTERNATIVE_CONNECTORS.contains(toks.get(0))) {
+                        hasAlternative = true;
+                    }
+                }
+            }
+        }
+
+        boolean hasUnresolvedAlternative = false;
+        for (Mention mention : mentions) {
+            int after = mention.end() + 1;
+            if (after < words.size()) {
+                List<String> afterTokens = words.get(after).exactTokens();
+                if (afterTokens.size() == 1 && ALTERNATIVE_CONNECTORS.contains(afterTokens.get(0))) {
+                    hasUnresolvedAlternative = true;
+                    break;
+                }
+            }
+            int before = mention.start() - 1;
+            if (before >= 0) {
+                List<String> beforeTokens = words.get(before).exactTokens();
+                if (beforeTokens.size() == 1 && ALTERNATIVE_CONNECTORS.contains(beforeTokens.get(0))) {
+                    hasUnresolvedAlternative = true;
+                    break;
+                }
+            }
+        }
+
+        boolean hasExclusion = false;
+        List<String> excludedNames = new ArrayList<>();
+        for (Mention mention : mentions) {
+            int prev = mention.start() - 1;
+            if (prev >= 0) {
+                List<String> prevTokens = words.get(prev).exactTokens();
+                if (prevTokens.size() == 1 && AREA_EXCLUSION_MARKERS.contains(prevTokens.get(0))) {
+                    hasExclusion = true;
+                    for (Candidate c : mention.bestCandidates()) {
+                        if (!excludedNames.contains(c.displayName())) {
+                            excludedNames.add(c.displayName());
+                        }
+                    }
+                }
+            }
+        }
+
+        boolean hasAdjacentUnresolvedAreaCandidate =
+                hasAdjacentUnresolvedAreaCandidate(words, mentions, allHits);
+
+        return new MultiAreaAnalysis(
+                List.copyOf(exactByKey.values()),
+                List.copyOf(partialNames),
+                List.copyOf(excludedNames),
+                hasConjunctive,
+                hasAlternative,
+                hasUnresolvedAlternative,
+                hasExclusion,
+                hasAdjacentUnresolvedAreaCandidate);
+    }
+
+    /**
+     * Conservative heuristic: after an exact area, only an unmatched capitalized token,
+     * optionally preceded by "with", is treated as a possible second area. Lowercase names
+     * may be missed and capitalized residual words may be clarified; clause punctuation,
+     * connectors, and known area hits are excluded.
+     */
+    private static boolean hasAdjacentUnresolvedAreaCandidate(List<QueryWord> words, List<Mention> mentions,
+                                                               List<Hit> allHits) {
+        for (Mention mention : mentions) {
+            if (!mention.hasExactHit()) {
+                continue;
+            }
+            int candidateIndex = mention.end() + 1;
+            if (candidateIndex < words.size()
+                    && words.get(candidateIndex).exactTokens().size() == 1
+                    && AREA_CANDIDATE_LINKERS.contains(words.get(candidateIndex).exactTokens().get(0))) {
+                candidateIndex++;
+            }
+            if (candidateIndex >= words.size()) {
+                continue;
+            }
+            QueryWord candidate = words.get(candidateIndex);
+            if (candidate.separatorBefore().contains("/")
+                    || hasClausePunctuation(candidate.separatorBefore())
+                    || !candidate.startsWithUppercase()
+                    || (candidate.exactTokens().size() == 1
+                    && (AREA_CONNECTORS.contains(candidate.exactTokens().get(0))
+                    || CLAUSE_OPENERS.contains(candidate.exactTokens().get(0))
+                    || AREA_MARKERS.contains(candidate.exactTokens().get(0))))) {
+                continue;
+            }
+            int unresolvedIndex = candidateIndex;
+            if (allHits.stream().anyMatch(hit -> hit.start() <= unresolvedIndex && hit.end() >= unresolvedIndex)) {
+                continue;
+            }
+            return true;
+        }
+        return false;
     }
 
     static Match match(String message, List<PublicTableInfo> tables) {
@@ -208,9 +366,8 @@ final class ChatAreaMatcher {
                                              int index, int step, int limit, List<String> result) {
         for (int count = 0; count < limit && index >= 0 && index < words.size(); count++, index += step) {
             if (hasClausePunctuation(words.get(index).separatorBefore())) break;
-            if (!mentionedWords[index]) {
-                result.addAll(words.get(index).exactTokens());
-            }
+            if (mentionedWords[index]) break;
+            result.addAll(words.get(index).exactTokens());
         }
     }
 
@@ -280,7 +437,7 @@ final class ChatAreaMatcher {
     }
 
     private static List<QueryWord> queryWords(String message) {
-        String normalized = Normalizer.normalize(message, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT);
+        String normalized = Normalizer.normalize(message, Normalizer.Form.NFKC);
         Matcher matcher = QUERY_WORD.matcher(normalized);
         List<QueryWord> words = new ArrayList<>();
         int previousEnd = 0;
@@ -293,7 +450,8 @@ final class ChatAreaMatcher {
                 suffixBase = normalize(suffixMatcher.group(1));
             }
             words.add(new QueryWord(tokenize(normalize(raw)),
-                    suffixBase == null ? List.of() : tokenize(suffixBase), separator));
+                    suffixBase == null ? List.of() : tokenize(suffixBase), separator,
+                    Character.isUpperCase(raw.codePointAt(0))));
             previousEnd = matcher.end();
         }
         return words;
@@ -433,7 +591,8 @@ final class ChatAreaMatcher {
         }
     }
 
-    private record QueryWord(List<String> exactTokens, List<String> suffixTokens, String separatorBefore) {
+    private record QueryWord(List<String> exactTokens, List<String> suffixTokens, String separatorBefore,
+                             boolean startsWithUppercase) {
     }
 
     private record TokenView(List<String> tokens, List<Integer> owners) {
