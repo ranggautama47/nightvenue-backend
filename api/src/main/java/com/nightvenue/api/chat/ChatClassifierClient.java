@@ -17,6 +17,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -105,6 +106,8 @@ public class ChatClassifierClient {
         return new ChatClassifierOutcome(classification, elapsedMs(started));
     }
 
+    private static final Set<String> VALID_SALUTATIONS = Set.of("kak", "bro", "sis");
+
     private ChatClassification parseResponse(String body) {
         JsonNode root = mapper.readTree(body);
         if (root == null || !root.isObject()) return null;
@@ -120,7 +123,40 @@ public class ChatClassifierClient {
         BigDecimal confidence = confidenceNode.decimalValue();
         if (intent.isEmpty() || confidence.compareTo(BigDecimal.ZERO) < 0
                 || confidence.compareTo(BigDecimal.ONE) > 0) return null;
-        return new ChatClassification(intent.get(), confidence, versionNode.stringValue());
+        ChatClassification.Interaction interaction = parseInteraction(root.get("interaction"));
+        return new ChatClassification(intent.get(), confidence, versionNode.stringValue(), interaction);
+    }
+
+    private static ChatClassification.Interaction parseInteraction(JsonNode node) {
+        if (node == null || node.isNull() || !node.isObject()) {
+            return null;
+        }
+        JsonNode kindNode = node.get("kind");
+        JsonNode langNode = node.get("language");
+        JsonNode salNode = node.get("salutation");
+        if (kindNode == null || !kindNode.isString() || langNode == null || !langNode.isString()) {
+            return null;
+        }
+        ChatClassification.Kind kind;
+        ChatClassification.Language language;
+        try {
+            kind = ChatClassification.Kind.valueOf(kindNode.stringValue());
+            language = ChatClassification.Language.valueOf(langNode.stringValue());
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+        String salutation = null;
+        if (salNode != null && !salNode.isNull()) {
+            if (!salNode.isString()) {
+                return null;
+            }
+            String raw = salNode.stringValue();
+            if (!VALID_SALUTATIONS.contains(raw)) {
+                return null;
+            }
+            salutation = raw;
+        }
+        return new ChatClassification.Interaction(kind, language, salutation);
     }
 
     private static boolean blank(String value) { return value == null || value.isBlank(); }

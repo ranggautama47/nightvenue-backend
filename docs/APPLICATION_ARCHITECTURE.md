@@ -368,8 +368,11 @@ flowchart TD
     RL -- ya --> V["Validasi input<br/>panjang dan karakter"]
     V --> C["Panggil FastAPI classify<br/>timeout 2 dtk"]
     C -- "gagal / timeout" --> FB["Fallback Spring deterministik<br/>maks 5 kategori"]
-    C -- sukses --> T{"Intent lokal dan<br/>confidence >= theta?"}
-    T -- ya --> L["Query PostgreSQL<br/>render template jawaban<br/>0 token LLM"]
+    C -- sukses --> INT{"interaction != null?"}
+    INT -- ya --> L["Render sapaan/perpisahan<br/>(LOCAL, 0 token LLM)<br/>quickReplies kosong"]
+    INT -- tidak --> T{"Intent lokal dan<br/>confidence >= theta?"}
+    T -- ya --> L2["Query PostgreSQL<br/>render template jawaban<br/>0 token LLM"]
+    L2 --> RESP
     T -- "OUT_OF_SCOPE >= theta" --> REF["Penolakan template<br/>0 token LLM"]
     T -- "ADVANCED atau di bawah theta" --> K{"BYOK ada?"}
     FB -- cocok --> L
@@ -390,7 +393,7 @@ Setiap respons 200 menulis satu baris `chat_route_logs` tanpa isi pesan, prompt,
 
 **Jalur LLM / BYOK (terimplementasi di 10.4; telemetri di 10.5)**: intent `ADVANCED_CONVERSATION` atau confidence di bawah theta menuju LLM hanya bila request membawa key BYOK (header `X-AI-Key`); tanpa key hasilnya `ADVANCED_AI_REQUIRED`. Kebijakan LLM untuk kasus classifier tidak tersedia tanpa kecocokan fallback masih butir terbuka (ADR-025 PENDING 3). Key melewati backend NightVenue, tidak disimpan, dan tidak dicatat (ADR-013). Provider: Gemini dan Groq lewat adapter Spring; model hanya dari konfigurasi server, tidak dari input klien. Konteks yang dikirim hanya data publik dari DB (maks 4000 code point); output dibatasi 2048 token dan 1500 code point, lalu divalidasi (diblokir, kosong, terpotong, panjang wajar). Fallback hanya dalam provider yang sama (`PROVIDER_UNAVAILABLE`, `MALFORMED_RESPONSE`, `PROVIDER_RATE_LIMITED`, `TIMEOUT`); `KEY_REJECTED`, `BULKHEAD_FULL`, `BLOCKED_OUTPUT`, `EMPTY_OUTPUT`, `TRUNCATED_OUTPUT` bersifat terminal; maks 3 percobaan, deadline total 15000 ms (per percobaan 10000 ms, connect 3000 ms); tidak ada fallback lintas provider. Kegagalan LLM atau penolakan validator tetap HTTP 200 dengan route `ADVANCED_AI_REQUIRED` dan pesan generik. Nilai batas mengikuti konfigurasi (`LlmProperties`) dan dapat berubah; rujukan keputusan: ADR-013, ADR-026, dan PHASES 10.4.
 
-**Mode gagal (terimplementasi di 10.3)**: classifier timeout atau tidak tersedia -> fallback Spring deterministik, lalu `ADVANCED_AI_REQUIRED` bila tidak cocok (`ml_available=false`); Redis rate limit tidak tersedia -> 503 "Chat service temporarily unavailable"; insert `chat_route_logs` gagal -> 503 tersanitasi tanpa `answer` dan tanpa baris tersimpan (fail-closed); `ChatServiceUnavailable` sengaja dilempar tanpa cause karena `ApiExceptionHandler` menelusuri cause chain. Kegagalan chat tidak pernah menyentuh order atau payment.
+**Mode gagal (terimplementasi di 10.3)**: classifier timeout atau tidak tersedia -> fallback Spring deterministik, lalu `ADVANCED_AI_REQUIRED` bila tidak cocok (`ml_available=false`; perilaku existing, tidak ada greeting/farewell saat classifier down); Redis rate limit tidak tersedia -> 503 "Chat service temporarily unavailable"; insert `chat_route_logs` gagal -> 503 tersanitasi tanpa `answer` dan tanpa baris tersimpan (fail-closed); `ChatServiceUnavailable` sengaja dilempar tanpa cause karena `ApiExceptionHandler` menelusuri cause chain. Kegagalan chat tidak pernah menyentuh order atau payment.
 
 **Pemetaan intent → sumber jawaban (sembilan intent lokal dijawab dari data lokal; `ADVANCED_CONVERSATION` dieskalasikan ke LLM bila ada key BYOK, jika tidak `ADVANCED_AI_REQUIRED`; `OUT_OF_SCOPE` penolakan template tanpa LLM)**
 
@@ -405,8 +408,9 @@ Setiap respons 200 menulis satu baris `chat_route_logs` tanpa isi pesan, prompt,
 | TABLE_AVAILABILITY | `venue_tables.status = AVAILABLE` saat ini | Bukan ketersediaan tanggal mendatang (reservasi deferred) |
 | RESERVATION | `venue_faqs` | Menyatakan reservasi belum tersedia di versi ini |
 | GENERAL_VENUE_INFORMATION | `venues.address` + `venue_faqs` | |
-| ADVANCED_CONVERSATION | Eskalasi ke LLM bila ada key BYOK; jika tidak `ADVANCED_AI_REQUIRED` | Bukan jawaban FAQ lokal |
-| OUT_OF_SCOPE | Penolakan template | Tidak pernah memanggil LLM (ADR-011, BR-24) |
+| ADVANCED_CONVERSATION | Eskalasi ke LLM bila ada key BYOK; jika tidak `ADVANCED_AI_REQUIRED` | Bukan jawaban FAQ lokal; dioverride ke `LOCAL` jika `interaction != null` |
+| OUT_OF_SCOPE | Penolakan template | Tidak pernah memanggil LLM (ADR-011, BR-24); tetap ditolak ketika `interaction` adalah `null` |
+| *(interaction != null)* | Template sapaan/perpisahan bilingual (`ChatAnswerService`) | Dievaluasi sebelum routing intent; selalu `LOCAL`, 0 token LLM, `quickReplies` kosong, metadata mentah classifier tetap utuh |
 
 **Fallback Spring deterministik (maksimal lima kategori, ADR-012; terimplementasi di 10.3)**: jam buka, alamat venue, minimum spend, area venue, kebijakan bottle keeping; regex/keyword.
 
@@ -416,7 +420,9 @@ Setiap respons 200 menulis satu baris `chat_route_logs` tanpa isi pesan, prompt,
 // POST /ml/chat/classify
 { "message": "kalau jam 2 pagi masih buka?" }
 // response
-{ "intent": "OPENING_HOURS", "confidence": 0.91, "requiresLlm": false, "modelVersion": "..." }
+{ "intent": "OPENING_HOURS", "confidence": 0.91, "requiresLlm": false, "modelVersion": "...", "interaction": null }
+// optional interaction object when message is a full-message greeting or farewell:
+// "interaction": { "kind": "GREETING" | "FAREWELL", "language": "ID" | "EN", "salutation": "kak" | "bro" | "sis" | null }
 
 // Internal POST /ml/forecast/inventory
 // Request and response follow MlForecastRequest and MlForecastResponse.

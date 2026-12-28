@@ -4,6 +4,7 @@ import com.nightvenue.api.businessday.BusinessDateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -154,6 +155,42 @@ public class ChatAnswerService {
             case VENUE_AREA           -> AnswerResult.plain(buildVenueArea(venueId, venue));
             case BOTTLE_KEEPING_POLICY -> AnswerResult.plain(buildFaq(venueId, venue, ChatIntent.BOTTLE_KEEPING));
         };
+    }
+
+    public String answerInteraction(long venueId, PublicVenueProfile venue,
+                                    ChatClassification.Interaction interaction, Clock clock) {
+        String name = venueName(venue);
+        String sal = (interaction.salutation() == null || interaction.salutation().isBlank())
+                ? "" : " " + interaction.salutation();
+        if (interaction.kind() == ChatClassification.Kind.FAREWELL) {
+            return interaction.language() == ChatClassification.Language.EN
+                    ? "Goodbye" + sal + "! Feel free to come back anytime if you need help with " + name + "."
+                    : "Sampai jumpa" + sal + "! Silakan kembali kapan saja jika butuh info seputar " + name + ".";
+        }
+        Optional<VenueTimeContext> ctxOpt = venueTimeRepository.findActiveVenueTime(venueId);
+        if (interaction.language() == ChatClassification.Language.EN) {
+            String timeWord = ctxOpt.map(ctx -> englishTimeWord(clock.instant().atZone(ctx.zone()).getHour()))
+                    .orElse(null);
+            String greeting = timeWord == null ? "Hello" : "Good " + timeWord;
+            return greeting + sal + "! How can I help you with " + name + "?";
+        }
+        String timeWord = ctxOpt.map(ctx -> indonesianTimeWord(clock.instant().atZone(ctx.zone()).getHour()))
+                .orElse(null);
+        String greeting = timeWord == null ? "Halo" : "Selamat " + timeWord;
+        return greeting + sal + "! Ada yang bisa saya bantu seputar " + name + "?";
+    }
+
+    private static String indonesianTimeWord(int hour) {
+        if (hour >= 4 && hour <= 10) return "pagi";
+        if (hour >= 11 && hour <= 14) return "siang";
+        if (hour >= 15 && hour <= 17) return "sore";
+        return "malam";
+    }
+
+    private static String englishTimeWord(int hour) {
+        if (hour >= 4 && hour <= 11) return "morning";
+        if (hour >= 12 && hour <= 17) return "afternoon";
+        return "evening";
     }
 
     public String refusalAnswer() {

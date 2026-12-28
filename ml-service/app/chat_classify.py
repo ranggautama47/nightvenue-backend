@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.chat_interaction import detect_interaction
 from app.chat_text import INTENTS, MAX_MESSAGE_CODE_POINTS
 from app.chat_training import LoadedModel, load_model, predict_batch
 from app.security import verify_internal_token
@@ -76,6 +77,14 @@ class ChatClassifyRequest(BaseModel):
         return stripped
 
 
+class ChatInteraction(BaseModel):
+    kind: Literal["GREETING", "FAREWELL"] = Field(..., description="Interaction kind")
+    language: Literal["ID", "EN"] = Field(..., description="Detected language")
+    salutation: Literal["kak", "bro", "sis"] | None = Field(
+        default=None, description="Optional typed salutation"
+    )
+
+
 class ChatClassifyResponse(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
@@ -84,6 +93,7 @@ class ChatClassifyResponse(BaseModel):
                 "confidence": 0.95,
                 "requiresLlm": False,
                 "modelVersion": "chat-modelk-lr-d98a37b805f0f770",
+                "interaction": None,
             }
         }
     )
@@ -94,6 +104,10 @@ class ChatClassifyResponse(BaseModel):
         ..., description="True when intent is ADVANCED_CONVERSATION"
     )
     modelVersion: str = Field(..., description="Loaded model version identifier")
+    interaction: ChatInteraction | None = Field(
+        default=None,
+        description="Optional deterministic greeting/farewell detection result",
+    )
 
 
 @router.post(
@@ -134,9 +148,11 @@ def classify(
             content={"code": "INTERNAL_ERROR", "message": "Classification failed"},
         )
 
+    detected = detect_interaction(payload.message)
     return ChatClassifyResponse(
         intent=prediction.intent,
         confidence=prediction.confidence,
         requiresLlm=(prediction.intent == "ADVANCED_CONVERSATION"),
         modelVersion=prediction.model_version,
+        interaction=ChatInteraction(**detected) if detected is not None else None,
     )
