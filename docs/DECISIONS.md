@@ -1578,6 +1578,7 @@ No implementation PR for B1 or B2 is created by this update.
 - **Spring routing & composition:** `ChatClassifierClient` parses `interaction` leniently (missing/invalid → `null`, never an error; 3-argument `ChatClassification` constructor preserved). When `interaction` is present, `ChatService` overrides routing to `LOCAL` even when raw intent is `OUT_OF_SCOPE` or `ADVANCED_CONVERSATION`, and even below theta. Only full-message matches qualify. No LLM call is made, `quickReplies` are empty, and raw intent/confidence/modelVersion are preserved. Replies are composed in `ChatAnswerService`, mirroring language and typed salutation only, using injected `Clock` + venue timezone for greeting time words (`ID`: pagi 04–10, siang 11–14, sore 15–17, malam 18–03; `EN`: morning 04–11, afternoon 12–17, evening 18–03; omitted if timezone unavailable). Farewell needs no time word.
 - **Bilingual resolution:** Resolves bilingual replies for greeting/farewell **only** (ADR-025 PENDING 4).
 - **Unchanged:** Model K, theta, datasets, artifacts, `ChatFallbackMatcher` (classifier-down keeps existing behaviour), business-date logic, DB migrations, public API schema, session/history, and auto-greet on open/close.
+- **Process note:** Implementation, commit `1ee58ba`, and its push occurred before written PM approval; this note records that sequence and is **not** retroactive authorization.
 
 ### ADR-029 Amendment — Scoped DoD 4 Exception for Greeting & Farewell (2026-12-28)
 

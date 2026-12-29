@@ -375,10 +375,10 @@ flowchart TD
     L2 --> RESP
     T -- "OUT_OF_SCOPE >= theta" --> REF["Penolakan template<br/>0 token LLM"]
     T -- "ADVANCED atau di bawah theta" --> K{"BYOK ada?"}
-    FB -- cocok --> L
-    FB -- "tidak cocok" --> K
-    K -- ya --> LLM["Konteks publik dari DB<br/>panggil LlmProvider"]
-    K -- tidak --> AR["ADVANCED_AI_REQUIRED"]
+    FB -- cocok --> L2
+    FB -- "tidak cocok" --> AR
+    K -- "ya, bukan OUT_OF_SCOPE" --> LLM["Konteks publik dari DB<br/>panggil LlmProvider"]
+    K -- "tidak, atau OUT_OF_SCOPE" --> AR["ADVANCED_AI_REQUIRED"]
     LLM --> O{"Output valid?<br/>bukan kode, panjang wajar"}
     O -- ya --> RESP["Respons"]
     O -- tidak --> SAFE["ADVANCED_AI_REQUIRED<br/>pesan generik"]
