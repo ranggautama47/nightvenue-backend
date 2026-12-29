@@ -1,0 +1,71 @@
+{
+  "snapshot_timestamp_utc": "2026-12-29T09:13:24.601850+00:00",
+  "snapshots": [
+    {
+      "original_path": "ml-service/data/chat/candidates/grok_positives_greeting_farewell_thanks.jsonl",
+      "snapshot_path": "ml-service/data/chat/candidates/snapshots/grok_positives_greeting_farewell_thanks.jsonl",
+      "original_sha256": "8b4275373e975a6c0085f651b90d4eeabb93b61a68cf77cdf53f242c21f15a1e",
+      "snapshot_sha256": "8b4275373e975a6c0085f651b90d4eeabb93b61a68cf77cdf53f242c21f15a1e",
+      "byte_size": 20922,
+      "row_count": 201,
+      "provenance_status": "AVAILABLE_CANDIDATE_SNAPSHOT_ONLY",
+      "snapshot_timestamp_utc": "2026-12-29T09:13:24.601850+00:00"
+    },
+    {
+      "original_path": "ml-service/data/chat/candidates/grok_oos_topup.jsonl",
+      "snapshot_path": "ml-service/data/chat/candidates/snapshots/grok_oos_topup.jsonl",
+      "original_sha256": "26a9180ede07866d5daba7c7d8ece0c22ba669c00aadd74cc0c84514c80a216a",
+      "snapshot_sha256": "26a9180ede07866d5daba7c7d8ece0c22ba669c00aadd74cc0c84514c80a216a",
+      "byte_size": 9013,
+      "row_count": 64,
+      "provenance_status": "AVAILABLE_CANDIDATE_SNAPSHOT_ONLY",
+      "snapshot_timestamp_utc": "2026-12-29T09:13:24.601850+00:00"
+    },
+    {
+      "original_path": "ml-service/data/chat/candidates/qwen_negatives_contrastive.jsonl",
+      "snapshot_path": "ml-service/data/chat/candidates/snapshots/qwen_negatives_contrastive.jsonl",
+      "original_sha256": "a83d411b2734b8f5df2edfd21ede1ab53abe7e31db73763a6917b3d00f2cd78f",
+      "snapshot_sha256": "a83d411b2734b8f5df2edfd21ede1ab53abe7e31db73763a6917b3d00f2cd78f",
+      "byte_size": 5921,
+      "row_count": 47,
+      "provenance_status": "AVAILABLE_CANDIDATE_SNAPSHOT_ONLY",
+      "snapshot_timestamp_utc": "2026-12-29T09:13:24.601850+00:00"
+    },
+    {
+      "original_path": "ml-service/data/chat/candidates/grok_oos_boundary_greeting_farewell_thanks_v1.jsonl",
+      "snapshot_path": "ml-service/data/chat/candidates/snapshots/grok_oos_boundary_greeting_farewell_thanks_v1.jsonl",
+      "original_sha256": "f979a6033302e7ee374b4e3514a431c402740262596003fa316aaa56aeb89814",
+      "snapshot_sha256": "f979a6033302e7ee374b4e3514a431c402740262596003fa316aaa56aeb89814",
+      "byte_size": 5147,
+      "row_count": 30,
+      "provenance_status": "AVAILABLE_CANDIDATE_SNAPSHOT_ONLY",
+      "snapshot_timestamp_utc": "2026-12-29T09:13:24.601850+00:00"
+    }
+  ],
+  "canonical_read_only": [
+    {
+      "path": "ml-service/data/chat/train_v2.jsonl",
+      "sha256": "1966ed9963134e75ccfe7c023b7dfe45f11a2dcd1b0e55136925ef18ca4c055c",
+      "byte_size": 130318,
+      "row_count": 887
+    },
+    {
+      "path": "ml-service/data/chat/val.jsonl",
+      "sha256": "471d2d421d7109f43298b92fa52ec6a00b32f03f26a8ce5e04d7996f5524ebfd",
+      "byte_size": 40219,
+      "row_count": 288
+    },
+    {
+      "path": "ml-service/data/chat/val_accept.jsonl",
+      "sha256": "4085943563f678f6327973c475db1dc6eed427890d09870808084894771cbbe1",
+      "byte_size": 43042,
+      "row_count": 300
+    },
+    {
+      "path": "ml-service/data/chat/val_accept_b2.jsonl",
+      "sha256": "11d6893f8f05b83a8edea82354dfe167bd1e7e348d8f9ae63b7919892c601b87",
+      "byte_size": 42629,
+      "row_count": 296
+    }
+  ]
+}

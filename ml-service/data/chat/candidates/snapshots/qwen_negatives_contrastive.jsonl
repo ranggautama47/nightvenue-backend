@@ -1,0 +1,47 @@
+{"id": "qwen-inv-001a", "text": "minimum spend VIP berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-001b", "text": "halo, minimum spend VIP berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-002a", "text": "jam buka sampai jam berapa?", "intent": "OPENING_HOURS", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-002b", "text": "hai kak, jam buka sampai jam berapa?", "intent": "OPENING_HOURS", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-003a", "text": "area apa saja yang ada?", "intent": "VENUE_AREA", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-003b", "text": "halo min, area apa saja yang ada?", "intent": "VENUE_AREA", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-004a", "text": "menu minuman apa saja?", "intent": "MENU_INFORMATION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-004b", "text": "hi bro, menu minuman apa saja?", "intent": "MENU_INFORMATION", "lang": "mixed", "source": "synthetic"}
+{"id": "qwen-inv-005a", "text": "ada promo malam ini?", "intent": "PROMOTION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-005b", "text": "selamat malam, ada promo malam ini?", "intent": "PROMOTION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-006a", "text": "meja VIP masih kosong?", "intent": "TABLE_AVAILABILITY", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-006b", "text": "halo kak, meja VIP masih kosong?", "intent": "TABLE_AVAILABILITY", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-007a", "text": "bisa titip botol?", "intent": "BOTTLE_KEEPING", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-007b", "text": "hai sis, bisa titip botol?", "intent": "BOTTLE_KEEPING", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-008a", "text": "bisa reservasi meja?", "intent": "RESERVATION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-008b", "text": "halo gan, bisa reservasi meja?", "intent": "RESERVATION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-009a", "text": "lokasi venue di mana ya?", "intent": "GENERAL_VENUE_INFORMATION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-009b", "text": "hello, lokasi venue di mana ya?", "intent": "GENERAL_VENUE_INFORMATION", "lang": "mixed", "source": "synthetic"}
+{"id": "qwen-inv-010a", "text": "minimum spend Main Floor berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-010b", "text": "makasih, minimum spend Main Floor berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-011a", "text": "jam buka hari Sabtu?", "intent": "OPENING_HOURS", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-011b", "text": "thanks, jam buka hari Sabtu?", "intent": "OPENING_HOURS", "lang": "mixed", "source": "synthetic"}
+{"id": "qwen-inv-012a", "text": "minimum spend Bar Side berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-012b", "text": "terima kasih, minimum spend Bar Side berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-013a", "text": "what time do you open?", "intent": "OPENING_HOURS", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-013b", "text": "hi, what time do you open?", "intent": "OPENING_HOURS", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-014a", "text": "what is the VIP minimum spend?", "intent": "MINIMUM_SPEND", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-014b", "text": "hey bro, what is the VIP minimum spend?", "intent": "MINIMUM_SPEND", "lang": "mixed", "source": "synthetic"}
+{"id": "qwen-inv-015a", "text": "do you have promotions?", "intent": "PROMOTION", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-015b", "text": "thanks, do you have promotions?", "intent": "PROMOTION", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-016a", "text": "VIP dan Main Floor minimum spend berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-016b", "text": "halo, VIP dan Main Floor minimum spend berapa?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-017a", "text": "berapa minimum spend?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-017b", "text": "halo kak, berapa minimum spend?", "intent": "MINIMUM_SPEND", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-018a", "text": "menu makanan ada apa?", "intent": "MENU_INFORMATION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-018b", "text": "makasih ya, menu makanan ada apa?", "intent": "MENU_INFORMATION", "lang": "id", "source": "synthetic"}
+{"id": "qwen-inv-019a", "text": "are tables available?", "intent": "TABLE_AVAILABILITY", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-019b", "text": "good morning, are tables available?", "intent": "TABLE_AVAILABILITY", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-020a", "text": "bottle keeping policy?", "intent": "BOTTLE_KEEPING", "lang": "en", "source": "synthetic"}
+{"id": "qwen-inv-020b", "text": "hi sis, bottle keeping policy?", "intent": "BOTTLE_KEEPING", "lang": "mixed", "source": "synthetic"}
+{"id": "qwen-neg-001", "text": "ya", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-002", "text": "oke", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-003", "text": "sip", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-004", "text": "ok", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "qwen-neg-009", "text": "cheers", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "qwen-neg-014", "text": "sukses selalu", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-018", "text": "oke sip", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}

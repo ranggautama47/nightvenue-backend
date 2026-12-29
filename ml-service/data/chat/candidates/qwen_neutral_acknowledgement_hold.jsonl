@@ -1,0 +1,7 @@
+{"id": "qwen-neg-001", "text": "ya", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-002", "text": "oke", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-003", "text": "sip", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-004", "text": "ok", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "qwen-neg-009", "text": "cheers", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "qwen-neg-014", "text": "sukses selalu", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "qwen-neg-018", "text": "oke sip", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}

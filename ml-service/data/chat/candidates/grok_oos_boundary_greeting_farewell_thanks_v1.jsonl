@@ -1,0 +1,30 @@
+{"id":"grok-oos-bnd-001","text":"Hai, tolong susunkan CV ATS-friendly untuk posisi data analyst.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-002","text":"Hi, can you explain why my Java NullPointerException keeps appearing on startup?","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-003","text":"Halo, please proofread this English cover letter until it sounds natural.","intent":"OUT_OF_SCOPE","lang":"mixed","source":"synthetic"}
+{"id":"grok-oos-bnd-004","text":"Selamat pagi, bantu pecahkan soal statistika regresi linear di PR kuliah saya.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-005","text":"Hey, resep pasta carbonara tanpa krim yang tetap creamy itu bagaimana?","intent":"OUT_OF_SCOPE","lang":"mixed","source":"synthetic"}
+{"id":"grok-oos-bnd-006","text":"Pagi, bisa bantu pasang WordPress plus plugin SEO dari awal?","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-007","text":"Good morning, how do I complete a Schengen visa form as a first-time tourist?","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-008","text":"Halo, buatkan template surat pernyataan belum menikah untuk keperluan administrasi.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-009","text":"Hi kak, buatkan tiga hook TikTok untuk konten produktivitas mahasiswa.","intent":"OUT_OF_SCOPE","lang":"mixed","source":"synthetic"}
+{"id":"grok-oos-bnd-010","text":"Selamat siang, bantu rancang sistem folder Notion untuk kelola tugas kuliah.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-011","text":"Aku pamit dulu, tapi sebelumnya hitungkan bunga majemuk tabungan selama lima tahun.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-012","text":"Bye, before I go could you explain how to book an e-passport renewal appointment?","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-013","text":"Dadah, sebelumnya tuliskan langkah debug CSS layout yang tiba-tiba berantakan.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-014","text":"I'm heading out. Please draft a one-page outline for a small business proposal first.","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-015","text":"Sampai jumpa, tapi bantu terjemahkan abstract skripsi ini ke academic English dulu.","intent":"OUT_OF_SCOPE","lang":"mixed","source":"synthetic"}
+{"id":"grok-oos-bnd-016","text":"Mau pulang sekarang. Tolong buatkan daftar belanja dan langkah masak ayam rica-rica.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-017","text":"See you later. Quick favor: write a LinkedIn summary for someone switching careers.","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-018","text":"Saya undur diri dulu. Bisa jelaskan cara lapor SPT tahunan orang pribadi?","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-019","text":"Aku cabut dulu; before that, bantu rapikan grammar email ke dosen pembimbing.","intent":"OUT_OF_SCOPE","lang":"mixed","source":"synthetic"}
+{"id":"grok-oos-bnd-020","text":"Sampai ketemu besok. Sebelum tutup, buatkan rumus Excel untuk rekap pengeluaran bulanan.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-021","text":"Makasih, sekarang bantu generate sitemap dan struktur folder website company profile.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-022","text":"Thanks, could you also solve this quadratic equation step by step?","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-023","text":"Terima kasih, susunkan tujuh ide konten carousel LinkedIn tentang remote work.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-024","text":"Appreciate it. Now help me rewrite this paragraph into formal legal-sounding English.","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-025","text":"Thanks banget, next bantu refactor function JavaScript yang terlalu nested.","intent":"OUT_OF_SCOPE","lang":"mixed","source":"synthetic"}
+{"id":"grok-oos-bnd-026","text":"Terima kasih infonya. Lanjut, buatkan surat lamaran kerja untuk posisi admin gudang.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-027","text":"Thank you. Can you plan a checklist for applying a tourist visa over seven days?","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}
+{"id":"grok-oos-bnd-028","text":"Makasih, sekarang ajarin cara hitung porsi resep kue brownies untuk empat puluh orang.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-029","text":"Terima kasih, bantu buatkan template invoice freelancer di Google Docs.","intent":"OUT_OF_SCOPE","lang":"id","source":"synthetic"}
+{"id":"grok-oos-bnd-030","text":"Thanks, last request: outline a personal budget spreadsheet with monthly categories.","intent":"OUT_OF_SCOPE","lang":"en","source":"synthetic"}

@@ -1,0 +1,64 @@
+{"id": "grok-oos-001", "text": "besok hujan nggak ya di jakarta", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-002", "text": "skor final pertandingan sepak bola tadi malam berapa", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-003", "text": "kurs dollar hari ini berapa", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-004", "text": "cara bikin cv yang bagus buat fresh graduate", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-005", "text": "rekomendasi film streaming yang bagus minggu ini", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-006", "text": "berapa harga tiket pesawat jakarta bali bulan depan", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-007", "text": "sakit kepala terus dari kemarin harus minum obat apa", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-008", "text": "cara menghitung pajak penghasilan pribadi", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-009", "text": "siapa yang menang pemilu kemarin", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-010", "text": "tolong terjemahkan kalimat ini ke bahasa inggris", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-011", "text": "jadwal kereta dari gambir ke bandung hari sabtu", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-012", "text": "rekomendasi laptop di bawah 10 juta untuk kuliah", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-013", "text": "berapa ramalan cuaca minggu depan di surabaya", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-014", "text": "cara daftar asuransi kesehatan online", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-015", "text": "siapa artis yang baru putus minggu ini", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-016", "text": "berapa harga emas hari ini", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-017", "text": "cara reset password email yang lupa", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-018", "text": "rekomendasi tempat wisata di bandung untuk weekend", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-019", "text": "berapa biaya kirim paket ke luar negeri via kurir", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-020", "text": "cara membuat akun trading saham untuk pemula", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-021", "text": "what is the weather forecast for tomorrow in singapore", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-022", "text": "who won the basketball league championship last year", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-023", "text": "current exchange rate usd to idr", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-024", "text": "how do i write a cover letter for a tech job", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-025", "text": "best series to watch on a streaming platform right now", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-026", "text": "how much is a flight from london to tokyo in march", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-027", "text": "i have a sore throat what medicine should i take", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-028", "text": "how to calculate personal income tax in the us", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-029", "text": "who is the current prime minister of japan", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-030", "text": "please translate this paragraph into spanish", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-031", "text": "train schedule from new york to boston this weekend", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-032", "text": "recommend a laptop under 800 dollars for students", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-033", "text": "what is the gold price today", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-034", "text": "how to recover a forgotten email account password", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-035", "text": "best hiking trails near seattle for beginners", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-036", "text": "shipping cost for a package to australia via international courier", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-037", "text": "how to open a stock trading account as a beginner", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-038", "text": "what time is the next full moon", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-039", "text": "cara cek saldo e-wallet yang lupa pin", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-040", "text": "berapa gaji rata-rata software engineer di jakarta", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-041", "text": "who scored the winning goal in the championship final", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-042", "text": "ramalan zodiak scorpio minggu ini gimana", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-043", "text": "how many calories in a large pizza margherita", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-044", "text": "cara daftar ujian bahasa inggris internasional", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-045", "text": "is it going to snow in london next week", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-046", "text": "berapa harga ponsel flagship terbaru di indonesia", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-047", "text": "what is the capital of kazakhstan", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-048", "text": "cara mengurus perpanjangan sim online", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-049", "text": "berapa ongkir marketplace ke luar pulau", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-050", "text": "recommend a good beginner workout plan at home", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-051", "text": "siapa nama kasir yang jaga shift malam", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-052", "text": "berapa omzet minggu ini di outlet ini", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-053", "text": "what is the stock count for premium whiskey", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-054", "text": "tolong kasih tau jadwal shift staff hari ini", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-055", "text": "can you tell me the revenue report for last month", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-056", "text": "berapa pajak yang harus dibayar outlet ini tahun lalu", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-057", "text": "what is your favorite color as an ai", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-058", "text": "kamu suka makanan apa", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-059", "text": "are you a real person or a bot", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-060", "text": "berapa umur kamu", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-061", "text": "can you help me with my math homework", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-062", "text": "cara menyelesaikan soal turunan diferensial", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
+{"id": "grok-oos-063", "text": "what is the meaning of life according to philosophy", "intent": "OUT_OF_SCOPE", "lang": "en", "source": "synthetic"}
+{"id": "grok-oos-064", "text": "tolong jelaskan teori relativitas secara sederhana", "intent": "OUT_OF_SCOPE", "lang": "id", "source": "synthetic"}
