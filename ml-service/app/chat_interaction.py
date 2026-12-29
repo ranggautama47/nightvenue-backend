@@ -31,6 +31,7 @@ _PHRASES: dict[tuple[str, str], tuple[tuple[str, ...], ...]] = {
     ("FAREWELL", "ID"): (
         ("sampai", "jumpa"),
         ("sampai", "nanti"),
+        ("selamat", "tinggal"),
         ("dadah",),
     ),
     ("FAREWELL", "EN"): (
