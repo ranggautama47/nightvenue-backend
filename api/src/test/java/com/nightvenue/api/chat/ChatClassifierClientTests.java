@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -146,6 +147,45 @@ class ChatClassifierClientTests {
         assertThrows(IllegalStateException.class, () -> client("", TOKEN, 1000, 0, 300));
         assertThrows(IllegalStateException.class, () -> client("", TOKEN, 1000, -1, 300));
         assertTrue(client("", TOKEN, 1000, 1, 300) != null);
+    }
+
+    @Test
+    void parsesResponseWithoutInteractionAndTreatsInvalidInteractionAsNull() throws Exception {
+        stub = new ChatClassifierStub();
+        stub.respond(200, valid("0.85", "false"));
+        var withoutInteraction = client(stub.url(), TOKEN, 1000, 2, 300).classify("Halo");
+        assertTrue(withoutInteraction.available());
+        assertNull(withoutInteraction.classification().interaction());
+
+        for (String invalid : List.of(
+                "null",
+                "\"bad\"",
+                "{}",
+                "{\"kind\":\"UNKNOWN\",\"language\":\"ID\",\"salutation\":null}",
+                "{\"kind\":\"GREETING\",\"language\":\"FR\",\"salutation\":null}",
+                "{\"kind\":\"GREETING\",\"language\":\"ID\",\"salutation\":\"gan\"}",
+                "{\"kind\":\"GREETING\",\"language\":\"ID\",\"salutation\":123}")) {
+            stub.respond(200, "{\"intent\":\"OUT_OF_SCOPE\",\"confidence\":0.5,\"modelVersion\":\"v1\",\"interaction\":" + invalid + "}");
+            var outcome = client(stub.url(), TOKEN, 1000, 2, 300).classify("Halo");
+            assertTrue(outcome.available(), "Must remain available for interaction=" + invalid);
+            assertNull(outcome.classification().interaction(), "Must map invalid interaction to null: " + invalid);
+        }
+
+        stub.respond(200, "{\"intent\":\"OUT_OF_SCOPE\",\"confidence\":0.5,\"modelVersion\":\"v1\","
+                + "\"interaction\":{\"kind\":\"GREETING\",\"language\":\"ID\",\"salutation\":\"kak\"}}");
+        var validOutcome = client(stub.url(), TOKEN, 1000, 2, 300).classify("Halo kak");
+        assertTrue(validOutcome.available());
+        assertEquals(new ChatClassification.Interaction(
+                ChatClassification.Kind.GREETING, ChatClassification.Language.ID, "kak"),
+                validOutcome.classification().interaction());
+    }
+
+    @Test
+    void interactionRejectsNullKindOrLanguage() {
+        assertThrows(NullPointerException.class,
+                () -> new ChatClassification.Interaction(null, ChatClassification.Language.ID, null));
+        assertThrows(NullPointerException.class,
+                () -> new ChatClassification.Interaction(ChatClassification.Kind.GREETING, null, null));
     }
 
     private static ChatClassifierClient client(String url, String token, int timeout, int concurrency, int rate) {

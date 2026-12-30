@@ -1387,6 +1387,54 @@ class ChatAnswerServiceTests {
                 result.quickReplies());
     }
 
+    @Test
+    void interactionGreetingUsesVenueTimezoneNotJakartaForTimeWord() {
+        // 2026-12-28T09:00:00Z = 01:00 in America/Los_Angeles (UTC-8), 16:00 in Asia/Jakarta (UTC+7)
+        java.time.Clock fixed = java.time.Clock.fixed(
+                java.time.Instant.parse("2026-12-28T09:00:00Z"), java.time.ZoneOffset.UTC);
+        when(timeRepo.findActiveVenueTime(VENUE_ID)).thenReturn(
+                Optional.of(new VenueTimeContext(java.time.ZoneId.of("America/Los_Angeles"), 4)));
+
+        String idReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.GREETING, ChatClassification.Language.ID, "kak"), fixed);
+        String enReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.GREETING, ChatClassification.Language.EN, null), fixed);
+
+        assertEquals("Selamat malam kak! Ada yang bisa saya bantu seputar Moon Harbor?", idReply);
+        assertEquals("Good evening! How can I help you with Moon Harbor?", enReply);
+    }
+
+    @Test
+    void interactionGreetingWithoutTimezoneOmitsTimeWord() {
+        when(timeRepo.findActiveVenueTime(VENUE_ID)).thenReturn(Optional.empty());
+
+        String idReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.GREETING, ChatClassification.Language.ID, null), FIXED_CLOCK);
+        String enReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.GREETING, ChatClassification.Language.EN, "bro"), FIXED_CLOCK);
+
+        assertEquals("Halo! Ada yang bisa saya bantu seputar Moon Harbor?", idReply);
+        assertEquals("Hello bro! How can I help you with Moon Harbor?", enReply);
+    }
+
+    @Test
+    void interactionFarewellNeedsNoTimeWordAndMirrorsSalutation() {
+        String idReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.FAREWELL, ChatClassification.Language.ID, null), FIXED_CLOCK);
+        String enReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.FAREWELL, ChatClassification.Language.EN, "sis"), FIXED_CLOCK);
+
+        assertEquals("Sampai jumpa! Silakan kembali kapan saja jika butuh info seputar Moon Harbor.", idReply);
+        assertEquals("Goodbye sis! Feel free to come back anytime if you need help with Moon Harbor.", enReply);
+        verify(timeRepo, never()).findActiveVenueTime(VENUE_ID);
+    }
+
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------

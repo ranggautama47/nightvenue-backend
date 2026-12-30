@@ -1,0 +1,201 @@
+{"id": "grok-g-001", "text": "halo", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-002", "text": "Halo kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-003", "text": "hai bro", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-004", "text": "Hai sis", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-005", "text": "halo min", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-006", "text": "hallo", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-007", "text": "Hallo kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-008", "text": "selamat pagi", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-009", "text": "Selamat siang kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-010", "text": "selamat sore bro", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-011", "text": "Selamat malam", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-012", "text": "assalamualaikum", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-013", "text": "Assalamualaikum kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-014", "text": "halo kakak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-015", "text": "hai min", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-016", "text": "helo", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-017", "text": "helo kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-018", "text": "halo semuanya min", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-019", "text": "hai semuanya", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-020", "text": "halo semuanya", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-021", "text": "selamat pagi min", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-022", "text": "selamat malam kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-023", "text": "halo admin", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-024", "text": "hai kak!", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-025", "text": "halo bang", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-026", "text": "hai gan", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-027", "text": "selamat sore sis", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-028", "text": "halo gan", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-029", "text": "hai bang", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-030", "text": "selamat pagi kak!", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-031", "text": "hi", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-032", "text": "hello", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-033", "text": "hey", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-034", "text": "good morning", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-035", "text": "Good morning bro", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-036", "text": "good afternoon", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-037", "text": "Good evening", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-038", "text": "good evening sis", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-039", "text": "hello everyone", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-040", "text": "hello there", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-041", "text": "hey there", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-042", "text": "hiya", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-043", "text": "hi everyone", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-044", "text": "hey guys", "intent": "GREETING", "lang": "en", "source": "synthetic"}
+{"id": "grok-g-045", "text": "hello there kak", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-046", "text": "hiya bro", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-047", "text": "hi min", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-048", "text": "hello kak", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-049", "text": "hi sis", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-050", "text": "hey bro", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-051", "text": "good morning kak", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-052", "text": "good evening bro", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-053", "text": "halo there", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-054", "text": "hai guys", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-055", "text": "hello min", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-056", "text": "hi kak!", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-057", "text": "hey sis!", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-058", "text": "Hi bro", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-059", "text": "Hello sis", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-060", "text": "Hey kak", "intent": "GREETING", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-g-061", "text": "halo gang", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-062", "text": "hai admin", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-063", "text": "selamat sore", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-064", "text": "assalamualaikum wr wb", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-065", "text": "halo semuanya kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-066", "text": "hai semuanya kak", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-g-067", "text": "selamat pagi semua", "intent": "GREETING", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-001", "text": "bye", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-002", "text": "bye bro", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-003", "text": "bye sis", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-004", "text": "bye kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-005", "text": "goodbye", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-006", "text": "Goodbye bro", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-007", "text": "see you", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-008", "text": "See you later", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-009", "text": "see ya", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-010", "text": "see ya bro", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-011", "text": "good night", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-012", "text": "Good night bro", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-013", "text": "good night sis", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-014", "text": "take care", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-015", "text": "take care bro", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-016", "text": "catch you later", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-017", "text": "bye for now", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-018", "text": "goodbye for now", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-019", "text": "have a good one", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-020", "text": "sampai jumpa ya kak", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-021", "text": "cya", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-022", "text": "cya later", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-023", "text": "udah dulu min", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-024", "text": "sampai jumpa", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-025", "text": "Sampai jumpa kak", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-026", "text": "sampai jumpa bro", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-027", "text": "sampai nanti", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-028", "text": "Sampai nanti kak", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-029", "text": "dadah", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-030", "text": "dadah kak", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-031", "text": "dadah bro", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-032", "text": "udah dulu ya", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-033", "text": "udah dulu kak", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-034", "text": "saya pamit dulu", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-035", "text": "pamit dulu kak", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-036", "text": "saya undur dulu", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-037", "text": "bye dulu ya kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-038", "text": "bye ya", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-039", "text": "bye dulu", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-040", "text": "goodbye kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-041", "text": "see you kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-042", "text": "see ya kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-043", "text": "good night kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-044", "text": "sampai jumpa guys", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-045", "text": "bye guys", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-046", "text": "udah bye dulu", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-047", "text": "bye for now kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-048", "text": "take care kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-049", "text": "cya kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-050", "text": "dadah guys", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-051", "text": "bye min", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-052", "text": "sampai jumpa min", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-053", "text": "good night min", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-054", "text": "udah ya bye", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-055", "text": "saya go dulu", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-056", "text": "saya off dulu", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-057", "text": "off dulu kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-058", "text": "bye bye", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-059", "text": "bye bye kak", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-060", "text": "sampai jumpa lagi", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-061", "text": "sampai jumpa ya", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-062", "text": "dadah ya", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-063", "text": "pamit ya", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-f-064", "text": "see you soon", "intent": "FAREWELL", "lang": "en", "source": "synthetic"}
+{"id": "grok-f-065", "text": "goodbye sis", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-066", "text": "bye bang", "intent": "FAREWELL", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-f-067", "text": "sampai jumpa bang", "intent": "FAREWELL", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-001", "text": "makasih", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-002", "text": "Makasih kak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-003", "text": "makasih bro", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-004", "text": "makasih sis", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-005", "text": "makasih banyak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-006", "text": "Makasih banyak kak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-007", "text": "terima kasih", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-008", "text": "Terima kasih kak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-009", "text": "terima kasih banyak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-010", "text": "terima kasih ya", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-011", "text": "makasih infonya", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-012", "text": "makasih bantuannya", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-013", "text": "makasih ya kak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-014", "text": "Thanks bro", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-015", "text": "thanks sis", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-016", "text": "thank you", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-017", "text": "Thank you so much", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-018", "text": "thanks a lot", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-019", "text": "makasih banyak ya", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-020", "text": "appreciate it", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-021", "text": "much appreciated", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-022", "text": "thanks for the help", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-023", "text": "thank you for the info", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-024", "text": "thx", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-025", "text": "ty", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-026", "text": "tyvm", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-027", "text": "thanks a bunch", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-028", "text": "thanks mate", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-029", "text": "thank you kindly", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-030", "text": "thanks kak", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-031", "text": "thank you kak", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-032", "text": "thanks ya", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-033", "text": "thanks banyak", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-034", "text": "makasih so much", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-035", "text": "makasih a lot", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-036", "text": "thanks min", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-037", "text": "thx kak", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-038", "text": "ty kak", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-039", "text": "makasih banget", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-040", "text": "Makasih banget kak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-041", "text": "terima kasih sekali", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-042", "text": "makasih info", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-043", "text": "thanks for clarifying", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-044", "text": "thanks that helps", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-045", "text": "great thanks", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-046", "text": "ok thanks", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-047", "text": "ok makasih", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-048", "text": "oke makasih", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-049", "text": "oke thanks", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-050", "text": "sip makasih", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-051", "text": "sip thanks", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-052", "text": "got it thanks", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-053", "text": "thanks for the answer", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-054", "text": "makasih ya min", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-055", "text": "thanks ya min", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-056", "text": "appreciate it kak", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-057", "text": "makasih sekali lagi", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-058", "text": "thanks again", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-059", "text": "terima kasih sekali lagi", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-060", "text": "thanks a million", "intent": "THANKS", "lang": "en", "source": "synthetic"}
+{"id": "grok-t-061", "text": "makasih ya bro", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-062", "text": "thanks ya sis", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-063", "text": "makasih infonya kak", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-064", "text": "makasih ya bang", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-065", "text": "thanks bang", "intent": "THANKS", "lang": "mixed", "source": "synthetic"}
+{"id": "grok-t-066", "text": "terima kasih min", "intent": "THANKS", "lang": "id", "source": "synthetic"}
+{"id": "grok-t-067", "text": "makasih gan", "intent": "THANKS", "lang": "id", "source": "synthetic"}

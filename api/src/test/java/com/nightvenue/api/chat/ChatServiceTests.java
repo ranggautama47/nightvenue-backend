@@ -665,4 +665,47 @@ class ChatServiceTests {
             assertEquals("OUT_OF_SCOPE", response.intent(), message);
         }
     }
+
+    @Test
+    void interactionRoutesLocalWithoutCallingLlmAndPreservesRawClassifierMetadata() {
+        LlmFallbackExecutor llmExecutor = mock(LlmFallbackExecutor.class);
+        LlmContextBuilder contextBuilder = mock(LlmContextBuilder.class);
+        LlmProperties llmProperties = new LlmProperties();
+        LlmOutputValidator outputValidator = mock(LlmOutputValidator.class);
+        ChatProperties props = new ChatProperties();
+        props.setConfidenceThreshold(THETA);
+        ChatService serviceWithLlm = new ChatService(
+                chatRepository, classifierClient, new ChatRoutingPolicy(props),
+                answerService, fallbackMatcher, FIXED_CLOCK,
+                llmExecutor, contextBuilder, llmProperties, outputValidator);
+        LlmCredentials creds = new LlmCredentials(LlmProviderType.GEMINI, "test-key");
+        var greeting = new ChatClassification.Interaction(
+                ChatClassification.Kind.GREETING, ChatClassification.Language.ID, "kak");
+        when(answerService.answerInteraction(eq(VENUE_ID), any(), eq(greeting), eq(FIXED_CLOCK)))
+                .thenReturn("Halo kak! Ada yang bisa saya bantu seputar Moon Harbor?");
+
+        // Case 1: low-confidence OUT_OF_SCOPE
+        when(classifierClient.classify("Halo kak"))
+                .thenReturn(new ChatClassifierOutcome(
+                        new ChatClassification(ChatIntent.OUT_OF_SCOPE, new BigDecimal("0.10"), "v1-low", greeting), 4));
+        ChatResponse lowResp = serviceWithLlm.handle(VENUE_ID, "Halo kak", Optional.of(creds), null);
+        assertEquals("LOCAL", lowResp.route());
+        assertEquals(List.of(), lowResp.quickReplies());
+        assertEquals("OUT_OF_SCOPE", lowResp.intent());
+        assertEquals(new BigDecimal("0.10"), lowResp.confidence());
+        assertEquals("v1-low", lowResp.modelVersion());
+
+        // Case 2: high-confidence ADVANCED_CONVERSATION with BYOK credentials
+        when(classifierClient.classify("Hai kak"))
+                .thenReturn(new ChatClassifierOutcome(
+                        new ChatClassification(ChatIntent.ADVANCED_CONVERSATION, new BigDecimal("0.95"), "v1-adv", greeting), 4));
+        ChatResponse advResp = serviceWithLlm.handle(VENUE_ID, "Hai kak", Optional.of(creds), null);
+        assertEquals("LOCAL", advResp.route());
+        assertEquals(List.of(), advResp.quickReplies());
+        assertEquals("ADVANCED_CONVERSATION", advResp.intent());
+        assertEquals(new BigDecimal("0.95"), advResp.confidence());
+        assertEquals("v1-adv", advResp.modelVersion());
+
+        verify(llmExecutor, never()).generate(any(), any());
+    }
 }

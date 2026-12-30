@@ -137,8 +137,15 @@ public class ChatService {
 
         if (outcome.available()) {
             ChatClassification classification = outcome.classification();
-            Optional<ChatIntent> areaOnlyIntent = resolveAreaOnlyIntent(venueId, strippedMessage, lastIntent);
-            if (areaOnlyIntent.isPresent()) {
+            ChatClassification.Interaction interaction = classification.interaction();
+            Optional<ChatIntent> areaOnlyIntent = interaction != null
+                    ? Optional.empty()
+                    : resolveAreaOnlyIntent(venueId, strippedMessage, lastIntent);
+            if (interaction != null) {
+                route = ChatRoute.LOCAL;
+                answer = answerService.answerInteraction(venueId, venue, interaction, clock);
+                quickReplies = List.of();
+            } else if (areaOnlyIntent.isPresent()) {
                 route = ChatRoute.LOCAL;
                 ChatAnswerService.AnswerResult result =
                         answerService.answerLocalResult(venueId, venue, areaOnlyIntent.get(), strippedMessage);
@@ -163,7 +170,8 @@ public class ChatService {
             confidence = classification.confidence();
             modelVersion = classification.modelVersion();
 
-            if (areaOnlyIntent.isEmpty()
+            if (interaction == null
+                    && areaOnlyIntent.isEmpty()
                     && ChatLlmEligibility.shouldAttempt(route, mlAvailable, classification.intent(),
                     credentials.isPresent())
                     && llmFallbackExecutor != null) {
