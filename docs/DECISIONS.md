@@ -1571,13 +1571,16 @@ No implementation PR for B1 or B2 is created by this update.
 
 ### ADR-028 Addendum — Deterministic Bilingual Greeting & Farewell (2026-12-28)
 
-**Status:** `PROPOSED - pending PM approval` (branch `feature/chat-greeting-farewell`). ADR-028 remains `PROPOSED` overall.
+**Status:** `ACCEPTED — SCOPED PM APPROVAL (2026-12-30)` (branch `feature/chat-greeting-farewell`). ADR-028 overall remains `PROPOSED`.
 
 - **Scope:** Full-message deterministic detection of bilingual (Indonesian/English) greetings and farewells in `ml-service` (`app/chat_interaction.py`), reusing `chat_text.normalize_for_dedup`. Matches 1–2 phrases of the same `kind` and `language` plus at most one optional salutation (`kak|bro|sis`) before or after; anything else (including `makasih`/`thanks`, `oke`, `sip`, `ya`, standalone `nanti`/`later`) returns `null`. Business questions combined with greetings or farewells must not be swallowed.
+- **PM scoped approval date:** 2026-12-30.
+- **Owner decisions date:** 2026-12-30.
 - **Owner specification decisions (2026-12-30, authorized):**
   - **F-01 (KEEP):** Owner retains `"sampai nanti"` as `FAREWELL` (`ID`). Standalone `"nanti"` and `"later"` remain non-farewell (`None`).
   - **F-02 (ADD):** Owner approves adding `"selamat tinggal"` as `FAREWELL` (`ID`).
   - **F-03 (KEEP):** Owner explicitly retains standalone Indonesian time-of-day words (`pagi`, `siang`, `sore`, `malam`) as `GREETING` (`ID`). This behavior is intentional.
+- **Scoped approval boundary:** This acceptance does not authorize 14-intent retraining, Theta changes, Model K artifact changes, other Phase 12 features, or PR3.
 - **Matching limitations:** Full-message deterministic matching only; no fuzzy matching, no partial prefix stripping on business questions, no `THANKS` feature, and no change to the salutation whitelist.
 - **Optional classifier field:** `POST /ml/chat/classify` returns an optional `"interaction": {"kind","language","salutation"} | null` field. Raw `intent`, `confidence`, `requiresLlm`, and `modelVersion` remain untouched (`requiresLlm` stays raw classifier metadata, not Java's final decision to call an LLM). This overrides the FastAPI/contract exclusion for **this feature only**.
 - **Spring routing & composition:** `ChatClassifierClient` parses `interaction` leniently (missing/invalid → `null`, never an error; 3-argument `ChatClassification` constructor preserved). When `interaction` is present, `ChatService` overrides routing to `LOCAL` even when raw intent is `OUT_OF_SCOPE` or `ADVANCED_CONVERSATION`, and even below theta. Only full-message matches qualify. No LLM call is made, `quickReplies` are empty, and raw intent/confidence/modelVersion are preserved. Replies are composed in `ChatAnswerService`, mirroring language and typed salutation only, using injected `Clock` + venue timezone for greeting time words (`ID`: pagi 04–10, siang 11–14, sore 15–17, malam 18–03; `EN`: morning 04–11, afternoon 12–17, evening 18–03; omitted if timezone unavailable). Farewell needs no time word.
