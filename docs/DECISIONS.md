@@ -33,8 +33,8 @@ Satu-satunya tempat ADR. `APPLICATION_ARCHITECTURE.md` hanya menunjuk ke sini.
 | 025 | Phase 10.3 Spring Chat API: implementasi routing, kontrak error, dan route log fail-closed | Accepted (implementasi; PR #17 merged) — butir PENDING 1–7 tetap terbuka |
 | 026 | Phase 10.5 Telemetri chat: model dan versi tarif, estimasi biaya, dan semantik NULL | Accepted — PR #19 merged (`0cd5b7c8`) |
 | 027 | Phase 10.7 backend-only API demo, contract-documentation limitation, and acceptance deviations | **PROPOSED** |
-| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; limited PR1 exception, PR2-A scope, PR2-B1 slice, and PR2-B2 approval (2026-12-24, PM GO WITH CONDITIONS) recorded in dated addenda; no overall acceptance** |
-| 029 | Phase 11 DoD 4 deferral exception for Phase 12 work | Accepted — scoped exceptions for PR1, PR2-A, PR2-B1, and PR2-B2 (2026-12-24) only; Phase 11 remains IN PROGRESS |
+| 028 | Phase 12 Chat UX & Domain Conversation | **PROPOSED overall; greeting/farewell addendum ACCEPTED scoped (2026-12-30); limited PR1 exception, PR2-A scope, PR2-B1 slice, and PR2-B2 approval (2026-12-24, PM GO WITH CONDITIONS) recorded in dated addenda; no overall acceptance** |
+| 029 | Phase 11 DoD 4 deferral exception for Phase 12 work | Accepted — scoped exceptions for PR1, PR2-A, PR2-B1, PR2-B2 (2026-12-24), and PR #37 (2026-12-30) only; Phase 11 remains IN PROGRESS |
 
 ---
 
@@ -1336,8 +1336,8 @@ These are documented limitations; no implementation changes are made in this doc
 
 ## ADR-029 — Phase 11 DoD 4 deferral exception for Phase 12 work
 
-**Status:** `ACCEPTED (Owner decision); PM acknowledgement for PR2-A and scoped extensions for PR2-B1 (2026-12-22) and PR2-B2 (2026-12-24) only`. ADR-028 remains `PROPOSED` overall; this ADR does not close Phase 11.
-**Date:** 2026-12-19; amended 2026-12-22, 2026-12-24
+**Status:** `ACCEPTED (Owner decision); PM acknowledgement for PR2-A and scoped extensions for PR2-B1 (2026-12-22), PR2-B2 (2026-12-24), and PR #37 (2026-12-30) only`. ADR-028 remains `PROPOSED` overall; this ADR does not close Phase 11.
+**Date:** 2026-12-19; amended 2026-12-22, 2026-12-24, 2026-12-30
 **Related:** ADR-019, ADR-028, `docs/PHASES.md`
 
 ### Context
@@ -1590,7 +1590,11 @@ No implementation PR for B1 or B2 is created by this update.
 
 ### ADR-029 Amendment — Scoped DoD 4 Exception for Greeting & Farewell (2026-12-28)
 
-**Status:** `PROPOSED - pending PM approval` (branch `feature/chat-greeting-farewell`).
+**Status:** `ACCEPTED — PR #37 ONLY (2026-12-30)` (branch `feature/chat-greeting-farewell`).
 
+- **Owner approval (2026-12-30):** `SETUJU — ADR-029 PR #37 ONLY. Saya sebagai Owner menyetujui pengecualian terbatas untuk implementasi dan merge PR #37. Deployment publik dan health check Phase 11 tetap wajib.` Sumber: pesan persetujuan Owner dalam percakapan ChatGPT tertanggal 2026-12-30.
+- **PM verdict (2026-12-30):** `APPROVE WITH CONDITIONS`. Pengecualian ini disetujui hanya untuk implementasi dan merge PR #37. Persetujuan ini tidak menghapus atau membatalkan kewajiban deployment publik dan health check pasca-deployment. DoD 4 Phase 11 tetap OPEN dan Phase 11 tetap IN PROGRESS. Pengecualian ini tidak berlaku otomatis untuk PR berikutnya. Phase 12 tetap IN PROGRESS dan PR3 tetap NOT AUTHORIZED.
+- **Conditions and boundaries:** This exception does not waive public deployment, post-deployment health check, DoD 4, or the Phase 11 gate for later work. It does not apply automatically to future PRs and does not authorize PR3.
+- **Chronology:** PR #37 merged on `2026-12-30T05:04:17Z` as merge commit `e7f888e24e68b20bdd10f951e06ee8f95cd9481c`; this governance record was created after merge. Waktu persis approval relatif terhadap merge tidak tercatat di repository.
 - Scoped Phase 11 DoD 4 exception applies **only** to this greeting & farewell PR.
 - Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN` and must still be completed before Phase 12 closes.
