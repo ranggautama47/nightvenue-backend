@@ -156,6 +156,7 @@ class ChatClassifierClientTests {
         var withoutInteraction = client(stub.url(), TOKEN, 1000, 2, 300).classify("Halo");
         assertTrue(withoutInteraction.available());
         assertNull(withoutInteraction.classification().interaction());
+        assertNull(withoutInteraction.classification().courtesyPrefix());
 
         for (String invalid : List.of(
                 "null",
@@ -186,6 +187,40 @@ class ChatClassifierClientTests {
                 () -> new ChatClassification.Interaction(null, ChatClassification.Language.ID, null));
         assertThrows(NullPointerException.class,
                 () -> new ChatClassification.Interaction(ChatClassification.Kind.GREETING, null, null));
+    }
+
+    @Test
+    void parsesCourtesyPrefixWithoutChangingBusinessClassification() throws Exception {
+        stub = new ChatClassifierStub();
+        stub.respond(200, "{\"intent\":\"MINIMUM_SPEND\",\"confidence\":0.73,"
+                + "\"modelVersion\":\"v1\",\"interaction\":null,"
+                + "\"courtesyPrefix\":\"THANKS_EN\"}");
+
+        var outcome = client(stub.url(), TOKEN, 1000, 2, 300).classify("thanks, what is the minimum spend?");
+
+        assertTrue(outcome.available());
+        assertEquals(ChatIntent.MINIMUM_SPEND, outcome.classification().intent());
+        assertEquals(new BigDecimal("0.73"), outcome.classification().confidence());
+        assertEquals("v1", outcome.classification().modelVersion());
+        assertNull(outcome.classification().interaction());
+        assertEquals(ChatClassification.CourtesyPrefix.THANKS_EN,
+                outcome.classification().courtesyPrefix());
+    }
+
+    @Test
+    void unknownOrMalformedCourtesyPrefixDoesNotInvalidateBusinessClassification() throws Exception {
+        stub = new ChatClassifierStub();
+        for (String field : List.of(
+                "\"courtesyPrefix\":\"GREETING_FR\"",
+                "\"courtesyPrefix\":123",
+                "\"courtesyPrefix\":null")) {
+            stub.respond(200, "{\"intent\":\"OPENING_HOURS\",\"confidence\":0.8,"
+                    + "\"modelVersion\":\"v1\",\"interaction\":null," + field + "}");
+            var outcome = client(stub.url(), TOKEN, 1000, 2, 300).classify("hello, jam buka berapa?");
+            assertTrue(outcome.available());
+            assertEquals(ChatIntent.OPENING_HOURS, outcome.classification().intent());
+            assertNull(outcome.classification().courtesyPrefix());
+        }
     }
 
     private static ChatClassifierClient client(String url, String token, int timeout, int concurrency, int rate) {

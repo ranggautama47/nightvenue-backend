@@ -7,15 +7,23 @@ public record ChatClassification(
         ChatIntent intent,
         BigDecimal confidence,
         String modelVersion,
-        Interaction interaction) {
+        Interaction interaction,
+        CourtesyPrefix courtesyPrefix) {
 
     public ChatClassification(ChatIntent intent, BigDecimal confidence, String modelVersion) {
-        this(intent, confidence, modelVersion, null);
+        this(intent, confidence, modelVersion, null, null);
     }
 
-    public enum Kind { GREETING, FAREWELL }
+    public ChatClassification(ChatIntent intent, BigDecimal confidence, String modelVersion,
+                              Interaction interaction) {
+        this(intent, confidence, modelVersion, interaction, null);
+    }
+
+    public enum Kind { GREETING, FAREWELL, THANKS }
 
     public enum Language { ID, EN }
+
+    public enum CourtesyPrefix { GREETING_ID, GREETING_EN, THANKS_ID, THANKS_EN }
 
     public record Interaction(Kind kind, Language language, String salutation) {
         public Interaction {
