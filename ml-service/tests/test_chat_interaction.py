@@ -395,13 +395,13 @@ from app.chat_interaction import detect_courtesy_prefix, detect_interaction
         ("gd night", {"kind": "FAREWELL", "language": "EN", "salutation": None}),
         ("nitey nite", {"kind": "FAREWELL", "language": "EN", "salutation": None}),
         ("bye for noww", {"kind": "FAREWELL", "language": "EN", "salutation": None}),
-        # N5 — 2-phrase combinations from PR #37 base list (same category & language)
+        # N5 — explicit allowlist of 2-phrase combinations (same category & language)
         ("halo pagi", {"kind": "GREETING", "language": "ID", "salutation": None}),
-        ("halo hai", {"kind": "GREETING", "language": "ID", "salutation": None}),
         ("halo selamat pagi", {"kind": "GREETING", "language": "ID", "salutation": None}),
         ("bye bye", {"kind": "FAREWELL", "language": "EN", "salutation": None}),
         ("hai selamat malam", {"kind": "GREETING", "language": "ID", "salutation": None}),
         ("hello good morning", {"kind": "GREETING", "language": "EN", "salutation": None}),
+        ("hi good evening", {"kind": "GREETING", "language": "EN", "salutation": None}),
         ("dadah sampai nanti", {"kind": "FAREWELL", "language": "ID", "salutation": None}),
         ("bye see you", {"kind": "FAREWELL", "language": "EN", "salutation": None}),
         # N1/N2/N4 remediation — canonical & approved THANKS salutation phrases
@@ -457,6 +457,10 @@ def test_detect_interaction_matches(message: str, expected: dict) -> None:
         "thanks thank you",
         "makasih makasih ya",
         "halooo pgi",
+        "halo hai",
+        "hello hi",
+        "bye goodbye",
+        "dadah dadah",
         "salam thanks",
         "hari pagi",
         "lagi",

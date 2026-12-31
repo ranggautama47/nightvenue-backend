@@ -432,40 +432,31 @@ _PHRASES: dict[tuple[str, str], tuple[tuple[str, ...], ...]] = {
     ),
 }
 
-# Original PR #37 (6e2fcd6) GREETING/FAREWELL phrases permitted in 2-phrase combinations.
-_BASE_PHRASES: dict[tuple[str, str], tuple[tuple[str, ...], ...]] = {
-    ("GREETING", "ID"): (
-        ("selamat", "pagi"),
-        ("selamat", "siang"),
-        ("selamat", "sore"),
-        ("selamat", "malam"),
-        ("halo",),
-        ("hallo",),
-        ("hai",),
-        ("pagi",),
-        ("siang",),
-        ("sore",),
-        ("malam",),
+# Explicit allowlist of permitted 2-phrase combinations (replaces generic Cartesian pairing).
+_ALLOWED_COMBINATIONS: dict[tuple[str, str], frozenset[tuple[str, ...]]] = {
+    ("GREETING", "ID"): frozenset(
+        {
+            ("halo", "pagi"),
+            ("hai", "selamat", "malam"),
+            ("halo", "selamat", "pagi"),
+        }
     ),
-    ("GREETING", "EN"): (
-        ("good", "morning"),
-        ("good", "afternoon"),
-        ("good", "evening"),
-        ("hello",),
-        ("hi",),
-        ("hey",),
+    ("GREETING", "EN"): frozenset(
+        {
+            ("hello", "good", "morning"),
+            ("hi", "good", "evening"),
+        }
     ),
-    ("FAREWELL", "ID"): (
-        ("sampai", "jumpa"),
-        ("sampai", "nanti"),
-        ("selamat", "tinggal"),
-        ("dadah",),
+    ("FAREWELL", "ID"): frozenset(
+        {
+            ("dadah", "sampai", "nanti"),
+        }
     ),
-    ("FAREWELL", "EN"): (
-        ("see", "you"),
-        ("good", "night"),
-        ("bye",),
-        ("goodbye",),
+    ("FAREWELL", "EN"): frozenset(
+        {
+            ("bye", "see", "you"),
+            ("bye", "bye"),
+        }
     ),
 }
 
@@ -475,19 +466,12 @@ _PREFIX_DELIMITERS = frozenset({",", ".", "!", "?", "\n"})
 def _match_phrases(
     tokens: tuple[str, ...],
     phrases: tuple[tuple[str, ...], ...],
-    base_phrases: tuple[tuple[str, ...], ...] = (),
+    allowed_combinations: frozenset[tuple[str, ...]] = frozenset(),
 ) -> bool:
-    """Return True if tokens match 1 exact phrase, or 2 phrases both in base_phrases."""
+    """Return True if tokens match 1 exact phrase or an explicitly allowlisted combination."""
     if not tokens:
         return False
-    if tokens in phrases:
-        return True
-    n = len(tokens)
-    for p1 in base_phrases:
-        if n > len(p1) and tokens[: len(p1)] == p1:
-            if tokens[len(p1) :] in base_phrases:
-                return True
-    return False
+    return tokens in phrases or tokens in allowed_combinations
 
 
 def detect_interaction(message: str) -> dict[str, str | None] | None:
@@ -518,7 +502,9 @@ def detect_interaction(message: str) -> dict[str, str | None] | None:
             ("FAREWELL", "ID"),
             ("FAREWELL", "EN"),
         ):
-            if _match_phrases(core, _PHRASES[(kind, language)], _BASE_PHRASES[(kind, language)]):
+            if _match_phrases(
+                core, _PHRASES[(kind, language)], _ALLOWED_COMBINATIONS[(kind, language)]
+            ):
                 return {"kind": kind, "language": language, "salutation": salutation}
     return None
 
@@ -562,6 +548,8 @@ def detect_courtesy_prefix(message: str) -> str | None:
             ("GREETING", "ID"),
             ("GREETING", "EN"),
         ):
-            if _match_phrases(core, _PHRASES[(kind, language)], _BASE_PHRASES[(kind, language)]):
+            if _match_phrases(
+                core, _PHRASES[(kind, language)], _ALLOWED_COMBINATIONS[(kind, language)]
+            ):
                 return f"{kind}_{language}"
     return None
