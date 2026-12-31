@@ -124,7 +124,20 @@ public class ChatClassifierClient {
         if (intent.isEmpty() || confidence.compareTo(BigDecimal.ZERO) < 0
                 || confidence.compareTo(BigDecimal.ONE) > 0) return null;
         ChatClassification.Interaction interaction = parseInteraction(root.get("interaction"));
-        return new ChatClassification(intent.get(), confidence, versionNode.stringValue(), interaction);
+        ChatClassification.CourtesyPrefix courtesyPrefix = parseCourtesyPrefix(root.get("courtesyPrefix"));
+        return new ChatClassification(intent.get(), confidence, versionNode.stringValue(), interaction,
+                courtesyPrefix);
+    }
+
+    private static ChatClassification.CourtesyPrefix parseCourtesyPrefix(JsonNode node) {
+        if (node == null || node.isNull() || !node.isString()) {
+            return null;
+        }
+        try {
+            return ChatClassification.CourtesyPrefix.valueOf(node.stringValue());
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     private static ChatClassification.Interaction parseInteraction(JsonNode node) {

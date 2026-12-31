@@ -167,6 +167,11 @@ public class ChatAnswerService {
                     ? "Goodbye" + sal + "! Feel free to come back anytime if you need help with " + name + "."
                     : "Sampai jumpa" + sal + "! Silakan kembali kapan saja jika butuh info seputar " + name + ".";
         }
+        if (interaction.kind() == ChatClassification.Kind.THANKS) {
+            return interaction.language() == ChatClassification.Language.EN
+                    ? "You're welcome! Let me know if you need anything else about " + name + "."
+                    : "Sama-sama! Ada yang bisa saya bantu seputar " + name + "?";
+        }
         Optional<VenueTimeContext> ctxOpt = venueTimeRepository.findActiveVenueTime(venueId);
         if (interaction.language() == ChatClassification.Language.EN) {
             String timeWord = ctxOpt.map(ctx -> englishTimeWord(clock.instant().atZone(ctx.zone()).getHour()))
@@ -178,6 +183,19 @@ public class ChatAnswerService {
                 .orElse(null);
         String greeting = timeWord == null ? "Halo" : "Selamat " + timeWord;
         return greeting + sal + "! Ada yang bisa saya bantu seputar " + name + "?";
+    }
+
+    String addCourtesyPrefix(String answer, ChatClassification.CourtesyPrefix courtesyPrefix) {
+        if (answer == null || answer.isBlank() || courtesyPrefix == null) {
+            return answer;
+        }
+        String prefix = switch (courtesyPrefix) {
+            case GREETING_ID -> "Halo!";
+            case GREETING_EN -> "Hello!";
+            case THANKS_ID -> "Sama-sama!";
+            case THANKS_EN -> "You're welcome!";
+        };
+        return prefix + " " + answer;
     }
 
     private static String indonesianTimeWord(int hour) {

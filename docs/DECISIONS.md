@@ -1598,3 +1598,57 @@ No implementation PR for B1 or B2 is created by this update.
 - **Chronology:** PR #37 merged on `2026-12-30T05:04:17Z` as merge commit `e7f888e24e68b20bdd10f951e06ee8f95cd9481c`; this governance record was created after merge. Waktu persis approval relatif terhadap merge tidak tercatat di repository.
 - Scoped Phase 11 DoD 4 exception applies **only** to this greeting & farewell PR.
 - Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN` and must still be completed before Phase 12 closes.
+
+### ADR-028 Addendum — Courtesy Expansion and Mixed Business Messages (2026-12-31)
+
+**Status:** `OWNER GO — SCOPED IMPLEMENTATION AUTHORIZED (2026-12-31)`. ADR-028 remains `PROPOSED` overall. The Owner authorized this courtesy PR only; Model K 14-intent remains on hold.
+
+#### Interaction and greeting scope
+
+- Preserve existing PR #37 full-message `GREETING` and `FAREWELL` behavior in `interaction`.
+- Add `THANKS` to `interaction` for pure full-message courtesy using only this initial inventory: `makasih`, `makasih ya`, `terima kasih`, `thanks`, `thank you`, and `thx`.
+- Add exact greeting phrases `hai semua`, `hai semuanya`, `halo kakak`, and `halo guys`. These are phrase variants, not additions to the optional salutation whitelist.
+- Pure THANKS receives a polite reply in the detected language. Existing salutation behavior remains unchanged.
+
+#### Bounded greeting aliases
+
+- Greeting aliases are context-specific multi-token morning-greeting phrases, not globally normalized tokens: `selamat pag`, `selamat pagii`, `slamat pag`, `slamat pagi`, and `slmt pagi`; `helo` is an Indonesian greeting phrase.
+- Standalone `pagi` remains a `GREETING` (PR #37). Standalone `slamat`, `slmt`, `pag`, and `pagii` are not greetings.
+- `slamat tinggal` and `slmt tinggal` do not match `FAREWELL` (no cross-category alias leakage).
+- No unrestricted edit-distance or general typo correction is used. `lagi`, `salam`, `hari`, `thanks for the help`, and the standalone incomplete aliases remain negative controls.
+- The original message is never rewritten before Model K classification.
+
+#### Mixed courtesy metadata and routing
+
+- Add one optional internal enum field, `courtesyPrefix`, with allowed values `GREETING_ID`, `GREETING_EN`, `THANKS_ID`, `THANKS_EN`, or `null`.
+- Set `courtesyPrefix` only when an explicitly supported greeting or THANKS prefix is separated from a non-empty remainder by comma, period, exclamation mark, or newline. Whitespace alone is not a delimiter.
+- For mixed messages, `interaction` is `null`; `courtesyPrefix` is presentation metadata only. Python sends the original full message to Model K. The classifier's full-message intent, confidence, and modelVersion remain the actual evidence. Java keeps the resulting business route and never uses `courtesyPrefix` to determine routing.
+- Java adds the fixed localized prefix only after a successful `LOCAL` business answer: `GREETING_ID` → `Halo!`; `GREETING_EN` → `Hello!`; `THANKS_ID` → `Sama-sama!`; `THANKS_EN` → `You're welcome!`. The factual answer tail and quickReplies remain unchanged.
+- No prefix is added on `REFUSED`, `ADVANCED_AI_REQUIRED`, fallback, or LLM routes. Public `ChatResponse` remains unchanged. No Java NLP classifier is added.
+- Mixed farewell/business input produces neither a FAREWELL `interaction` nor `courtesyPrefix`. Java follows the actual classifier result for the complete original message and adds no farewell text.
+
+#### Farewell CD-01–CD-04 decisions
+
+- **CD-01 — Audience parity:** add exact full-message variants `dadah kakak`, `bye guys`, `goodbye guys`, `sampai jumpa semuanya`, `good night kakak`, and `bye semua`. No wildcard audience matching.
+- **CD-02 — Additional phrase:** add exact full-message `see you soon` as English FAREWELL.
+- **CD-03 — Typo policy:** no farewell typo aliases in this PR. `dadahh`, `byee`, `sampai jmpa`, `good bye`, and `selamat tingal` remain unsupported.
+- **CD-04 — Mixed farewell/business:** for example, `sampai jumpa, jam buka berapa?` is not a FAREWELL interaction, receives no courtesyPrefix, and is sent in full to Model K. Its final route follows the actual classifier result.
+- **CD-05 — Owner-approved 120-case courtesy variant coverage (2026-12-31):** expand exact category/language phrase inventories in `ml-service/app/chat_interaction.py` to cover 118 positive cases (40 GREETING: 32 ID, 8 EN; 38 THANKS: 23 ID, 15 EN; 40 FAREWELL: 22 ID, 18 EN) and keep 2 compliment negative controls (`gud job`, `good jb`) returning `None`. Uses exact phrase matching only — no global `_TOKEN_ALIASES`, no unrestricted fuzzy/edit-distance matching, and strict category/language separation. Standalone `pgii`, `siank`, `soree`, and `mlmm` are explicitly supported; standalone `pag`, `pagii`, `slamat`, and `slmt` remain non-matching; standalone `pagi` remains `GREETING`. The new explicit `FAREWELL` variants supersede **CD-03** only for those listed exact phrases. Model K 11-intent registry, datasets, theta, artifact, and public API contract remain unchanged.
+- **CD-06 — Courtesy Typo Batch 2 (2026-12-31):** deduplicated 240 standalone candidates against PR #37 and Batch 1 (`_PHRASES`). Skipped 1 exact duplicate (`makasih bgt` in `THANKS`/`ID`). Held 3 ambiguous candidates (`mlm` in `GREETING`/`ID`, `mari semua` in `FAREWELL`/`ID`, `goodbuy` in `FAREWELL`/`EN`). Added **236** unique exact phrases (`GREETING`/`ID`: 41, `GREETING`/`EN`: 38, `THANKS`/`ID`: 43 incl. `tengkyu` and `tengkiu`, `THANKS`/`EN`: 36, `FAREWELL`/`ID`: 41, `FAREWELL`/`EN`: 37). Added 28 mixed courtesy/business prefix test cases and 6 mixed farewell/business negative test cases. Semantic exclusions (`good job`, `gud job`, `good jb`) and held candidates remain negative controls. Exact category/language phrase tuples only — no global `_TOKEN_ALIASES`, no unrestricted fuzzy/edit-distance matching, no Model K training/dataset/theta/artifact/API changes.
+- **CD-07 — Reviewer Findings Remediation (2026-12-31):** restricted `_match_phrases` to (a) 1 exact phrase in `_PHRASES`, or (b) 2 phrases both in `_BASE_PHRASES` (the original PR #37 `6e2fcd6` `GREETING`/`FAREWELL` list, same category and language). Added 12 canonical/salutation phrases (total: **411**, 0 duplicates, 0 conflicts): `THANKS`/`ID` (`makasih banyak`, `oke makasih`, `makasih kak`, `makasih bro`, `terima kasih kak`), `THANKS`/`EN` (`thanks a lot`, `thank you so much`, `thanks for the help`, `thanks kak`, `thanks bro`), `FAREWELL`/`EN` (`take care`, `see ya`). `"thanks for the help"` is now positive `THANKS`/`EN` (supersedes prior negative control). Extended `_PREFIX_DELIMITERS` to include `?`. Standalone alias policy preserved (`pagi`, `pgi`, `pgii`, `paggi`, `pgai`, `siank`, `soree`, `mlmm` positive; `pag`, `pagii`, `slamat`, `slmt`, `mlm`, `lagi`, `salam`, `hari` negative). Preserves CD-01 through CD-06.
+- **CD-08 — N5 Explicit Allowlist & N3 Provenance Artifact (2026-12-31):** replaced the generic Cartesian `_BASE_PHRASES` pairing in `_match_phrases` with a finite, explicit `_ALLOWED_COMBINATIONS` allowlist of 8 sequences (`GREETING`/`ID`: `halo pagi`, `hai selamat malam`, `halo selamat pagi`; `GREETING`/`EN`: `hello good morning`, `hi good evening`; `FAREWELL`/`ID`: `dadah sampai nanti`; `FAREWELL`/`EN`: `bye see you`, `bye bye`). Arbitrary pairs such as `halo hai`, `hello hi`, `bye goodbye`, and `dadah dadah` now return `None`. Both `detect_interaction` and `detect_courtesy_prefix` share this policy. Created row-by-row provenance inventory at `docs/evidence/chat-courtesy/phrase-provenance.csv` (411 unique tuples, 0 duplicates, 0 conflicts) and `docs/evidence/chat-courtesy/README.md`. CD-01 through CD-07 and historical ADR-028/ADR-029 decisions remain unchanged.
+
+#### Scope and evidence boundaries
+
+- Keep business routing, `ChatIntent`, Model K artifact and class count, theta, datasets, public response schema, and existing B17–B23 behavior unchanged. **OPEN — B20 response specificity:** preserve the existing response and track any specificity change separately; this PR does not expand that work.
+- This addendum does not authorize 14-intent registry changes, dataset promotion, retraining, theta changes, or artifact activation.
+- The implementation does not claim that Model K's full-message prediction equals the prediction for the bare business suffix. Java preserves the actual full-message classifier result without courtesy-based override.
+
+### ADR-029 Amendment — Scoped Courtesy PR Exception (2026-12-31)
+
+**Status:** `OWNER APPROVED — COURTESY PR ONLY (2026-12-31)`. This is a scoped exception for implementation, review, and merge of the courtesy scope recorded in the 2026-12-31 ADR-028 addendum.
+
+- Phase 11 remains `IN PROGRESS`; DoD 4 remains `OPEN`.
+- Public deployment and the post-deployment health check are not waived. ADR-019 hosting must be resolved before deployment proceeds.
+- This exception does not authorize work outside the courtesy PR, including Model K 14-intent activation, retraining, theta changes, dataset promotion, or artifact changes.
+- No other Phase 11 obligation is waived. No public deployment is authorized by this exception.
