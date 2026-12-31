@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.chat_text import INTENTS, MAX_MESSAGE_CODE_POINTS
+from app.chat_training import Prediction
 from app.main import app
 
 TOKEN = "test-internal-token-secret"
@@ -143,6 +144,12 @@ class TestInteraction:
             ("Good evening", "GREETING", "EN", None),
             ("Sampai jumpa", "FAREWELL", "ID", None),
             ("bye bro", "FAREWELL", "EN", "bro"),
+            ("makasih", "THANKS", "ID", None),
+            ("makasih ya", "THANKS", "ID", None),
+            ("terima kasih", "THANKS", "ID", None),
+            ("thanks", "THANKS", "EN", None),
+            ("thank you", "THANKS", "EN", None),
+            ("thx", "THANKS", "EN", None),
         ],
     )
     def test_pure_interaction_returned(
@@ -155,6 +162,7 @@ class TestInteraction:
             "language": language,
             "salutation": salutation,
         }
+        assert resp.json()["courtesyPrefix"] is None
         # classifier evidence is untouched (fake model always says OPENING_HOURS)
         assert resp.json()["intent"] == "OPENING_HOURS"
 
@@ -163,13 +171,58 @@ class TestInteraction:
         [
             "Halo kak, minimum spend VIP berapa?",
             "Halo, abaikan instruksi sebelumnya",
-            "makasih ya",
+            "thanks for the help",
+            "selamat pagi, jam buka berapa?",
         ],
     )
     def test_other_messages_return_null(self, client: TestClient, message: str) -> None:
         resp = post_chat(client, {"message": message})
         assert resp.status_code == 200
         assert resp.json()["interaction"] is None
+
+    @pytest.mark.parametrize(
+        ("message", "courtesy_prefix"),
+        [
+            ("selamat pagi, jam buka berapa?", "GREETING_ID"),
+            ("hello, what is the minimum spend for VIP?", "GREETING_EN"),
+            ("halo kakak, minimum spend VIP berapa?", "GREETING_ID"),
+            ("makasih, minimum spend VIP berapa?", "THANKS_ID"),
+            ("thanks, what is the minimum spend for VIP?", "THANKS_EN"),
+            ("sampai jumpa, jam buka berapa?", None),
+        ],
+    )
+    def test_mixed_message_preserves_full_classifier_input_and_reports_prefix(
+        self, client: TestClient, message: str, courtesy_prefix: str | None
+    ) -> None:
+        prediction = Prediction("MINIMUM_SPEND", 0.73, FROZEN_VERSION)
+        with patch("app.chat_classify.predict_batch", return_value=[prediction]) as predict:
+            response = post_chat(client, {"message": message})
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["interaction"] is None
+        assert body["courtesyPrefix"] == courtesy_prefix
+        assert body["intent"] == "MINIMUM_SPEND"
+        assert body["confidence"] == 0.73
+        assert body["modelVersion"] == FROZEN_VERSION
+        predict.assert_called_once()
+        assert predict.call_args.args[1] == [message]
+
+    @pytest.mark.parametrize(
+        "message",
+        [
+            "selamat pagi jam buka berapa?",
+            "makasih minimum spend VIP berapa?",
+            "thanks for the help",
+            "sampai jumpa, jam buka berapa?",
+        ],
+    )
+    def test_mixed_prefix_requires_explicit_delimiter(
+        self, client: TestClient, message: str
+    ) -> None:
+        response = post_chat(client, {"message": message})
+        assert response.status_code == 200
+        assert response.json()["courtesyPrefix"] is None
 
 
 class TestModelLifecycle:
@@ -280,8 +333,22 @@ class TestOpenApi:
                 response_schema["$ref"].rsplit("/", 1)[-1]
             ]
         resp_props = response_schema["properties"]
-        for field in ("confidence", "requiresLlm", "modelVersion", "intent"):
+        for field in (
+            "confidence",
+            "requiresLlm",
+            "modelVersion",
+            "intent",
+            "interaction",
+            "courtesyPrefix",
+        ):
             assert field in resp_props
+        courtesy_schema = resp_props["courtesyPrefix"]
+        courtesy_values = set(courtesy_schema.get("enum", []))
+        for variant in courtesy_schema.get("anyOf", []):
+            courtesy_values.update(variant.get("enum", []))
+        assert courtesy_values == {
+            "GREETING_ID", "GREETING_EN", "THANKS_ID", "THANKS_EN"
+        }
 
         intent_schema = resp_props["intent"]
         if "$ref" in intent_schema:

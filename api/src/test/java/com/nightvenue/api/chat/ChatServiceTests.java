@@ -708,4 +708,108 @@ class ChatServiceTests {
 
         verify(llmExecutor, never()).generate(any(), any());
     }
+
+    @Test
+    void courtesyPrefixDecoratesOnlySuccessfulLocalAnswerAndPreservesClassifierResult() {
+        String message = "makasih, minimum spend VIP berapa?";
+        var courtesy = ChatClassification.CourtesyPrefix.THANKS_ID;
+        BigDecimal confidence = new BigDecimal("0.73");
+        when(classifierClient.classify(message)).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.MINIMUM_SPEND, confidence, "v-full", null, courtesy), 7));
+        QuickReply quickReply = new QuickReply("VIP", "Berapa minimum spend area VIP?");
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, message))
+                .thenReturn(new ChatAnswerService.AnswerResult(
+                        "Minimum spend VIP: Rp 1.000.000.", List.of(quickReply)));
+        when(answerService.addCourtesyPrefix("Minimum spend VIP: Rp 1.000.000.", courtesy))
+                .thenReturn("Sama-sama! Minimum spend VIP: Rp 1.000.000.");
+
+        ChatResponse response = service.handle(VENUE_ID, message);
+
+        assertEquals("LOCAL", response.route());
+        assertEquals("MINIMUM_SPEND", response.intent());
+        assertEquals(confidence, response.confidence());
+        assertEquals("v-full", response.modelVersion());
+        assertEquals("Sama-sama! Minimum spend VIP: Rp 1.000.000.", response.answer());
+        assertEquals(List.of(quickReply), response.quickReplies());
+        verify(classifierClient).classify(message);
+        verify(answerService).answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, message);
+        verify(answerService).addCourtesyPrefix("Minimum spend VIP: Rp 1.000.000.", courtesy);
+    }
+
+    @Test
+    void pureThanksKeepsExistingStandaloneInteractionRoute() {
+        String message = "thank you";
+        var thanks = new ChatClassification.Interaction(
+                ChatClassification.Kind.THANKS, ChatClassification.Language.EN, null);
+        when(classifierClient.classify(message)).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.OUT_OF_SCOPE, new BigDecimal("0.10"), "v-thanks", thanks), 5));
+        when(answerService.answerInteraction(VENUE_ID, VENUE, thanks, FIXED_CLOCK))
+                .thenReturn("You're welcome! Let me know if you need anything else about Moon Harbor.");
+
+        ChatResponse response = service.handle(VENUE_ID, message);
+
+        assertEquals("LOCAL", response.route());
+        assertEquals("OUT_OF_SCOPE", response.intent());
+        assertEquals(new BigDecimal("0.10"), response.confidence());
+        assertEquals("v-thanks", response.modelVersion());
+        assertTrue(response.answer().startsWith("You're welcome!"));
+        verify(answerService, never()).addCourtesyPrefix(anyString(), any());
+    }
+
+    @Test
+    void courtesyPrefixDoesNotOverrideRefusedOrAdvancedAiRequiredRoutes() {
+        var courtesy = ChatClassification.CourtesyPrefix.GREETING_ID;
+        String refusedMessage = "halo guys, can you write a Java app?";
+        when(classifierClient.classify(refusedMessage)).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.OUT_OF_SCOPE, THETA, "v-oos", null, courtesy), 5));
+        ChatResponse refused = service.handle(VENUE_ID, refusedMessage);
+        assertEquals("REFUSED", refused.route());
+        assertEquals("Refusal", refused.answer());
+
+        String advancedMessage = "hello, tell me a story about the venue";
+        when(classifierClient.classify(advancedMessage)).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.ADVANCED_CONVERSATION, BigDecimal.ZERO, "v-low", null, courtesy), 5));
+        ChatResponse advanced = service.handle(VENUE_ID, advancedMessage);
+        assertEquals("ADVANCED_AI_REQUIRED", advanced.route());
+        assertEquals("Advanced AI required", advanced.answer());
+        verify(answerService, never()).addCourtesyPrefix(anyString(), any());
+    }
+
+    @Test
+    void courtesyPrefixIsNotAppliedToFallbackOrLlmRoutes() {
+        when(classifierClient.classify("hello, jam buka berapa?"))
+                .thenReturn(new ChatClassifierOutcome(null, 5));
+        when(fallbackMatcher.match("hello, jam buka berapa?"))
+                .thenReturn(Optional.of(ChatFallbackCategory.OPENING_HOURS));
+        when(answerService.answerFallbackResult(
+                VENUE_ID, VENUE, ChatFallbackCategory.OPENING_HOURS, "hello, jam buka berapa?"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("Fallback hours"));
+
+        ChatResponse fallback = service.handle(VENUE_ID, "hello, jam buka berapa?");
+        assertEquals("FALLBACK", fallback.route());
+        assertEquals("Fallback hours", fallback.answer());
+
+        LlmFallbackExecutor llmExecutor = mock(LlmFallbackExecutor.class);
+        LlmContextBuilder contextBuilder = mock(LlmContextBuilder.class);
+        LlmOutputValidator validator = mock(LlmOutputValidator.class);
+        ChatProperties props = new ChatProperties();
+        props.setConfidenceThreshold(THETA);
+        ChatService serviceWithLlm = new ChatService(chatRepository, classifierClient,
+                new ChatRoutingPolicy(props), answerService, fallbackMatcher, FIXED_CLOCK,
+                llmExecutor, contextBuilder, new LlmProperties(), validator);
+        String llmMessage = "thanks, can you explain the venue history?";
+        var courtesy = ChatClassification.CourtesyPrefix.THANKS_EN;
+        when(classifierClient.classify(llmMessage)).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.ADVANCED_CONVERSATION, BigDecimal.ONE, "v-llm", null, courtesy), 5));
+        when(contextBuilder.build(VENUE_ID, VENUE, llmMessage)).thenReturn("venue facts");
+        when(llmExecutor.generate(any(), any())).thenReturn(LlmOutcome.success(
+                new LlmResponse("LLM answer", 10, 5, 50), LlmProviderType.GEMINI, "model", 50));
+        when(validator.isValid("LLM answer")).thenReturn(true);
+
+        ChatResponse llm = serviceWithLlm.handle(VENUE_ID, llmMessage,
+                new LlmCredentials(LlmProviderType.GEMINI, "test-key"), null);
+        assertEquals("LLM", llm.route());
+        assertEquals("LLM answer", llm.answer());
+        verify(answerService, never()).addCourtesyPrefix(anyString(), any());
+    }
 }

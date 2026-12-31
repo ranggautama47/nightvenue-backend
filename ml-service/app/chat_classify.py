@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.chat_interaction import detect_interaction
+from app.chat_interaction import detect_courtesy_prefix, detect_interaction
 from app.chat_text import INTENTS, MAX_MESSAGE_CODE_POINTS
 from app.chat_training import LoadedModel, load_model, predict_batch
 from app.security import verify_internal_token
@@ -78,7 +78,9 @@ class ChatClassifyRequest(BaseModel):
 
 
 class ChatInteraction(BaseModel):
-    kind: Literal["GREETING", "FAREWELL"] = Field(..., description="Interaction kind")
+    kind: Literal["GREETING", "FAREWELL", "THANKS"] = Field(
+        ..., description="Interaction kind"
+    )
     language: Literal["ID", "EN"] = Field(..., description="Detected language")
     salutation: Literal["kak", "bro", "sis"] | None = Field(
         default=None, description="Optional typed salutation"
@@ -94,6 +96,7 @@ class ChatClassifyResponse(BaseModel):
                 "requiresLlm": False,
                 "modelVersion": "chat-modelk-lr-d98a37b805f0f770",
                 "interaction": None,
+                "courtesyPrefix": None,
             }
         }
     )
@@ -106,7 +109,16 @@ class ChatClassifyResponse(BaseModel):
     modelVersion: str = Field(..., description="Loaded model version identifier")
     interaction: ChatInteraction | None = Field(
         default=None,
-        description="Optional deterministic greeting/farewell detection result",
+        description="Optional deterministic full-message greeting/farewell/THANKS result",
+    )
+    courtesyPrefix: Literal[
+        "GREETING_ID", "GREETING_EN", "THANKS_ID", "THANKS_EN"
+    ] | None = Field(
+        default=None,
+        description=(
+            "Optional presentation-only prefix for delimited mixed courtesy and "
+            "business messages"
+        ),
     )
 
 
@@ -149,10 +161,12 @@ def classify(
         )
 
     detected = detect_interaction(payload.message)
+    courtesy_prefix = detect_courtesy_prefix(payload.message) if detected is None else None
     return ChatClassifyResponse(
         intent=prediction.intent,
         confidence=prediction.confidence,
         requiresLlm=(prediction.intent == "ADVANCED_CONVERSATION"),
         modelVersion=prediction.model_version,
         interaction=ChatInteraction(**detected) if detected is not None else None,
+        courtesyPrefix=courtesy_prefix,
     )

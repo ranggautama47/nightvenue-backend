@@ -1435,6 +1435,32 @@ class ChatAnswerServiceTests {
         verify(timeRepo, never()).findActiveVenueTime(VENUE_ID);
     }
 
+    @Test
+    void interactionThanksReturnsLocalizedPoliteReply() {
+        String idReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.THANKS, ChatClassification.Language.ID, null), FIXED_CLOCK);
+        String enReply = service.answerInteraction(VENUE_ID, VENUE,
+                new ChatClassification.Interaction(
+                        ChatClassification.Kind.THANKS, ChatClassification.Language.EN, null), FIXED_CLOCK);
+
+        assertEquals("Sama-sama! Ada yang bisa saya bantu seputar Moon Harbor?", idReply);
+        assertEquals("You're welcome! Let me know if you need anything else about Moon Harbor.", enReply);
+        verify(timeRepo, never()).findActiveVenueTime(VENUE_ID);
+    }
+
+    @Test
+    void courtesyPrefixUsesOnlyApprovedLocalizedTemplatesAndPreservesAnswerTail() {
+        assertEquals("Halo! Jawaban faktual.", service.addCourtesyPrefix(
+                "Jawaban faktual.", ChatClassification.CourtesyPrefix.GREETING_ID));
+        assertEquals("Hello! Factual answer.", service.addCourtesyPrefix(
+                "Factual answer.", ChatClassification.CourtesyPrefix.GREETING_EN));
+        assertEquals("Sama-sama! Jawaban faktual.", service.addCourtesyPrefix(
+                "Jawaban faktual.", ChatClassification.CourtesyPrefix.THANKS_ID));
+        assertEquals("You're welcome! Factual answer.", service.addCourtesyPrefix(
+                "Factual answer.", ChatClassification.CourtesyPrefix.THANKS_EN));
+    }
+
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------

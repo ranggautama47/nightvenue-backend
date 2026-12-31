@@ -220,6 +220,10 @@ public class ChatService {
                     answer = answerService.advancedAiRequiredAnswer();
                 }
             }
+            if (interaction == null && route == ChatRoute.LOCAL
+                    && classification.courtesyPrefix() != null) {
+                answer = answerService.addCourtesyPrefix(answer, classification.courtesyPrefix());
+            }
         } else {
             Optional<ChatFallbackCategory> category = fallbackMatcher.match(strippedMessage);
             route = routingPolicy.routeOnClassifierFailure(category.isPresent());
