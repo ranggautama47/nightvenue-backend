@@ -1461,6 +1461,32 @@ class ChatAnswerServiceTests {
                 "Factual answer.", ChatClassification.CourtesyPrefix.THANKS_EN));
     }
 
+    @Test
+    void courtesyLocalIntentsReturnPlainIndonesianRepliesWithEmptyQuickReplies() {
+        ChatAnswerService.AnswerResult greeting =
+                service.answerLocalResult(VENUE_ID, VENUE, ChatIntent.GREETING, "hi there");
+        assertEquals("Halo! Ada yang bisa saya bantu seputar venue ini?", greeting.answer());
+        assertTrue(greeting.quickReplies().isEmpty());
+
+        ChatAnswerService.AnswerResult thanks =
+                service.answerLocalResult(VENUE_ID, VENUE, ChatIntent.THANKS, "thanks a bunch");
+        assertEquals("Sama-sama! Ada yang bisa saya bantu seputar venue ini?", thanks.answer());
+        assertTrue(thanks.quickReplies().isEmpty());
+
+        ChatAnswerService.AnswerResult farewell =
+                service.answerLocalResult(VENUE_ID, VENUE, ChatIntent.FAREWELL, "see you tomorrow");
+        assertEquals("Sampai jumpa! Silakan kembali kapan saja jika membutuhkan informasi tentang venue ini.",
+                farewell.answer());
+        assertTrue(farewell.quickReplies().isEmpty());
+    }
+
+    @Test
+    void courtesyLowConfidenceReturnsNeutralIndonesianClarification() {
+        assertEquals(
+                "Maaf, saya belum yakin memahami pesan Anda. Bisa jelaskan apa yang ingin Anda ketahui tentang venue ini?",
+                service.answerCourtesyLowConfidence());
+    }
+
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------

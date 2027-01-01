@@ -812,4 +812,179 @@ class ChatServiceTests {
         assertEquals("LLM answer", llm.answer());
         verify(answerService, never()).addCourtesyPrefix(anyString(), any());
     }
+
+    @Test
+    void courtesyIntentsNeverCallLlmAtHighOrLowConfidence() {
+        LlmFallbackExecutor llmExecutor = mock(LlmFallbackExecutor.class);
+        LlmContextBuilder contextBuilder = mock(LlmContextBuilder.class);
+        LlmOutputValidator validator = mock(LlmOutputValidator.class);
+        ChatProperties props = new ChatProperties();
+        props.setConfidenceThreshold(THETA);
+        ChatService serviceWithLlm = new ChatService(chatRepository, classifierClient,
+                new ChatRoutingPolicy(props), answerService, fallbackMatcher, FIXED_CLOCK,
+                llmExecutor, contextBuilder, new LlmProperties(), validator);
+        LlmCredentials creds = new LlmCredentials(LlmProviderType.GEMINI, "test-key");
+        BigDecimal below = new BigDecimal("0.2663504950761662");
+        String clarification = "Maaf, saya belum yakin memahami pesan Anda. "
+                + "Bisa jelaskan apa yang ingin Anda ketahui tentang venue ini?";
+        when(answerService.answerCourtesyLowConfidence()).thenReturn(clarification);
+
+        for (ChatIntent intent : List.of(ChatIntent.GREETING, ChatIntent.THANKS, ChatIntent.FAREWELL)) {
+            String msgHigh = "msg-high-" + intent.name();
+            String expectedHigh = "reply-" + intent.name();
+            when(classifierClient.classify(msgHigh)).thenReturn(new ChatClassifierOutcome(
+                    new ChatClassification(intent, THETA, "v-k14", null, null), 5));
+            when(answerService.answerLocalResult(VENUE_ID, VENUE, intent, msgHigh))
+                    .thenReturn(ChatAnswerService.AnswerResult.plain(expectedHigh));
+
+            ChatResponse highResp = serviceWithLlm.handle(VENUE_ID, msgHigh, creds, null);
+            assertEquals("LOCAL", highResp.route());
+            assertEquals(expectedHigh, highResp.answer());
+            assertTrue(highResp.quickReplies().isEmpty());
+            assertEquals(intent.name(), highResp.intent());
+            assertEquals(0, THETA.compareTo(highResp.confidence()));
+            assertEquals("v-k14", highResp.modelVersion());
+
+            String msgLow = "msg-low-" + intent.name();
+            when(classifierClient.classify(msgLow)).thenReturn(new ChatClassifierOutcome(
+                    new ChatClassification(intent, below, "v-k14", null, null), 5));
+
+            ChatResponse lowResp = serviceWithLlm.handle(VENUE_ID, msgLow, creds, null);
+            assertEquals("LOCAL", lowResp.route());
+            assertEquals(clarification, lowResp.answer());
+            assertTrue(lowResp.quickReplies().isEmpty());
+            assertEquals(intent.name(), lowResp.intent());
+            assertEquals(0, below.compareTo(lowResp.confidence()));
+            assertEquals("v-k14", lowResp.modelVersion());
+        }
+
+        // Accepted limitation: low-confidence business query misclassified as courtesy
+        // receives neutral local clarification without LLM escalation.
+        String misclassifiedBusiness = "ada dress code buat weekend?";
+        when(classifierClient.classify(misclassifiedBusiness)).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.GREETING, below, "v-k14", null, null), 5));
+        ChatResponse misclassifiedResp = serviceWithLlm.handle(VENUE_ID, misclassifiedBusiness, creds, null);
+        assertEquals("LOCAL", misclassifiedResp.route());
+        assertEquals(clarification, misclassifiedResp.answer());
+        assertTrue(misclassifiedResp.quickReplies().isEmpty());
+        assertEquals("GREETING", misclassifiedResp.intent());
+        assertEquals(0, below.compareTo(misclassifiedResp.confidence()));
+        assertEquals("v-k14", misclassifiedResp.modelVersion());
+
+        verifyNoInteractions(llmExecutor);
+    }
+
+    @Test
+    void courtesyBranchSuppressesAdditionalCourtesyPrefixAtExactAndBelowTheta() {
+        BigDecimal below = new BigDecimal("0.2663504950761662");
+        String clarification = "Maaf, saya belum yakin memahami pesan Anda. "
+                + "Bisa jelaskan apa yang ingin Anda ketahui tentang venue ini?";
+        when(answerService.answerCourtesyLowConfidence()).thenReturn(clarification);
+
+        for (ChatIntent intent : List.of(ChatIntent.GREETING, ChatIntent.THANKS)) {
+            ChatClassification.CourtesyPrefix prefix = intent == ChatIntent.GREETING
+                    ? ChatClassification.CourtesyPrefix.GREETING_ID
+                    : ChatClassification.CourtesyPrefix.THANKS_ID;
+
+            String msgHigh = "pesan-courtesy-high-" + intent.name();
+            String expectedHigh = "reply-" + intent.name();
+            when(classifierClient.classify(msgHigh)).thenReturn(new ChatClassifierOutcome(
+                    new ChatClassification(intent, THETA, "v-k14", null, prefix), 5));
+            when(answerService.answerLocalResult(VENUE_ID, VENUE, intent, msgHigh))
+                    .thenReturn(ChatAnswerService.AnswerResult.plain(expectedHigh));
+
+            ChatResponse highResp = service.handle(VENUE_ID, msgHigh);
+            assertEquals("LOCAL", highResp.route());
+            assertEquals(expectedHigh, highResp.answer());
+            assertTrue(highResp.quickReplies().isEmpty());
+
+            String msgLow = "pesan-courtesy-low-" + intent.name();
+            when(classifierClient.classify(msgLow)).thenReturn(new ChatClassifierOutcome(
+                    new ChatClassification(intent, below, "v-k14", null, prefix), 5));
+
+            ChatResponse lowResp = service.handle(VENUE_ID, msgLow);
+            assertEquals("LOCAL", lowResp.route());
+            assertEquals(clarification, lowResp.answer());
+            assertTrue(lowResp.quickReplies().isEmpty());
+        }
+
+        verify(answerService, never()).addCourtesyPrefix(anyString(), any());
+    }
+
+    @Test
+    void areaOnlyContinuationTakesPrecedenceOverPredictedCourtesyIntentAndKeepsRawMetadata() {
+        when(chatRepository.findActivePublicTables(VENUE_ID))
+                .thenReturn(List.of(new PublicTableInfo("VIP", 1_000_000, "AVAILABLE")));
+
+        LlmFallbackExecutor llmExecutor = mock(LlmFallbackExecutor.class);
+        LlmContextBuilder contextBuilder = mock(LlmContextBuilder.class);
+        LlmOutputValidator validator = mock(LlmOutputValidator.class);
+        ChatProperties props = new ChatProperties();
+        props.setConfidenceThreshold(THETA);
+        ChatService serviceWithLlm = new ChatService(chatRepository, classifierClient,
+                new ChatRoutingPolicy(props), answerService, fallbackMatcher, FIXED_CLOCK,
+                llmExecutor, contextBuilder, new LlmProperties(), validator);
+        LlmCredentials creds = new LlmCredentials(LlmProviderType.GEMINI, "test-key");
+        BigDecimal below = new BigDecimal("0.2663504950761662");
+
+        List<QuickReply> areaReplies = List.of(new QuickReply("Lihat VIP", "VIP"));
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.MINIMUM_SPEND, "VIP"))
+                .thenReturn(new ChatAnswerService.AnswerResult("VIP min spend", areaReplies));
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.VENUE_AREA, "VIP"))
+                .thenReturn(new ChatAnswerService.AnswerResult("VIP area info", areaReplies));
+
+        // Case 1: VIP + lastIntent MINIMUM_SPEND + GREETING at exact theta -> MINIMUM_SPEND
+        when(classifierClient.classify("VIP")).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.GREETING, THETA, "v-k14", null, null), 5));
+        ChatResponse case1 = serviceWithLlm.handle(VENUE_ID, "VIP", creds, "MINIMUM_SPEND");
+        assertEquals("LOCAL", case1.route());
+        assertEquals("VIP min spend", case1.answer());
+        assertEquals(areaReplies, case1.quickReplies());
+        assertEquals("GREETING", case1.intent());
+        assertEquals(0, THETA.compareTo(case1.confidence()));
+        assertEquals("v-k14", case1.modelVersion());
+
+        // Case 2: VIP + lastIntent MINIMUM_SPEND + GREETING below theta -> MINIMUM_SPEND
+        when(classifierClient.classify("VIP")).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.GREETING, below, "v-k14", null, null), 5));
+        ChatResponse case2 = serviceWithLlm.handle(VENUE_ID, "VIP", creds, "MINIMUM_SPEND");
+        assertEquals("LOCAL", case2.route());
+        assertEquals("VIP min spend", case2.answer());
+        assertEquals(areaReplies, case2.quickReplies());
+        assertEquals("GREETING", case2.intent());
+        assertEquals(0, below.compareTo(case2.confidence()));
+        assertEquals("v-k14", case2.modelVersion());
+
+        // Case 3: VIP + no lastIntent + GREETING -> VENUE_AREA
+        when(classifierClient.classify("VIP")).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.GREETING, THETA, "v-k14", null, null), 5));
+        ChatResponse case3 = serviceWithLlm.handle(VENUE_ID, "VIP", creds, null);
+        assertEquals("LOCAL", case3.route());
+        assertEquals("VIP area info", case3.answer());
+        assertEquals(areaReplies, case3.quickReplies());
+        assertEquals("GREETING", case3.intent());
+        assertEquals(0, THETA.compareTo(case3.confidence()));
+        assertEquals("v-k14", case3.modelVersion());
+
+        verifyNoInteractions(llmExecutor);
+    }
+
+    @Test
+    void areaOnlyAnswerAppliesCourtesyPrefixOnceEvenWhenPredictedIntentIsCourtesy() {
+        when(chatRepository.findActivePublicTables(VENUE_ID))
+                .thenReturn(List.of(new PublicTableInfo("VIP", 1_000_000, "AVAILABLE")));
+        var prefix = ChatClassification.CourtesyPrefix.GREETING_ID;
+        when(classifierClient.classify("VIP")).thenReturn(new ChatClassifierOutcome(
+                new ChatClassification(ChatIntent.GREETING, THETA, "v-k14", null, prefix), 5));
+        when(answerService.answerLocalResult(VENUE_ID, VENUE, ChatIntent.VENUE_AREA, "VIP"))
+                .thenReturn(ChatAnswerService.AnswerResult.plain("VIP area info"));
+        when(answerService.addCourtesyPrefix("VIP area info", prefix))
+                .thenReturn("Halo! VIP area info");
+
+        ChatResponse response = service.handle(VENUE_ID, "VIP");
+        assertEquals("LOCAL", response.route());
+        assertEquals("Halo! VIP area info", response.answer());
+        assertEquals("GREETING", response.intent());
+        verify(answerService, times(1)).addCourtesyPrefix("VIP area info", prefix);
+    }
 }

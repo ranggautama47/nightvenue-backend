@@ -24,6 +24,9 @@ public class ChatRoutingPolicy {
     }
 
     public ChatRoute route(ChatClassification c) {
+        if (c.intent().isCourtesy()) {
+            return ChatRoute.LOCAL;
+        }
         if (c.intent() == ChatIntent.ADVANCED_CONVERSATION
                 || c.confidence().compareTo(threshold) < 0) {
             return ChatRoute.ADVANCED_AI_REQUIRED;
@@ -34,12 +37,17 @@ public class ChatRoutingPolicy {
         return ChatRoute.LOCAL;
     }
 
+    public boolean meetsThreshold(ChatClassification c) {
+        return c.confidence().compareTo(threshold) >= 0;
+    }
+
     public ChatRoute routeOnClassifierFailure(boolean fallbackMatched) {
         return fallbackMatched ? ChatRoute.FALLBACK : ChatRoute.ADVANCED_AI_REQUIRED;
     }
 
     // LLM eligibility is derived from the predicted INTENT, never from the route label (BR-24).
     public static boolean llmEligible(ChatIntent intent) {
-        return Objects.requireNonNull(intent) != ChatIntent.OUT_OF_SCOPE;
+        Objects.requireNonNull(intent);
+        return intent != ChatIntent.OUT_OF_SCOPE && !intent.isCourtesy();
     }
 }

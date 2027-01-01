@@ -11,9 +11,9 @@ class ChatLlmEligibilityTests {
     private static final BigDecimal THETA = new BigDecimal("0.2663504950761663");
 
     @Test
-    void advancedAiRequiredWithAvailableClassifierAndCredentialsEligibleExceptOutOfScope() {
+    void advancedAiRequiredWithAvailableClassifierAndCredentialsEligibleExceptOutOfScopeAndCourtesy() {
         for (ChatIntent intent : ChatIntent.values()) {
-            boolean expected = intent != ChatIntent.OUT_OF_SCOPE;
+            boolean expected = intent != ChatIntent.OUT_OF_SCOPE && !intent.isCourtesy();
             assertEquals(expected,
                     ChatLlmEligibility.shouldAttempt(ChatRoute.ADVANCED_AI_REQUIRED, true, intent, true),
                     "intent=" + intent);

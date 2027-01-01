@@ -17,12 +17,27 @@ class ChatRoutingPolicyTests {
     @Test
     void localIntentsUseInclusiveExactThreshold() {
         for (ChatIntent intent : ChatIntent.values()) {
-            if (!intent.isLocal()) continue;
+            if (!intent.isLocal() || intent.isCourtesy()) continue;
             assertEquals(ChatRoute.ADVANCED_AI_REQUIRED, route(intent, "0.2663504950761662"));
             assertEquals(ChatRoute.LOCAL, route(intent, "0.2663504950761663"));
             assertEquals(ChatRoute.LOCAL, route(intent, "0.2663504950761664"));
         }
         assertEquals(ChatRoute.LOCAL, route(ChatIntent.OPENING_HOURS, "0.26635049507616630"));
+    }
+
+    @Test
+    void courtesyIntentsAlwaysRouteLocalAndAreNotLlmEligible() {
+        for (ChatIntent intent : List.of(ChatIntent.GREETING, ChatIntent.FAREWELL, ChatIntent.THANKS)) {
+            assertTrue(intent.isLocal());
+            assertTrue(intent.isCourtesy());
+            assertEquals(ChatRoute.LOCAL, route(intent, "0"));
+            assertEquals(ChatRoute.LOCAL, route(intent, "0.2663504950761662"));
+            assertEquals(ChatRoute.LOCAL, route(intent, "0.2663504950761663"));
+            assertEquals(ChatRoute.LOCAL, route(intent, "1"));
+            assertFalse(policy.meetsThreshold(classification(intent, "0.2663504950761662")));
+            assertTrue(policy.meetsThreshold(classification(intent, "0.2663504950761663")));
+            assertFalse(ChatRoutingPolicy.llmEligible(intent));
+        }
     }
 
     @Test
@@ -45,7 +60,7 @@ class ChatRoutingPolicyTests {
             for (String confidence : List.of("0", "0.1", "0.2663504950761663", "0.9", "1")) {
                 assertFalse(policy.route(classification(intent, confidence)) == ChatRoute.LLM);
             }
-            assertEquals(intent != ChatIntent.OUT_OF_SCOPE, ChatRoutingPolicy.llmEligible(intent));
+            assertEquals(intent != ChatIntent.OUT_OF_SCOPE && !intent.isCourtesy(), ChatRoutingPolicy.llmEligible(intent));
         }
         assertThrows(NullPointerException.class, () -> ChatRoutingPolicy.llmEligible(null));
         assertEquals(ChatRoute.FALLBACK, policy.routeOnClassifierFailure(true));
