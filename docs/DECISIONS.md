@@ -1652,3 +1652,90 @@ No implementation PR for B1 or B2 is created by this update.
 - Public deployment and the post-deployment health check are not waived. ADR-019 hosting must be resolved before deployment proceeds.
 - This exception does not authorize work outside the courtesy PR, including Model K 14-intent activation, retraining, theta changes, dataset promotion, or artifact changes.
 - No other Phase 11 obligation is waived. No public deployment is authorized by this exception.
+
+---
+
+## ADR-030 — Model K 14-Intent Migration (K14-0)
+
+**Status:** `DRAFT / PROPOSED` (2027-01-01). Not approved for final training, artifact activation, or public deployment until PM and Owner record written approval.
+**Owner direction:** 2027-01-01 — Owner directed migration of Model K from 11 to 14 intents.
+**PM verdict (K14-0):** `GO WITH CONDITIONS` (documentation, dataset qualification, and contract design only).
+**Related:** ADR-024, ADR-025, ADR-028, ADR-029, `docs/PHASES.md`, `ml-service/data/chat/candidates/reports/train_v3_candidate_build_report.md`
+
+### 1. Goal & Scope
+
+Migrate Model K intent classification from 11 intents to 14 intents by adding:
+- `GREETING`
+- `FAREWELL`
+- `THANKS`
+
+ADR-028 remains **`PROPOSED` overall**; its dated addenda authorize only their narrow scopes. This migration is a separate scope governed exclusively by ADR-030.
+
+### 2. Relationship to Deterministic Courtesy Handling (CD-01–CD-08)
+
+- **Deterministic detector (`ml-service/app/chat_interaction.py`)** remains the primary fast-path for exact full-message courtesy (`interaction`) and delimited mixed courtesy prefixes (`courtesyPrefix`) per CD-01 through CD-08.
+- **Model K (14-intent)** serves as the statistical fallback/classifier when `interaction == null` (e.g., phrasing variations, typos, or greetings/farewells/thanks not matched by the finite deterministic inventory).
+- `courtesyPrefix` remains presentation-only metadata and never overrides business routing.
+- Existing accepted courtesy decisions (CD-01–CD-08) and phrase provenance (`docs/evidence/chat-courtesy/phrase-provenance.csv`) remain unchanged.
+
+### 3. Dataset Qualification & Frozen Baseline Preservation
+
+- **Preserved unchanged (11-intent baseline):**
+  - `ml-service/data/chat/train_v2.jsonl` (887 records; LF blob SHA-256 `41177db35fac9331e9e0ded94cb298c21f7521d47d6db571db6fdc9b4928f3b6`; WT CRLF SHA-256 `1966ed9963134e75ccfe7c023b7dfe45f11a2dcd1b0e55136925ef18ca4c055c`).
+  - Frozen validation files: `val.jsonl`, `val_accept.jsonl`, `val_accept_b2.jsonl`.
+  - Existing Model K artifact `chat-modelk-lr-d98a37b805f0f770`, fingerprints, and canonical ADR-024 theta `0.2663504950761663`.
+- **Provisional candidate (not yet canonical):**
+  - `ml-service/data/chat/candidates/train_v3_1220.candidate.jsonl` (1,220 records; LF SHA-256 `dd3ffa6750a5d3b451765523f5b65735ed3b0df64c1d0d04d49ca1cbe743d743`; WT CRLF SHA-256 `eef443ebf1f2de6617cc3f8102761094542bf44c7e82cda9d088ed2e48fd39f8`).
+  - Composition: `887 (train_v2) + 201 (grok_positives) + 64 (grok_oos_topup) + 38 (qwen_negatives_contrastive) + 30 (grok_oos_boundary_v1) = 1,220`.
+  - `OUT_OF_SCOPE`: `311 / 1,220 = 25.4918%`.
+  - 4 candidate-only label corrections: `tr-0454` (`OUT_OF_SCOPE` → `GREETING`), `tr-0456` (`OUT_OF_SCOPE` → `THANKS`), `tr-0488` (`OUT_OF_SCOPE` → `GREETING`), `tr-0489` (`OUT_OF_SCOPE` → `THANKS`). Zero exact/normalized overlap with `val_accept_b2.jsonl`.
+  - Qwen accounting: `47 = 38 included + 2 leakage-excluded (qwen-inv-001a, qwen-inv-001b) + 7 HOLD (qwen-neg-001/002/003/004/009/014/018)`.
+
+### 4. Validation, Heldout, and Threshold Policy
+
+- New 14-intent validation and heldout datasets must be separate files; frozen 11-intent validation files must never be edited.
+- **Validation (14-intent):** Must cover all 14 intents with zero exact/normalized/near-duplicate or variant-family leakage against training.
+- **Heldout (14-intent):** Must cover all 14 intents, be authored independently from training, be frozen with SHA-256 checksum, and never be used for training or threshold selection. Currently **BLOCKED** (not yet present in repository).
+- **Threshold (14-intent):** ADR-024 theta (`0.2663504950761663`) remains settled **for the 11-intent model only**. A new threshold for the 14-intent model must be selected on the approved 14-intent validation split and recorded before activation.
+
+### 5. Python–Java Compatibility, Courtesy Routing & Registry Safety
+
+- Replace Python positional slice `LOCAL_INTENTS = INTENTS[:9]` (`ml-service/app/chat_text.py:22`) with an explicit immutable set/tuple.
+- Replace Java ordinal check `ordinal() < ADVANCED_CONVERSATION.ordinal()` (`api/src/main/java/com/nightvenue/api/chat/ChatIntent.java:18-20`) with an explicit `switch`/set membership check.
+- **Courtesy routing & LLM eligibility (when `interaction == null`):**
+  - When `interaction == null`, the existing area-only resolver (`resolveAreaOnlyIntent`) executes **before** statistical courtesy handling.
+  - A successful area-only match takes precedence over a predicted courtesy intent, preserving the business/area answer (and allowing `courtesyPrefix` to apply once on that area-only answer).
+  - Raw classifier `intent`, `confidence`, and `modelVersion` remain unchanged in public response and route-log metadata.
+  - If no area-only match exists and the classifier predicts `GREETING`, `FAREWELL`, or `THANKS`, the courtesy path remains `LOCAL` and **never LLM-eligible** regardless of confidence (`ChatRoutingPolicy.llmEligible()` returns `false`; `ChatLlmEligibility.shouldAttempt()` returns `false`).
+  - High-confidence courtesy (`confidence >= threshold`) produces a local Indonesian courtesy reply with no additional `courtesyPrefix`.
+  - Low-confidence courtesy (`confidence < threshold`) produces a neutral Indonesian clarification with no additional `courtesyPrefix`. Never routes to `ADVANCED_AI_REQUIRED` and never calls BYOK LLM.
+  - A genuine business question misclassified as courtesy, without an area-only match, is not escalated to LLM.
+  - Existing deterministic `interaction` preserves its accepted ID/EN behavior (CD-01–CD-08).
+  - `OUT_OF_SCOPE` remains never LLM-eligible; `ADVANCED_CONVERSATION` retains existing policy; unknown/invalid intents use existing fallback.
+- Maintain strict compatibility: Java consumer readiness (K14-1) must ship before any 14-intent Python response or model artifact can be activated.
+
+### 6. Atomicity, `load_model()` Gates, Rollback, Docker, CI, and Phase 11 DoD 4
+
+- **`load_model()` hard gates (`ml-service/app/chat_training.py:446-495`):**
+  - `meta["intents"] == list(INTENTS)`
+  - `set(pipeline.classes_) == set(INTENTS)`
+  - `actual_class_order == meta["class_order"]`
+  - Exact `library_versions` match (including `scikit-learn` and Python runtime).
+  - Consequence: deploying a 14-intent Python registry with an 11-intent artifact raises `ModelLoadError` → model unavailable → HTTP **503**.
+- **Versioned release & rollback:**
+  - Java API must support 14 intents first (K14-1).
+  - Python 14-intent registry and 14-class artifact must be built and deployed together in **one ML-service image**, paired with `theta_14`.
+  - Rollback reverts the **entire ML-service image digest** and matching threshold configuration (ADR-024 `0.2663504950761663` for `chat-modelk-lr-d98a37b805f0f770`), never just the `.joblib` file.
+- Docker (`Dockerfile`, `.dockerignore`), `container_smoke.py`, `ci_near_dup_gate.py`, and `.github/workflows/ci-ml.yml` are updated in K14-3/K14-5 only after gates pass.
+- **Phase 11 DoD 4:** Remains `OPEN`. This ADR does **not** grant a DoD 4 exception or waive public deployment / post-deployment health checks.
+
+### 7. Implementation Phasing
+
+| Phase | Scope | Gate |
+|---|---|---|
+| K14-0 | ADR-030 draft, V3 qualification, split plan, routing contract | PM/Owner review |
+| K14-1 | Java consumer readiness (`ChatIntent` 14 enum, non-ordinal `isLocal()`, courtesy handlers `interaction == null`, explicit `llmEligible` exclusion, low-conf local clarification, default ID) | Independent review + Owner Maven |
+| K14-2 | Dataset train/validation/heldout freeze & leakage check | Owner independent heldout delivery |
+| K14-3 | Python registry, validator, evaluator, and CI | Independent review |
+| K14-4 | Training, evaluation, and `theta_14` selection | Written PM/Owner GO |
+| K14-5 | Docker, release image, smoke test, cutover, and rollback evidence | Full gate PASS |

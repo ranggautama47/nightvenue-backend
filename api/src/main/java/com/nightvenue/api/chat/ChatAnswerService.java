@@ -132,8 +132,15 @@ public class ChatAnswerService {
             case RESERVATION         -> AnswerResult.plain(buildFaq(venueId, venue, intent));
             case BOTTLE_KEEPING      -> AnswerResult.plain(buildFaq(venueId, venue, intent));
             case GENERAL_VENUE_INFORMATION -> AnswerResult.plain(buildGeneralVenueInfo(venueId, venue, intent));
+            case GREETING            -> AnswerResult.plain("Halo! Ada yang bisa saya bantu seputar venue ini?");
+            case THANKS              -> AnswerResult.plain("Sama-sama! Ada yang bisa saya bantu seputar venue ini?");
+            case FAREWELL            -> AnswerResult.plain("Sampai jumpa! Silakan kembali kapan saja jika membutuhkan informasi tentang venue ini.");
             default -> throw new IllegalArgumentException("Intent is not local: " + intent);
         };
+    }
+
+    public String answerCourtesyLowConfidence() {
+        return "Maaf, saya belum yakin memahami pesan Anda. Bisa jelaskan apa yang ingin Anda ketahui tentang venue ini?";
     }
 
     public String answerFallback(long venueId, PublicVenueProfile venue, ChatFallbackCategory category) {

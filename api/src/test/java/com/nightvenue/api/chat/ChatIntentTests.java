@@ -24,13 +24,16 @@ class ChatIntentTests {
             "TABLE_AVAILABILITY",
             "RESERVATION",
             "GENERAL_VENUE_INFORMATION",
+            "GREETING",
+            "FAREWELL",
+            "THANKS",
             "ADVANCED_CONVERSATION",
             "OUT_OF_SCOPE"
         ), names);
     }
 
     @Test
-    void nineIntentsAreLocal() {
+    void twelveIntentsAreLocal() {
         assertTrue(ChatIntent.OPENING_HOURS.isLocal());
         assertTrue(ChatIntent.VENUE_AREA.isLocal());
         assertTrue(ChatIntent.MENU_INFORMATION.isLocal());
@@ -40,6 +43,29 @@ class ChatIntentTests {
         assertTrue(ChatIntent.TABLE_AVAILABILITY.isLocal());
         assertTrue(ChatIntent.RESERVATION.isLocal());
         assertTrue(ChatIntent.GENERAL_VENUE_INFORMATION.isLocal());
+        assertTrue(ChatIntent.GREETING.isLocal());
+        assertTrue(ChatIntent.FAREWELL.isLocal());
+        assertTrue(ChatIntent.THANKS.isLocal());
+    }
+
+    @Test
+    void courtesyIntentsAreExplicitlyRecognized() {
+        assertTrue(ChatIntent.GREETING.isCourtesy());
+        assertTrue(ChatIntent.FAREWELL.isCourtesy());
+        assertTrue(ChatIntent.THANKS.isCourtesy());
+        for (ChatIntent intent : ChatIntent.values()) {
+            if (intent == ChatIntent.GREETING || intent == ChatIntent.FAREWELL || intent == ChatIntent.THANKS) {
+                continue;
+            }
+            assertFalse(intent.isCourtesy(), "Expected non-courtesy for " + intent);
+        }
+    }
+
+    @Test
+    void parseAcceptsThreeNewCourtesyIntents() {
+        assertEquals(Optional.of(ChatIntent.GREETING), ChatIntent.parse("GREETING"));
+        assertEquals(Optional.of(ChatIntent.FAREWELL), ChatIntent.parse("FAREWELL"));
+        assertEquals(Optional.of(ChatIntent.THANKS), ChatIntent.parse("THANKS"));
     }
 
     @Test

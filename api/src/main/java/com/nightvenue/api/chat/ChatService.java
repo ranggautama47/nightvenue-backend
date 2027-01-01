@@ -138,6 +138,7 @@ public class ChatService {
         if (outcome.available()) {
             ChatClassification classification = outcome.classification();
             ChatClassification.Interaction interaction = classification.interaction();
+            boolean courtesyBranch = false;
             Optional<ChatIntent> areaOnlyIntent = interaction != null
                     ? Optional.empty()
                     : resolveAreaOnlyIntent(venueId, strippedMessage, lastIntent);
@@ -151,6 +152,17 @@ public class ChatService {
                         answerService.answerLocalResult(venueId, venue, areaOnlyIntent.get(), strippedMessage);
                 answer = result.answer();
                 quickReplies = result.quickReplies();
+            } else if (classification.intent().isCourtesy()) {
+                courtesyBranch = true;
+                route = ChatRoute.LOCAL;
+                if (routingPolicy.meetsThreshold(classification)) {
+                    ChatAnswerService.AnswerResult result =
+                            answerService.answerLocalResult(venueId, venue, classification.intent(), strippedMessage);
+                    answer = result.answer();
+                } else {
+                    answer = answerService.answerCourtesyLowConfidence();
+                }
+                quickReplies = List.of();
             } else {
                 route = routingPolicy.route(classification);
                 switch (route) {
@@ -220,7 +232,7 @@ public class ChatService {
                     answer = answerService.advancedAiRequiredAnswer();
                 }
             }
-            if (interaction == null && route == ChatRoute.LOCAL
+            if (interaction == null && !courtesyBranch && route == ChatRoute.LOCAL
                     && classification.courtesyPrefix() != null) {
                 answer = answerService.addCourtesyPrefix(answer, classification.courtesyPrefix());
             }
