@@ -1698,6 +1698,12 @@ ADR-028 remains **`PROPOSED` overall**; its dated addenda authorize only their n
 - **Heldout (14-intent):** Must cover all 14 intents, be authored independently from training, be frozen with SHA-256 checksum, and never be used for training or threshold selection. Currently **BLOCKED** (not yet present in repository).
 - **Threshold (14-intent):** ADR-024 theta (`0.2663504950761663`) remains settled **for the 11-intent model only**. A new threshold for the 14-intent model must be selected on the approved 14-intent validation split and recorded before activation.
 
+#### 4.1 Historical 11-intent validation sets are not 14-intent evaluation data
+
+The frozen 11-intent validation sets (`val.jsonl`, `val_accept.jsonl`, `val_accept_b2.jsonl`) are historical diagnostics and reconciliation data only. They are **not** official 14-intent evaluation or threshold-selection datasets, must not be used for 14-intent model training, threshold tuning, or final acceptance, and must never be edited. Legacy overlap findings between the 14-intent candidate and these retired validation sets must be recorded in the adjudication record, but such overlap alone does not disqualify a training record. The new 14-intent validation split must independently satisfy zero exact, normalized, near-duplicate (`cosine >= 0.85`, TF-IDF char_wb 2-4), and variant-family leakage against the final training candidate.
+
+Until K14-3, the existing CI and gates (`.github/workflows/ci-ml.yml`, `ml-service/scripts/evaluate_chat_classifier.py`, `ml-service/scripts/ci_near_dup_gate.py`) still use the historical 11-intent baseline; this condition is expected during migration and is not a violation of the policy separating historical 11-intent validation sets from future 14-intent validation data.
+
 ### 5. Python–Java Compatibility, Courtesy Routing & Registry Safety
 
 - Replace Python positional slice `LOCAL_INTENTS = INTENTS[:9]` (`ml-service/app/chat_text.py:22`) with an explicit immutable set/tuple.
